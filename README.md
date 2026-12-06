@@ -24,6 +24,14 @@
 
 This repository provides inference code, model downloads, and example inputs. Pre-encoded training data is available in [HandiVid](#dataset).
 
+## Training overview
+
+[![LynnReal-Hand paper Figure 2: three training stages](https://arxiv.org/html/2611.21479v2/overview.png)](https://arxiv.org/html/2611.21479v2#S2.F2)
+
+1. **Hand-aware pretraining.** Train a bidirectional video model with hand-region supervision for fine-grained hand–object interaction.
+2. **Few-step causal training.** Learn a three-step causal flow map with teacher forcing on clean history.
+3. **Dual-score distillation.** Refine the student on its own rollouts using high-noise video guidance for interactions and image guidance on the background. Ultra-Fast-VAE decodes the output for streaming.
+
 <a id="news"></a>
 
 ## 📢 News
