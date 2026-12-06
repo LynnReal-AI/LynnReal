@@ -8,7 +8,7 @@
 
 [LynnReal-Hand (arXiv)](https://arxiv.org/pdf/2611.21479) · [HandiVid (arXiv)](https://arxiv.org/abs/2611.29693) · [Hugging Face Paper](https://huggingface.co/papers/2611.21479) · [YouTube](https://youtu.be/OdywWF0srpU)
 
-[演示](#演示) · [模型](#模型) · [数据集](#数据集) · [快速开始](#快速开始) · [文档](#文档) · [许可证](LICENSE)
+[最新动态](#最新动态) · [演示](#演示) · [模型](#模型) · [数据集](#数据集) · [快速开始](#快速开始) · [文档](#文档) · [许可证](LICENSE)
 
 </div>
 
@@ -23,6 +23,10 @@
 - **低延迟流式推理。** 优化后的 Fast 在单张 H200 上达到 **540p、18.03 FPS**，**预热后每块平均响应 741 ms**。采用按采样日程精简的 AdaLN 表并卸载原生 VAE/Qwen 编码器后，独立测得**预热后峰值已分配显存为 34.89 GiB**；测量范围见[性能](#性能)。
 
 本仓库提供推理代码、模型下载和示例输入。预编码训练数据见 [HandiVid](#数据集)。
+
+## 最新动态
+
+- **2026-12-04** · **LynnReal-Hand-Base 以 67.20 分位列第一，LynnReal-Hand-Fast 以 61.87 分位列第二**。在覆盖全部 500 个测试案例的 [HandWorldBench 总榜](https://embodiedcity.github.io/HandWorldBench/leaderboard.html#hand-conditioned)上，两款模型分别领先第三名 JointControlVideo（55.51 分）**11.69 分**和 **6.36 分**。
 
 <a id="official-demo"></a>
 
