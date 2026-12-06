@@ -8,7 +8,7 @@
 
 [LynnReal-Hand (arXiv)](https://arxiv.org/pdf/2611.21479) · [HandiVid (arXiv)](https://arxiv.org/abs/2611.29693) · [Hugging Face Paper](https://huggingface.co/papers/2611.21479) · [YouTube](https://youtu.be/OdywWF0srpU)
 
-[最新动态](#最新动态) · [演示](#演示) · [模型](#模型) · [数据集](#数据集) · [快速开始](#快速开始) · [文档](#文档) · [许可证](LICENSE)
+[📢 最新动态](#最新动态) · [演示](#演示) · [模型](#模型) · [数据集](#数据集) · [快速开始](#快速开始) · [文档](#文档) · [许可证](LICENSE)
 
 </div>
 
@@ -24,9 +24,13 @@
 
 本仓库提供推理代码、模型下载和示例输入。预编码训练数据见 [HandiVid](#数据集)。
 
-## 最新动态
+<a id="最新动态"></a>
+
+## 📢 最新动态
 
 - **2026-12-04** · **LynnReal-Hand-Base 以 67.20 分位列第一，LynnReal-Hand-Fast 以 61.87 分位列第二**。在覆盖全部 500 个测试案例的 [HandWorldBench 总榜](https://embodiedcity.github.io/HandWorldBench/leaderboard.html#hand-conditioned)上，两款模型分别领先第三名 JointControlVideo（55.51 分）**11.69 分**和 **6.36 分**。
+- **2026 年 11 月** · 发布 [HandiVid v1](https://huggingface.co/datasets/shaohao011/handivid)，提供用于训练 LynnReal-Hand 的 H3 预编码手物交互数据。
+- **2026 年 11 月** · 发布 [LynnReal-Hand-Base](https://huggingface.co/shaohao011/LynnReal-Hand-Base-1.0) 和 [LynnReal-Hand-Fast 预览版](https://huggingface.co/shaohao011/LynnReal-Hand-Fast-preview)模型权重，以及 [Ultra-Fast-VAE](https://huggingface.co/shaohao011/LynnReal-ultra-fast-vae-1.0) 视频解码器。
 
 <a id="official-demo"></a>
 
