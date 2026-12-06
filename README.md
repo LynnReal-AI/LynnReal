@@ -8,7 +8,7 @@
 
 [LynnReal-Hand (arXiv)](https://arxiv.org/pdf/2611.21479) · [HandiVid (arXiv)](https://arxiv.org/abs/2611.29693) · [Hugging Face Paper](https://huggingface.co/papers/2611.21479) · [YouTube](https://youtu.be/OdywWF0srpU)
 
-[News](#news) · [Demo](#demo-gallery) · [Models](#models) · [Dataset](#dataset) · [Quick Start](#quick-start) · [Documentation](#documentation) · [License](LICENSE)
+[📢 News](#news) · [Demo](#demo-gallery) · [Models](#models) · [Dataset](#dataset) · [Quick Start](#quick-start) · [Documentation](#documentation) · [License](LICENSE)
 
 </div>
 
@@ -24,9 +24,13 @@
 
 This repository provides inference code, model downloads, and example inputs. Pre-encoded training data is available in [HandiVid](#dataset).
 
-## News
+<a id="news"></a>
+
+## 📢 News
 
 - **2026-12-04** · **LynnReal-Hand-Base ranks #1 (67.20) and LynnReal-Hand-Fast ranks #2 (61.87)** on the [HandWorldBench overall leaderboard](https://embodiedcity.github.io/HandWorldBench/leaderboard.html#hand-conditioned) across all 500 cases. They lead third-place JointControlVideo (55.51) by **11.69** and **6.36** points, respectively.
+- **November 2026** · Released [HandiVid v1](https://huggingface.co/datasets/shaohao011/handivid), the pre-encoded hand–object interaction training dataset for LynnReal-Hand, with H3 encodings.
+- **November 2026** · Released the [LynnReal-Hand-Base](https://huggingface.co/shaohao011/LynnReal-Hand-Base-1.0) and [LynnReal-Hand-Fast preview](https://huggingface.co/shaohao011/LynnReal-Hand-Fast-preview) model weights and the [Ultra-Fast-VAE](https://huggingface.co/shaohao011/LynnReal-ultra-fast-vae-1.0) video decoder.
 
 <a id="official-demo"></a>
 
