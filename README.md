@@ -8,7 +8,7 @@
 
 [LynnReal-Hand (arXiv)](https://arxiv.org/pdf/2611.21479) · [HandiVid (arXiv)](https://arxiv.org/abs/2611.29693) · [Hugging Face Paper](https://huggingface.co/papers/2611.21479) · [YouTube](https://youtu.be/OdywWF0srpU)
 
-[Demo](#demo-gallery) · [Models](#models) · [Dataset](#dataset) · [Quick Start](#quick-start) · [Documentation](#documentation) · [License](LICENSE)
+[News](#news) · [Demo](#demo-gallery) · [Models](#models) · [Dataset](#dataset) · [Quick Start](#quick-start) · [Documentation](#documentation) · [License](LICENSE)
 
 </div>
 
@@ -23,6 +23,10 @@
 - **Low-latency streaming.** Optimized Fast reaches **18.03 FPS at 540p on one H200**, with **741 ms mean warmed response per chunk**. A separate warmed measurement records **34.89 GiB peak allocated GPU memory** with sampling-specific AdaLN tables and the native VAE/Qwen encoder offloaded; see [performance](#performance) for measurement scope.
 
 This repository provides inference code, model downloads, and example inputs. Pre-encoded training data is available in [HandiVid](#dataset).
+
+## News
+
+- **2026-12-04** · **LynnReal-Hand-Base ranks #1 (67.20) and LynnReal-Hand-Fast ranks #2 (61.87)** on the [HandWorldBench overall leaderboard](https://embodiedcity.github.io/HandWorldBench/leaderboard.html#hand-conditioned) across all 500 cases. They lead third-place JointControlVideo (55.51) by **11.69** and **6.36** points, respectively.
 
 <a id="official-demo"></a>
 
