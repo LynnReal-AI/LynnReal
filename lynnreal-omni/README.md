@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <a href="https://arxiv.org/abs/2609.15863">Paper</a> &nbsp;·&nbsp;
+  <a href="https://arxiv.org/abs/2612.11071">Paper</a> &nbsp;·&nbsp;
   <a href="#introduction">Introduction</a> &nbsp;·&nbsp;
   <a href="#overview">Overview</a> &nbsp;·&nbsp;
   <a href="#models">Models</a> &nbsp;·&nbsp;
@@ -37,8 +37,7 @@ native sampler's hardware requirements before choosing a bundle. [Runtime notes]
 
 ## Paper
 
-> [LynnReal-Omni: Native multi-modal Video Generation for Agentic Visual Workflows](https://arxiv.org/abs/2609.15863)  
-> LynnReal-Omni technical report, 2026.
+> [LynnReal-Omni 2.0: Scaling Agentic Multimodal Video Models with a Director LLM for 1080p Film Production and World Interaction](https://arxiv.org/abs/2612.11071)
 
 ## Demo
 
@@ -74,22 +73,22 @@ generation applies the selected schedule once per chunk.
 
 ## Models
 
-The bundles use local, Hugging Face-style component directories.
+The table links to the Hugging Face distribution repositories. Keep the listed directory names when placing complete bundles for local inference.
 
 | Model | Sampling | Weights | Status |
 | :--- | :--- | :--- | :--- |
-| **Standard Base** · BF16 DiT | 30 steps | [LynnReal-Omni-2-base](LynnReal-Omni-2-base/) | Verified |
-| **Standard Distilled** · BF16 adapter | 8 steps | [Lynnreal-Omni-2-8-step-distil-lora](Lynnreal-Omni-2-8-step-distil-lora/) | Verified with Base |
-| **Flash** · W8A8 DiT | 30 steps | [Lynnreal-Omni-2-flash](Lynnreal-Omni-2-flash/) | Verified |
-| **Flash Distilled** · W8A8 DiT | 3 steps | [Lynnreal-Omni-2-flash-3-step-distil](Lynnreal-Omni-2-flash-3-step-distil/) | Verified |
-| **Upscale Regenerate** · native 1080p | 1 + 3 steps by default | [Lynnreal-Omni-2-upscale-Regenerate](Lynnreal-Omni-2-upscale-Regenerate/) | Verified with the standard stack |
+| **Standard Base** · BF16 DiT | 30 steps | [LynnReal-Omni-2-base](https://huggingface.co/stdstu123/LynnReal-Omni-2-base) | Verified |
+| **Standard Distilled** · BF16 adapter | 8 steps | [Lynnreal-Omni-2-8-step-distil-lora](https://huggingface.co/stdstu123/Lynnreal-Omni-2-8-step-distil-lora) | Verified with Base |
+| **Flash** · W8A8 DiT | 30 steps | [Lynnreal-Omni-2-flash](https://huggingface.co/stdstu123/Lynnreal-Omni-2-flash) | Verified |
+| **Flash Distilled** · W8A8 DiT | 3 steps | [Lynnreal-Omni-2-flash-3-step-distil](https://huggingface.co/stdstu123/Lynnreal-Omni-2-flash-3-step-distil) | Verified |
+| **Upscale Regenerate** · native 1080p | 1 + 3 steps by default | [Lynnreal-Omni-2-upscale-Regenerate](https://huggingface.co/stdstu123/Lynnreal-Omni-2-upscale-Regenerate) | Verified with the standard stack |
 
 Keep these directories next to `model/` and `script/`. Pass the bundle name or
 directory to `--weights`. Each full model has its own `transformer/`. The 8-step
 adapter loads the sibling Base and defaults to the packaged BF16 projection state
 for trajectory reproduction. Use `--no-exact-projections` to use the standalone adapter.
 
-The Agent uses [qwen3.8-27B-Director-W4A4-W8A8](qwen3.8-27B-Director-W4A4-W8A8/) for shot planning, visual review and H3 captions. The complete checkpoint packs the v609 SFT model in NVFP4 and FP8.
+The Agent uses the Director checkpoint for shot planning, visual review and H3 captions. The complete checkpoint packs the v609 SFT model in NVFP4 and FP8. [qwen3.8-27B-Director-W4A4-W8A8](https://huggingface.co/stdstu123/qwen3.8-27B-Director-W4A4-W8A8)
 
 ## Quick start
 
@@ -279,12 +278,6 @@ examples/quickstart/                       Prompt, first frame and aligned video
 skills/                                    Prompt and inference skills
 docs/                                      Runtime and task guides
 lynnreal-omni-2-demo.mp4                    Full 1080p demo
-LynnReal-Omni-2-base/                       Standard model
-Lynnreal-Omni-2-8-step-distil-lora/          Standard distillation adapter
-Lynnreal-Omni-2-flash/                      Flash model
-Lynnreal-Omni-2-flash-3-step-distil/         Flash distilled model
-Lynnreal-Omni-2-upscale-Regenerate/         1080p reconstruction and regeneration
-qwen3.8-27B-Director-W4A4-W8A8/             Complete mixed-precision Agent model
 ```
 
 ## Roadmap
@@ -313,7 +306,21 @@ upstream attribution.
 
 ### Citation
 
-Cite the LynnReal-Omni technical report when referring to the project.
+#### LynnReal-Omni 2.0
+
+```bibtex
+@misc{mao2026lynnrealomni20scalingagentic,
+  title         = {{LynnReal-Omni 2.0}: Scaling Agentic Multimodal Video Models with a Director {LLM} for {1080p} Film Production and World Interaction},
+  author        = {Mao, Xiaofeng and Lin, Peijia and Rui, Shaohao and Zhang, Yibo and Yan, Ruiyu and Ma, Weijie},
+  year          = {2026},
+  eprint        = {2612.11071},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CV},
+  url           = {https://arxiv.org/abs/2612.11071}
+}
+```
+
+#### LynnReal-Omni 1.0
 
 ```bibtex
 @misc{mao2026lynnrealomni,

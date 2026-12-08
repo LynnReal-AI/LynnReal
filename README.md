@@ -48,13 +48,14 @@ Omni 2 在同一次采样中生成视频与立体声音轨。可按任务单独�
 
 | 模型 | 采样 | 适用方式 | 权重与说明 |
 | --- | --- | --- | --- |
-| **Standard Base** | BF16 · 30 步 | 标准 DiT，也作为八步 LoRA 和 1080p 再生成的底模 | [模型卡](lynnreal-omni/LynnReal-Omni-2-base/README.md) · [Hugging Face](https://huggingface.co/stdstu123/LynnReal-Omni-2-base) |
-| **Standard 八步 LoRA** | BF16 · 8 步 | 在同级 Base 上运行，随包提供复现所用的投影数据 | [模型卡](lynnreal-omni/Lynnreal-Omni-2-8-step-distil-lora/README.md) · [Hugging Face](https://huggingface.co/stdstu123/Lynnreal-Omni-2-8-step-distil-lora) |
-| **Flash** | W8A8 · 30 步 | 使用独立的 Flash 权重进行低精度推理 | [模型卡](lynnreal-omni/Lynnreal-Omni-2-flash/README.md) · [Hugging Face](https://huggingface.co/stdstu123/Lynnreal-Omni-2-flash) |
-| **Flash 三步蒸馏** | W8A8 · 3 步 | 减少去噪次数，适合快速迭代 | [模型卡](lynnreal-omni/Lynnreal-Omni-2-flash-3-step-distil/README.md) |
-| **1080p Regenerate** | 默认 1 步重建 + 3 步再生成 | 将标准模型生成的草稿再生成到 1080p，沿用草稿音频 | [模型卡](lynnreal-omni/Lynnreal-Omni-2-upscale-Regenerate/README.md) |
+| **Standard Base** | BF16 · 30 步 | 标准 DiT，也作为八步 LoRA 和 1080p 再生成的底模 | [Hugging Face](https://huggingface.co/stdstu123/LynnReal-Omni-2-base) |
+| **Standard 八步 LoRA** | BF16 · 8 步 | 在同级 Base 上运行，随包提供复现所用的投影数据 | [Hugging Face](https://huggingface.co/stdstu123/Lynnreal-Omni-2-8-step-distil-lora) |
+| **Flash** | W8A8 · 30 步 | 使用独立的 Flash 权重进行低精度推理 | [Hugging Face](https://huggingface.co/stdstu123/Lynnreal-Omni-2-flash) |
+| **Flash 三步蒸馏** | W8A8 · 3 步 | 减少去噪次数，适合快速迭代 | [Hugging Face](https://huggingface.co/stdstu123/Lynnreal-Omni-2-flash-3-step-distil) |
+| **1080p Regenerate** | 默认 1 步重建 + 3 步再生成 | 将标准模型生成的草稿再生成到 1080p，沿用草稿音频 | [Hugging Face](https://huggingface.co/stdstu123/Lynnreal-Omni-2-upscale-Regenerate) |
+| **Director** | NVFP4 与 FP8 混合精度 | 用于分镜编排、视觉复核和生成提示词 | [Hugging Face](https://huggingface.co/stdstu123/qwen3.8-27B-Director-W4A4-W8A8) |
 
-Drama Platform 的下载面板预设 Base、八步 LoRA 和 Flash。仓库开放访问后可以直接下载，已有完整权重可在本地扫描导入。 [下载与本地导入](drama-platform/README.md#下载或导入模型)
+Drama Platform 的下载面板预设 Base、八步 LoRA 和 Flash 的 Hugging Face 仓库，也可扫描导入已有完整权重。 [下载与本地导入](drama-platform/README.md#下载或导入模型)
 
 ### Hand
 
@@ -130,7 +131,8 @@ lynnreal-hand infer --config configs/fast.json --weights-root checkpoints \
 
 | 研究 | 论文 | BibTeX |
 | --- | --- | --- |
-| **LynnReal-Omni** | [Native multi-modal Video Generation for Agentic Visual Workflows](https://arxiv.org/abs/2609.15863) | [引用格式](lynnreal-omni/README.md#citation) |
+| **LynnReal-Omni 2.0** | [Scaling Agentic Multimodal Video Models with a Director LLM for 1080p Film Production and World Interaction](https://arxiv.org/abs/2612.11071) | [引用格式](lynnreal-omni/README.md#lynnreal-omni-20) |
+| **LynnReal-Omni 1.0** | [Native multi-modal Video Generation for Agentic Visual Workflows](https://arxiv.org/abs/2609.15863) | [引用格式](lynnreal-omni/README.md#lynnreal-omni-10) |
 | **LynnReal-Hand** | [Unlocking World Interaction with Hand Control](https://arxiv.org/abs/2611.21479) | [引用格式](lynnreal-hand/README_zh-CN.md#lynnreal-hand-模型与-ultra-fast-vae) |
 | **HandiVid** | [A High-Quality Dataset for Hand-Driven Interactive Video Generation](https://arxiv.org/abs/2611.29693) | [引用格式](lynnreal-hand/README_zh-CN.md#handivid-数据集) |
 
