@@ -8,7 +8,4 @@
   Audiovisual modes reuse both video and stereo audio states across chunks.
 - Enabled local H3 prompt structuring for natural-language input and added
   `--no-prompt-rewrite` for fixed-input replays.
-- Verified 32 cases with one NVIDIA H100 or H200 per run.
 - Added the [Omni 2 prompt and inference skill](skills/lynnreal-omni-2/SKILL.md).
-
-[Release verification](verification/recheck_20261206.json)

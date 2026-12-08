@@ -30,7 +30,7 @@ bash script/sample/flash/int8/mixed.sh --ref image:examples/quickstart/first.jpg
 
 保持提示词、媒体、分辨率、帧数、seed 和 GPU 推理环境一致。可通过 `--prepared-input` 读取保存的条件。视频旁的采样记录保存输入摘要和音视频 latent 校验值。
 
-使用 `--weights Lynnreal-Omni-2-8-step-distil-lora` 时，采样器默认读取适配器目录内的 BF16 投影状态，以复现原始 8 步轨迹。使用 `--no-exact-projections` 可走独立 LoRA 路径。复验已有视频时固定 seed、参考素材、帧数、画布和 GPU 型号，同时传入 `--no-prompt-rewrite`。无损画面对照可追加 `--lossless-rgb`。[三场景复验数据](../verification/eight_step_reference_equivalence.json)
+使用 `--weights Lynnreal-Omni-2-8-step-distil-lora` 时，采样器默认读取适配器目录内的 BF16 投影状态，以复现原始 8 步轨迹。使用 `--no-exact-projections` 可走独立 LoRA 路径。复验已有视频时固定 seed、参考素材、帧数、画布和 GPU 型号，同时传入 `--no-prompt-rewrite`。无损画面对照可追加 `--lossless-rgb`。
 
 Pose 参考用黑底人体骨架、手部骨架或结构模型视频。将人物、手部和场景外观放在单独的图片参考中。输入骨架按输出的帧率和画布生成，手腕左右标识在全段保持一致。
 
@@ -78,8 +78,6 @@ bash script/sample/pose_120s.sh --task hand-pose \
 ```
 
 折纸这类近景可试用 68 帧重叠。全身舞蹈把任务改为 `body-pose`，参考用单色骨架。若要做 10 秒预览，在命令末尾追加 `--frames 240`。
-
-短片记录保存逐段动作测量和原片 SHA-256。[连续 Pose 短片验证](../verification/continuous_pose_short.json)
 
 窗口和重叠长度按 17 帧为单位设置。连续 Pose 也支持 `body-pose` 和两种白模入口。白模的时序控制使用 `--ref structure:...`。`--pose-lead-frames` 在参考编码前调整输入帧时序，正值提前，负值延后。若验证表明首窗动作提前，可以用 `--pose-start-delay-frames` 设定起始延迟。延迟在首个重叠区逐步归零。用 `--dry-run` 核对计划。输出记录每个窗口的覆盖范围及承接的 latent 帧数。
 

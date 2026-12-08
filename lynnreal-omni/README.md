@@ -42,14 +42,7 @@ native sampler's hardware requirements before choosing a bundle. [Runtime notes]
 
 ## Demo
 
-[**Play the two-person T2V comparison**](verification/b101_v2_compare.mp4)
-
-| Text to video | Body pose | Mixed references |
-| :---: | :---: | :---: |
-| [Watch ↗](verification/b101_v2_compare.mp4) | [Watch ↗](verification/body_pose_v2_compare.mp4) | [Watch ↗](verification/mixed_v2_compare.mp4) |
-
-The [GPU validation report](verification/recheck_20261206.json) records the settings and
-matching latent digests for the release replays.
+[**Watch the LynnReal-Omni 2.0 demo**](lynnreal-omni-2-demo.mp4) · 1080p · 3 min 32 sec
 
 ## Introduction
 
@@ -222,8 +215,7 @@ bash script/sample/pose_120s.sh --task hand-pose --prompt-file "$POSE_PROMPT" \
   --output output/pose_120s.mp4
 ```
 
-See [continuous generation options](docs/inference.md#连续生成) and
-[single-pass GPU validation](verification/stream_single_pass.json).
+See [continuous generation options](docs/inference.md#连续生成).
 
 </details>
 
@@ -247,11 +239,6 @@ See [1080p regeneration options](docs/inference.md#1080p-重建与再生成).
 | :--- | :--- |
 | Sampling commands and reference inputs | [Inference guide](docs/inference.md) |
 | Prompt writing, launcher selection, and reproduction | [Omni 2 Skill](skills/lynnreal-omni-2/SKILL.md) |
-| Same-seed comparisons across the five bundles | [32-case GPU validation](verification/recheck_20261206.json) |
-| Original eight-step target and retained BF16 precision | [Eight-step equivalence](verification/eight_step_reference_equivalence.json) |
-| Single-pass streaming and historical 120-second pose runs | [Single-pass verification](verification/stream_single_pass.json) · [Historical pose runs](verification/continuous_pose_120s.json) |
-| Reference audio and first-frame conditioning | [Lip-sync verification](verification/reference_audio_lipsync.json) · [First-frame verification](verification/first_frame_control.json) |
-| Standard and Flash portability | [Same-seed baseline](verification/portable_inference_equivalence.json) |
 
 ## Runtime notes
 
@@ -291,7 +278,7 @@ script/runtime/                            Runtime patch and weight utilities
 examples/quickstart/                       Prompt, first frame and aligned video
 skills/                                    Prompt and inference skills
 docs/                                      Runtime and task guides
-verification/                              Demos, receipts and reproducibility reports
+lynnreal-omni-2-demo.mp4                    Full 1080p demo
 LynnReal-Omni-2-base/                       Standard model
 Lynnreal-Omni-2-8-step-distil-lora/          Standard distillation adapter
 Lynnreal-Omni-2-flash/                      Flash model

@@ -26,13 +26,6 @@ LynnReal 提供两种视频模型和一个本地创作工作台。Omni 2 可以�
 
 **[观看 LynnReal-Omni 2.0 完整演示](lynnreal-omni/lynnreal-omni-2-demo.mp4)** · 1080p · 3 分 32 秒
 
-| 任务 | 演示内容 | 视频 |
-| --- | --- | --- |
-| 文生有声视频 | 同一段双人动作在 Standard 和 Flash 不同采样配置下的结果 | [查看 MP4](lynnreal-omni/verification/b101_v2_compare.mp4) |
-| 人体姿态控制 | 对照骨架运动输入与生成的人物动作 | [查看 MP4](lynnreal-omni/verification/body_pose_v2_compare.mp4) |
-| 混合参考 | 外观和动作等多路条件共同引导视频生成 | [查看 MP4](lynnreal-omni/verification/mixed_v2_compare.mp4) |
-| 白模渲染 | 保留白模视频提供的场景结构与运动，生成材质和光照 | [查看 MP4](lynnreal-omni/verification/white_v2_compare.mp4) |
-
 ### LynnReal-Hand
 
 ![LynnReal-Hand 的手物交互示例](lynnreal-hand/assets/teaser-v2.jpg)
@@ -128,7 +121,6 @@ lynnreal-hand infer --config configs/fast.json --weights-root checkpoints \
 
 | 项目 | 已记录的结果 | 复现资料 |
 | --- | --- | --- |
-| **Omni 2** | 发行复测覆盖 32 组 GPU 用例，包含同种子对照、连续生成和 1080p 流程 | [复测报告](lynnreal-omni/verification/recheck_20261206.json) · [流式单次采样验证](lynnreal-omni/verification/stream_single_pass.json) |
 | **Hand-Fast** | 单张 H200 在 540p 加速模式下达到 **18.03 FPS**。热启动平均每 17 帧响应 **741 ms** | [计时口径与命令](lynnreal-hand/docs/benchmark.md) |
 | **HandWorldBench** | 在手部控制榜单的 500 个案例上，Hand-Base 为 **67.20**，Hand-Fast 为 **61.87** | [榜单](https://embodiedcity.github.io/HandWorldBench/leaderboard.html#hand-conditioned) · [Hand 评测说明](lynnreal-hand/docs/benchmark.md) |
 
