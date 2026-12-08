@@ -73,19 +73,12 @@ bash script/sample/standard/bf16/hand_pose.sh \
 ```bash
 bash script/sample/pose_120s.sh --task hand-pose \
   --prompt-file prompts/pose.txt --ref image:inputs/appearance.png \
-  --ref aligned-video:inputs/pose.mp4 --output output/pose_120s.mp4 \
-  --pose-background-anchor 0.91 --pose-background-lock --pose-background-early
+  --ref aligned-video:inputs/pose.mp4 --output output/pose_120s.mp4
 ```
 
 折纸这类近景可试用 68 帧重叠。全身舞蹈把任务改为 `body-pose`，参考用单色骨架。若要做 10 秒预览，在命令末尾追加 `--frames 240`。
 
 窗口和重叠长度按 17 帧为单位设置。连续 Pose 也支持 `body-pose` 和两种白模入口。白模的时序控制使用 `--ref structure:...`。`--pose-lead-frames` 在参考编码前调整输入帧时序，正值提前，负值延后。若验证表明首窗动作提前，可以用 `--pose-start-delay-frames` 设定起始延迟。延迟在首个重叠区逐步归零。用 `--dry-run` 核对计划。输出记录每个窗口的覆盖范围及承接的 latent 帧数。
-
-固定机位可以用 `--pose-background-anchor` 约束去噪过程中的背景，强度范围为 0 到 1。参考动作经过的区域保留模型预测，静态区域沿用首窗的背景。人体和白模入口也约束静态背景的纹理。手部特写可以追加 `--pose-background-detail` 保持静态桌面的纹理，同时降低对首窗检测到的活动袖口和道具区域的约束。开启 `--pose-background-per-phase` 时，用短片检查每 17 帧是否出现周期性颜色变化。
-
-对于黑底骨架或无纹理人体参考，固定机位可追加 `--pose-background-lock`。该选项从实际参考帧计算人物活动范围，避开人物及其周边，在后半程去噪中约束已可见的静态场景。先用 10 秒原片检查头部、手脚边缘及窗口交界，再复用配置生成长片。
-
-如果新窗口在早期去噪时已经改变场景，可以用 `--pose-background-early` 从第一步约束静态区域。对于固定俯拍、袖口从画面两侧进入的手部特写，可在 `--pose-background-lock` 的基础上试用 `--pose-tabletop-center`，给两侧袖口之间露出的桌面增加约束。先用有代表性的 10 秒片段检查手部边缘和曝光。
 
 采样记录为每个窗口写入 `sampling_passes: 1`，并记录接续的视频和音频 latent 数。窗口质量通过看片核对。此前的 120 秒 Pose 样片来自较早的推理设置，启用过接缝重采的样片仍按原采样记录追溯。
 

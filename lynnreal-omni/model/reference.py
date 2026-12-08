@@ -115,9 +115,6 @@ def run_euler(task, model, entry, record, device, tdm, torch):
             state.shape != audio_prefix.shape for state in audio_states
         ):
             raise ValueError("Expected one stereo audio prefix for each denoising step")
-    background_anchor = entry.get("pose_background_anchor")
-    background_mask = entry.get("pose_background_mask") if background_anchor is not None else None
-    background_start = 0 if entry.get("pose_background_early") else steps//2
     if pose_prefix is not None:
         pose_prefix = pose_prefix.to(video)
         if first_latent is not None or not 0 < len(pose_prefix) < len(video) or pose_prefix.shape[1:] != video.shape[1:]:
@@ -125,17 +122,6 @@ def run_euler(task, model, entry, record, device, tdm, torch):
         if (pose_prefix_states is None or len(pose_prefix_states) != steps
                 or any(state.shape != pose_prefix.shape for state in pose_prefix_states)):
             raise ValueError("Expected one previous pose prefix for each denoising step")
-    if background_anchor is not None:
-        strength = entry["pose_background_strength"]
-        first_free = len(pose_prefix)
-        if background_mask is None:
-            control = entry["clean_condition"][-len(video):].to(video)
-        else:
-            spatial = background_anchor.height * background_anchor.width
-            if first_free % (spatial * background_anchor.period):
-                raise ValueError("Static background guidance needs an aligned codec block")
-            background_mask = background_mask[first_free//spatial:].to(video)
-            background_noise = video[first_free:].clone()
     if first_latent is not None:
         first_latent, forward, clean_clock = first_latent_schedule(trajectory, first_latent, video, clocks, torch)
         video[:len(first_latent)].copy_(first_latent)
@@ -162,12 +148,7 @@ def run_euler(task, model, entry, record, device, tdm, torch):
                     model, packed_video[None], packed_audio[None], forward[i], predicted_rows
                 )
                 dv, da = trajectory.generated(v[0].float(), a[0].float())
-            if background_anchor is not None and background_mask is None and i >= steps//2:
-                dv[first_free:].add_(background_anchor.guide(video,dv,control,first_free,tv,strength))
             video = request.clamp(video + (video_time[i+1] - video_time[i]) * dv)
-            if background_mask is not None and i >= background_start:
-                next_time = clocks[i+1][0] if i+1 < steps else float(video_time[-1])
-                background_anchor.lock(video[first_free:],background_noise,background_mask,next_time,strength)
             if first_latent is not None:
                 video[:len(first_latent)].copy_(first_latent)
             audio = audio + (audio_time[i+1] - audio_time[i]) * da

@@ -9,9 +9,7 @@ from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
 
-import numpy as np
 import torch
-import torch.nn.functional as F
 
 from conditioning import ALIGNED, Reference, prepare_entry, request_references, validate_media
 from prompt_rewrite import rewrite
@@ -66,7 +64,6 @@ class AlignedControl:
     """Decode the reference once and retain only the frames needed by the next window."""
 
     def __init__(self, path, width, height):
-        self.width, self.height = width, height
         self.frame_bytes = width*height*3//2
         self.size = f"{width}x{height}"
         self.source = subprocess.Popen([
@@ -104,7 +101,7 @@ class AlignedControl:
             self.index += 1
         return self.last if index>=self.index else self.frames[index-self.buffer_start]
 
-    def write(self, target, job, source_frame, *, track_geometry=False):
+    def write(self, target, job, source_frame):
         first = source_frame(job.start)
         if self.frames:
             i=min(len(self.frames),first-self.buffer_start)
@@ -115,64 +112,19 @@ class AlignedControl:
             "-s",self.size,"-framerate","24","-i","pipe:0","-an","-c:v","libx264",
             "-crf","0","-threads","2","-pix_fmt","yuv420p",str(target),
         ]
-        occupied = []
         with subprocess.Popen(command,stdin=subprocess.PIPE) as encoder:
             with encoder.stdin as stream:
                 for i in range(job.start,job.stop):
-                    pixels = self.frame(source_frame(i))
-                    stream.write(pixels)
-                    if track_geometry:
-                        occupied.append(self.occupied_cells(pixels))
+                    stream.write(self.frame(source_frame(i)))
             if encoder.wait():
                 raise RuntimeError("Failed to prepare the continuous control window")
-        return occupied
-
-    def occupied_cells(self, pixels):
-        data = np.frombuffer(pixels,np.uint8)
-        area = self.width*self.height
-        luma = data[:area].reshape(self.height,self.width)
-        chroma = data[area:].reshape(2,self.height//2,self.width//2)
-
-        def differs(plane, block, tolerance):
-            corners = (plane[0,0],plane[0,-1],plane[-1,0],plane[-1,-1])
-            neutral = float(np.median(corners))
-            cells = plane.reshape(self.height//32,block,self.width//32,block)
-            return ((cells.max(axis=(1,3))>neutral+tolerance)
-                    | (cells.min(axis=(1,3))<neutral-tolerance))
-
-        return differs(luma,32,18) | differs(chroma[0],16,11) | differs(chroma[1],16,11)
-
-def latent_background(occupied, count, *, hands=False, tabletop_center=False):
-    cells = np.stack(occupied)
-    covered = []
-    for index in range(count):
-        block, phase = divmod(index,LATENT_BLOCK)
-        frame = min(len(cells)-1,block*FRAME_BLOCK+phase*4)
-        covered.append(cells[max(0,frame-3):frame+7].any(axis=0))
-    mask = torch.from_numpy(np.stack(covered)).float()[:,None]
-    expanded = F.max_pool2d(mask,5,stride=1,padding=2)
-    if hands:
-        # Sleeves in a table shot can extend past the hand-only reference.
-        height, width = expanded.shape[-2:]
-        bottom = round(height*.70)
-        if tabletop_center:
-            # An overhead shot can leave the space between the entering
-            # sleeves visible. Keep that strip anchored unless the guide
-            # shows a hand or prop occupying it.
-            left, right = round(width*.38), round(width*.62)
-            expanded[:,:,bottom:,:left] = 1
-            expanded[:,:,bottom:,right:] = 1
-        else:
-            expanded[:,:,bottom:] = 1
-    return 1 - F.avg_pool2d(expanded,3,stride=1,padding=1,count_include_pad=False).permute(0,2,3,1)
 
 
 def local_entry(args, context, reader, source_frame, prompt, record, job, folder, index, base, runtime, device, shared):
     refs = context
-    occupied = []
     if reader is not None:
         drive = folder / f"control_{index:03d}.mp4"
-        occupied = reader.write(drive, job, source_frame, track_geometry=args.pose_background_lock)
+        reader.write(drive, job, source_frame)
         refs = [Reference(ref.kind, drive) if ref.kind in ALIGNED else ref for ref in context]
     local = dict(record,frames=job.stop-job.start)
     if args.case == "t2v":
@@ -182,10 +134,6 @@ def local_entry(args, context, reader, source_frame, prompt, record, job, folder
         entry, _ = prepare_entry(task, refs, prompt, local, base, runtime, device, shared=shared)
     if entry["latent_shape"][0] != job.latent_stop-job.latent_start:
         raise ValueError("The pose encoder and continuous codec clocks differ")
-    if occupied:
-        entry["pose_background_mask"] = latent_background(
-            occupied,entry["latent_shape"][0],hands=args.case=="hand-pose",
-            tabletop_center=args.pose_tabletop_center)
     for name in ("prompt", "clean_condition", "audio_condition"):
         if entry[name] is not None:
             entry[name] = entry[name].cpu()
@@ -219,8 +167,8 @@ def sample_continuous(args, base, runtime, device, record, load_model, decode):
     with_audio = args.case not in POSE_TASKS
     if args.case in POSE_TASKS and (len(controls) != 1 or any(ref.kind in {"video", "audio"} for ref in refs)):
         raise ValueError("Continuous pose needs one aligned drive and optional appearance images")
-    if len(controls) > 1 or (args.pose_background_anchor and not controls):
-        raise ValueError("Use one aligned control for continuous background guidance")
+    if len(controls) > 1:
+        raise ValueError("Streaming accepts at most one aligned control")
     if args.case == "ti2v" and len(refs) != 1:
         raise ValueError("Streaming TI2V requires one opening image")
     frames = args.frames if args.frames is not None else 120
@@ -252,21 +200,10 @@ def sample_continuous(args, base, runtime, device, record, load_model, decode):
         remaining = min(1.0, max(0.0, (first_stop - index) / (first_stop - handoff)))
         return max(0, index + args.pose_lead_frames - round(start_delay * remaining))
 
-    background_policy = None
-    preserve_detail = args.case != "hand-pose" or args.pose_background_detail or args.pose_background_lock
-    if args.pose_background_anchor:
-        background_policy = ("spatial_denoise_reference" if args.pose_background_per_phase
-                             else "shared_exposure_residual")
-        if preserve_detail:
-            background_policy = "static_scene_denoise_reference"
-        if args.pose_background_lock:
-            background_policy = "static_scene_state_anchor"
     record.update(
         frames=frames, resolution=[width, height], fps="24", references=sources, with_audio=with_audio,
         output_method="continuous_latent_decode", pose_reference_lead_frames=args.pose_lead_frames,
-        pose_reference_start_delay_frames=start_delay, pose_background_anchor=args.pose_background_anchor,
-        pose_background_policy=background_policy, pose_background_detail=bool(
-            args.pose_background_anchor and preserve_detail),
+        pose_reference_start_delay_frames=start_delay,
         control_clock="frame_indexed_yuv420" if controls else None, noise_policy="native_initial_seed",
         pose_seam_retries=0, sampling_passes_per_chunk=1,
         pose_prefix_policy="replayed_denoise_states", pose_tail_policy="next_window_lookahead",
@@ -279,12 +216,6 @@ def sample_continuous(args, base, runtime, device, record, load_model, decode):
     )
     if args.stream_prompts:
         record["stream_prompt_sha256"] = [hashlib.sha256(value.encode()).hexdigest() for value in captions]
-    if args.pose_background_lock:
-        record["pose_background_plate"] = ("sleeve_safe_table" if args.case=="hand-pose"
-                                           else "visible_scene_observations")
-        if args.pose_tabletop_center:
-            record["pose_tabletop_center"] = True
-        record["pose_background_start"] = "first_step" if args.pose_background_early else "late_steps"
     print(json.dumps(relative_record(record, args.output.parent), ensure_ascii=False), flush=True)
     if args.dry_run:
         return
@@ -318,7 +249,6 @@ def sample_continuous(args, base, runtime, device, record, load_model, decode):
     previous_audio_states = None
     covered = 0
     previous_states = None
-    background = None
     model = load_model()
     for i,(job,entry) in enumerate(zip(windows,entries,strict=True)):
         begin,end = job.latent_start*spatial,job.latent_stop*spatial
@@ -329,9 +259,6 @@ def sample_continuous(args, base, runtime, device, record, load_model, decode):
         if covered > begin:
             entry["pose_prefix"] = result[begin:covered]
             entry["pose_prefix_states"] = previous_states
-            entry["pose_background_anchor"] = background
-            entry["pose_background_strength"] = args.pose_background_anchor
-            entry["pose_background_early"] = args.pose_background_early
         if i+1 < len(windows):
             overlap_start = windows[i+1].latent_start*spatial-begin
             entry["pose_history_slice"] = slice(overlap_start,committed-begin)
@@ -371,16 +298,6 @@ def sample_continuous(args, base, runtime, device, record, load_model, decode):
         record["pose_windows"][i]["conditioned_prefix_latents"] = (covered-begin)//spatial
         result[covered:committed].copy_(produced[covered-begin:committed-begin])
         covered = committed
-        if i==0 and len(windows)>1 and args.pose_background_anchor:
-            from pose_background import BackgroundAnchor
-
-            control_rows = entry["clean_condition"][-len(produced):][:covered]
-            background = BackgroundAnchor(result[:covered], control_rows, height//32, width//32, LATENT_BLOCK,
-                                          per_phase=args.pose_background_per_phase,
-                                          preserve_detail=preserve_detail,
-                                          protect_moving_features=args.case == "hand-pose",
-                                          mask=(entry["pose_background_mask"][:covered//spatial]
-                                                if args.pose_background_lock else None))
         runtime.emit("pose_window",case=args.case,completed=i+1,total=len(windows))
     del model,noise,entries,video,produced,entry
     gc.collect()

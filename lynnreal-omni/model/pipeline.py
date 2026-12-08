@@ -420,18 +420,6 @@ def main():
                         help="Use one caption per window from a JSON list")
     parser.add_argument("--pose-start-delay-frames", type=int, default=0, choices=range(-8,9),
                         help="Offset the initial pose reference, then return to the regular input clock")
-    parser.add_argument("--pose-background-anchor", type=float, default=0, metavar="STRENGTH",
-                        help="Guide a fixed-camera pose background during denoising, between 0 and 1")
-    parser.add_argument("--pose-background-per-phase", action="store_true",
-                        help="Use separate guide estimates for each latent codec phase")
-    parser.add_argument("--pose-background-detail", action="store_true",
-                        help="Preserve fixed hand-shot background detail during denoising")
-    parser.add_argument("--pose-background-lock", action="store_true",
-                        help="Anchor static pose background in late denoising states")
-    parser.add_argument("--pose-background-early", action="store_true",
-                        help="Apply the static background constraint starting at the first denoising step")
-    parser.add_argument("--pose-tabletop-center", action="store_true",
-                        help="Anchor the open space between sleeves in a fixed overhead hand shot")
     parser.add_argument("--pose-seam-retries", type=int, choices=(0,), default=0, help=argparse.SUPPRESS)
     parser.add_argument("--resident-blocks", type=int, choices=range(51), metavar="0–50")
     parser.add_argument("--upscale", nargs="?", type=Path, const=Path("Lynnreal-Omni-2-upscale-Regenerate"),
@@ -480,19 +468,6 @@ def main():
         parser.error("--stream-prompts requires --stream-window-frames")
     if args.pose_start_delay_frames and args.pose_window_frames is None:
         parser.error("--pose-start-delay-frames requires --pose-window-frames")
-    if (not 0 <= args.pose_background_anchor <= 1 or
-            (args.pose_background_anchor and args.pose_window_frames is None)):
-        parser.error("--pose-background-anchor expects a strength in [0, 1] for continuous pose")
-    if args.pose_background_per_phase and not args.pose_background_anchor:
-        parser.error("--pose-background-per-phase requires --pose-background-anchor")
-    if args.pose_background_detail and not args.pose_background_anchor:
-        parser.error("--pose-background-detail requires --pose-background-anchor")
-    if args.pose_background_lock and not args.pose_background_anchor:
-        parser.error("--pose-background-lock requires --pose-background-anchor")
-    if args.pose_background_early and not args.pose_background_lock:
-        parser.error("--pose-background-early requires --pose-background-lock")
-    if args.pose_tabletop_center and (args.case != "hand-pose" or not args.pose_background_lock):
-        parser.error("--pose-tabletop-center requires hand-pose and --pose-background-lock")
     if args.pose_lead_frames and (
         (args.pose_window_frames is None and args.case not in {"body-pose", "hand-pose"})
         or abs(args.pose_lead_frames) > 8
