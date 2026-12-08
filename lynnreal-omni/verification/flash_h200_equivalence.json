@@ -1,0 +1,9 @@
+{
+  "seed": true,
+  "prompt_sha256": true,
+  "frames": true,
+  "resolution": true,
+  "forwards": true,
+  "video_latent_sha256": true,
+  "audio_latent_sha256": true
+}

@@ -1,0 +1,16 @@
+{
+  "seed": true,
+  "frames": true,
+  "resolution": true,
+  "fps": true,
+  "forwards": true,
+  "prompt_sha256": true,
+  "packed_tokens": true,
+  "video_shift": true,
+  "audio_shift": true,
+  "input_sha256": true,
+  "condition_audio_rows": true,
+  "condition_video_rows": true,
+  "video_latent_sha256": true,
+  "audio_latent_sha256": true
+}

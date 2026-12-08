@@ -1,0 +1,14 @@
+{
+  "architecture": "MiniMax H3",
+  "backend": "standard",
+  "mode": "adapter",
+  "base_model": "LynnReal-Omni-2-base",
+  "steps": 8,
+  "adapter": "adapter_model.safetensors",
+  "rank": 784,
+  "projection_state": "projection_state/projections.json",
+  "video_shift": 12,
+  "audio_shift": 3,
+  "anyflow_gate": 0.25,
+  "target_time": "r=t"
+}

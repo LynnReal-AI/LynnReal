@@ -1,0 +1,12 @@
+accelerate==1.13.0
+av==17.0.1
+einops==0.8.2
+huggingface-hub==1.23.0
+imageio==2.37.3
+numpy==2.4.6
+peft==0.19.1
+Pillow==12.2.0
+PyYAML>=6.0
+safetensors==0.8.0rc1
+sentencepiece==0.2.1
+transformers==5.10.2

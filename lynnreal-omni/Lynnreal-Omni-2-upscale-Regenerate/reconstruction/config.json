@@ -1,0 +1,7 @@
+{
+  "format": "lynnreal_h3_direct_layer_overrides_v1",
+  "base_model": "LynnReal-Omni-2-base",
+  "abi": "omni2_ic_756_to_1080_direct300_clean_endpoint_bbox_v1",
+  "tensors": 300,
+  "training_step": 6400
+}

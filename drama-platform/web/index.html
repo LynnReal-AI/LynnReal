@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Drama Studio</title>
+  <link rel="preload" href="/noto-ui.woff" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="/" aria-label="Drama Studio">Drama<span>Studio</span></a>
+    <nav class="nav" aria-label="工作台导航">
+      <a href="#workspace-title">工作台</a><a href="#assets-title">素材</a><a href="#results-title">任务</a>
+    </nav>
+    <div class="service" id="service" role="status">正在连接</div>
+  </header>
+  <main>
+    <section class="workspace" aria-labelledby="workspace-title">
+      <div class="headline">
+        <div><h1 id="workspace-title">短剧工作台</h1><p>从故事梗概到分镜，再生成带音轨的镜头。</p></div>
+        <span class="model" id="video-model">lynnreal-omni 2.0</span>
+      </div>
+      <div class="project-bar">
+        <label>当前项目 <select id="project"><option value="">全部项目</option></select></label>
+        <form id="project-form">
+          <input id="project-title" aria-label="新项目名称" placeholder="新项目名称" maxlength="100" required>
+          <button>新建短剧</button>
+        </form>
+      </div>
+      <div class="panels">
+        <section class="panel" aria-labelledby="planner-title">
+          <div class="section-head"><h2 id="planner-title">故事分镜</h2><span>Qwen 27B</span></div>
+          <form id="plan">
+            <label for="brief">故事梗概</label>
+            <textarea id="brief" required rows="6" maxlength="5000" placeholder="描述人物、场景和故事走向。"></textarea>
+            <div class="details single">
+              <label>总时长 <input id="plan-time" type="number" value="30" min="4" max="120" required></label>
+              <span>秒</span>
+            </div>
+            <button class="primary" id="plan-submit">生成分镜</button>
+          </form>
+          <div id="storyboard"></div>
+          <details class="assistant-chat">
+            <summary>创作对话</summary>
+            <form id="chat">
+              <textarea id="chat-text" aria-label="创作要求" maxlength="5000" placeholder="讨论剧情或改写镜头提示词。" required rows="3"></textarea>
+              <button id="chat-submit">发送</button>
+            </form>
+            <div id="chat-answer" aria-live="polite"></div>
+          </details>
+        </section>
+        <section class="panel" aria-labelledby="generation-title">
+          <div class="section-head"><h2 id="generation-title">镜头生成</h2></div>
+          <form id="render" enctype="multipart/form-data">
+            <div class="modes" role="group" aria-label="生成方式">
+              <button type="button" aria-pressed="true" data-mode="t2v">文生视频</button>
+              <button type="button" aria-pressed="false" data-mode="i2v">首帧</button>
+              <button type="button" aria-pressed="false" data-mode="fl2v">首尾帧</button>
+              <button type="button" aria-pressed="false" data-mode="ref2v">多参考</button>
+              <button type="button" aria-pressed="false" data-mode="white">白模渲染</button>
+              <button type="button" aria-pressed="false" data-mode="edit">视频编辑</button>
+            </div>
+            <input type="hidden" name="mode" id="mode" value="t2v">
+            <label for="prompt">镜头提示词</label>
+            <textarea rows="5" id="prompt" name="prompt" required maxlength="5000" placeholder="描述画面、镜头动作和声音。"></textarea>
+            <div id="reference-zone" hidden>
+              <label for="references">参考素材</label>
+              <input type="file" id="references" name="references" multiple>
+              <p class="hint" id="reference-hint"></p>
+              <div id="selected-assets" class="selected-assets"></div>
+            </div>
+            <div class="details">
+              <label>分辨率
+                <select name="height"><option value="540">540p</option><option value="720">720p</option><option value="768">768p</option><option value="1080">1080p</option></select>
+              </label>
+              <label>画幅
+                <select name="aspect_ratio"><option>16:9</option><option>9:16</option><option>7:4</option><option>4:3</option><option>3:4</option><option>1:1</option><option>21:9</option><option value="auto">自动</option></select>
+              </label>
+              <label>时长（秒）
+                <input id="seconds" name="seconds" type="number" value="4" min="4" max="15" required>
+              </label>
+              <label>种子
+                <input name="seed" type="number" min="0" max="9007199254740991" placeholder="随机">
+              </label>
+              <label>视频模型
+                <select name="model">
+                  <option>lynnreal-omni 2.0</option>
+                  <option>lynnreal-omni 2.0 int8</option>
+                  <option>lynnreal-omni 2.0 fp8</option>
+                </select>
+              </label>
+              <label>文本编码器
+                <select name="text_encoder"><option value="bf16">默认 BF16</option><option value="nvfp4">NVFP4</option></select>
+              </label>
+            </div>
+            <button class="primary" id="video-submit">生成视频</button>
+          </form>
+        </section>
+      </div>
+    </section>
+    <section class="results" aria-labelledby="assets-title">
+      <div class="section-head"><h2 id="assets-title">项目素材</h2></div>
+      <form id="asset-upload" class="asset-upload">
+        <input id="asset-file" type="file" aria-label="选择素材" accept="image/jpeg,image/png,image/webp,video/mp4,audio/*,.m4a" required>
+        <button id="asset-submit">上传素材</button>
+      </form>
+      <div id="asset-list" class="asset-list"></div>
+    </section>
+    <section class="results" aria-labelledby="results-title">
+      <div class="section-head"><h2 id="results-title">任务与成片</h2><span id="job-count"></span></div>
+      <p id="empty">生成的分镜和视频会出现在这里。</p>
+      <div id="jobs"></div>
+    </section>
+    <p id="message" role="alert" hidden></p>
+  </main>
+</body>
+</html>

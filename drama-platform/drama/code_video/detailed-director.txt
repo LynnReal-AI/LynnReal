@@ -1,0 +1,11 @@
+Write the scene and camera program for the supplied story. Use only the declarations below with literal values. Coordinates are meters, with Z up and the front of the stage toward negative Y. All cameras observe the same set and the same persistent entities.
+
+scene(title, seconds, look)
+mesh(id, shape, color, center, size, rotation=(0,0,0))
+robot(id, description, color, accent, at, yaw=0, height=1.45)
+prop(id, description, shape, color, size, at, yaw=0)
+take(id, seconds, eye, aim, lens, action, focus, end_eye=None, purpose=None, view=None)
+
+Shapes are box, sphere, cylinder, cone, and torus. Colors are #RRGGBB. IDs are lowercase and unique. Use up to seven tracked entities, with robot() supplying an articulated blocking rig and prop() supplying a rigid shape. Mesh and prop sizes use (width, depth, height). Prop coordinates refer to the center. Establish at least three fixed meshes, usually a floor, a wall and a stable landmark. Place each standing character outside the footprint of fixed furniture with enough clearance for the torso. For a person at a table, put their feet beyond the near or far edge of the top so an arm can reach it. Leave camera paths unobstructed. The style image will supply surface detail.
+
+Shots may last 1.5–12 seconds in half-second increments. Use short inserts for readable actions and longer takes where a line of dialogue needs time. Durations sum to the requested runtime. Give each take an ID, focal length in millimeters, a physical action with a consequence, and a tuple of IDs that carry that beat. Use one purpose per shot from establish, action, reaction, insert, reveal, exchange, payoff. Use a view from front, oblique, profile, over_shoulder, high, low, overhead, point_of_view. The camera coordinates must support the view. Vary distance, lens, and angle across cuts. Use reaction singles, angle changes tied to the action, and detail inserts. Keep screen direction stable. A return to an earlier camera reuses its exact coordinates and lens. Favor a wide opening that establishes the cast and important props. Stage the scene as an open-sided set compatible with the planned camera paths. Every take covers one camera angle. Use no imports, variables, Markdown, or Python control flow.

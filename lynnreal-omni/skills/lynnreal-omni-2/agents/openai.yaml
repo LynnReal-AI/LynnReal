@@ -1,0 +1,3 @@
+interface:
+  display_name: "LynnReal Omni 2"
+  short_description: "Write H3 prompts and run Omni 2 inference"

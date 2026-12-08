@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 400" role="img" aria-labelledby="title description">
+  <title id="title">LynnReal Omni 2</title>
+  <desc id="description">Standard 30 and 8 steps, Flash 30 and 3 steps, and native 1080p regeneration.</desc>
+  <defs>
+    <linearGradient id="background" x2="100%" y2="100%">
+      <stop stop-color="#0b1627"/>
+      <stop offset="1" stop-color="#19283b"/>
+    </linearGradient>
+    <linearGradient id="rule">
+      <stop stop-color="#70e3c7"/>
+      <stop offset="1" stop-color="#a8a8ff"/>
+    </linearGradient>
+    <pattern id="grid" width="70" height="70" patternUnits="userSpaceOnUse">
+      <path d="M70 0H0V70" fill="none" stroke="#8db9d1" stroke-opacity=".14"/>
+    </pattern>
+  </defs>
+  <rect width="1440" height="400" rx="24" fill="url(#background)"/>
+  <rect x="1000" y="28" width="390" height="200" fill="url(#grid)"/>
+  <path d="M1040 187l83-70 58 24 61-47 74 23 53-51" fill="none" stroke="#70e3c7" stroke-opacity=".36" stroke-width="2"/>
+  <g font-family="Inter, Arial, sans-serif">
+    <text x="70" y="63" fill="#70e3c7" font-size="20" font-weight="650" letter-spacing="3">MULTIMODAL VIDEO AND AUDIO</text>
+    <text x="65" y="152" fill="#f4f7fd" font-size="82" font-weight="720">LynnReal Omni 2</text>
+    <text x="70" y="200" fill="#b9c8d9" font-size="28">Generation, references, motion control, and editing</text>
+    <path d="M70 242H1370" stroke="url(#rule)" stroke-opacity=".65"/>
+    <path d="M492 272v68m456-68v68" stroke="#405069"/>
+    <g fill="#acbfd2" font-size="17" letter-spacing="2">
+      <text x="70" y="291">STANDARD</text>
+      <text x="540" y="291">FLASH</text>
+      <text x="998" y="291">UPSCALE</text>
+    </g>
+    <g font-size="34" font-weight="680">
+      <text x="70" y="336" fill="#70e3c7">30 or 8 steps</text>
+      <text x="540" y="336" fill="#bbbcff">30 or 3 steps</text>
+      <text x="998" y="336" fill="#eef4fc">Native 1080p</text>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,19 @@
+{
+  "queue_limit": 4,
+  "retention_hours": 24,
+  "models": {
+    "download_limit_gib": 350,
+    "roots": {
+      "video": ["models", "../lynnreal-omni"],
+      "encoder": ["models/encoders"],
+      "llm": ["models", "../lynnreal-omni"]
+    }
+  },
+  "video": {
+    "backend": "omni2",
+    "release_source": "../lynnreal-omni"
+  },
+  "code_video": {
+    "blender": "blender"
+  }
+}

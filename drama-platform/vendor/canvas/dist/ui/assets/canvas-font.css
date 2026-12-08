@@ -1,0 +1,17 @@
+@font-face {
+    font-family: "Canvas Noto SC";
+    src: url("./canvas-noto-sc.woff") format("woff");
+    font-style: normal;
+    font-display: swap;
+    unicode-range: U+3000-9FFF, U+FF00-FFEF;
+}
+
+html.font-sans {
+    --font-sans: "Canvas Noto SC", ui-sans-serif, system-ui, sans-serif;
+}
+
+body,
+#root {
+    font-family: "SF Pro Display", "SF Pro Text", "PingFang SC", "Microsoft YaHei",
+        "Canvas Noto SC", system-ui, sans-serif !important;
+}

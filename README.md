@@ -1,344 +1,149 @@
-<div align="center">
+<h1 align="center">LynnReal</h1>
 
-# LynnReal-Hand
+<p align="center"><strong>可控音视频生成、手物交互与本地创作</strong></p>
 
-### Unlocking World Interaction with Hand Control
+<p align="center">
+  <a href="#演示">演示</a> ·
+  <a href="#模型与权重">模型与权重</a> ·
+  <a href="#快速开始">快速开始</a> ·
+  <a href="#评测与复现">评测与复现</a> ·
+  <a href="#论文与引用">论文与引用</a>
+</p>
 
-[English](README.md) · [简体中文](README_zh-CN.md)
+LynnReal 提供两种视频模型和一个本地创作工作台。Omni 2 可以用文本和参考素材生成有声视频，也能按姿态、白模或编辑指令控制画面。Hand 用手部动作与相机轨迹控制交互过程。Drama Platform 把 Omni 2 接入浏览器画布，让素材、分镜和生成结果保存在同一项目里。
 
-[LynnReal-Hand (arXiv)](https://arxiv.org/pdf/2611.21479) · [HandiVid (arXiv)](https://arxiv.org/abs/2611.29693) · [Hugging Face Paper](https://huggingface.co/papers/2611.21479) · [YouTube](https://youtu.be/OdywWF0srpU)
+| 我想做什么 | 使用哪个项目 | 从这里开始 |
+| --- | --- | --- |
+| 生成有声视频，按参考图、动作视频或白模控制镜头，或者编辑原视频 | **LynnReal-Omni 2** | [模型说明](lynnreal-omni/README.md) · [推理参数](lynnreal-omni/docs/inference.md) |
+| 指定手如何抓取、摆放或操作物体，并控制相机视角 | **LynnReal-Hand** | [中文文档](lynnreal-hand/README_zh-CN.md) · [七组输入与输出](lynnreal-hand/examples/README.md) |
+| 在本机画布上导入素材、生成镜头，或用 Agent 和 Blender 制作短剧 | **Drama Platform** | [本机部署](drama-platform/README.md#本机部署) · [创作与 3D 渲染](drama-platform/README.md#创作与-3d-渲染) |
 
-[📢 News](#news) · [Demo](#demo-gallery) · [Models](#models) · [Dataset](#dataset) · [Quick Start](#quick-start) · [Documentation](#documentation) · [License](LICENSE)
+## 演示
 
-</div>
+### LynnReal-Omni 2
 
-![LynnReal-Hand: explore everyday and imagined worlds through hand control](assets/teaser-v2.jpg)
+![LynnReal-Omni 2 的 Standard、Flash 和 1080p 工作流](lynnreal-omni/docs/assets/readme-banner.svg)
 
-**LynnReal-Hand** is a hand-controlled video world model. Given an initial image, a text prompt, hand motion, and camera poses, it generates videos of interactions across everyday and imagined environments.
+**[观看 LynnReal-Omni 2.0 完整演示](lynnreal-omni/lynnreal-omni-2-demo.mp4)** · 1080p · 3 分 32 秒
 
-- **Fine-grained hand–object interaction.** Use articulated hand motion and camera trajectories to guide reaching, grasping, releasing, and coordinated bimanual interactions across diverse scenes.
-- **Interaction-Preserving Training (IPT).** Trained on 100K interaction clips, LynnReal-Hand prioritizes small hand and contact regions through hand-aware multilevel supervision and preserves control fidelity during causal distillation.
-- **Three-step causal generation.** LynnReal-Hand-Base uses bidirectional sampling. LynnReal-Hand-Fast learns a causal flow map and refines it on self-generated histories. Fast uses a fixed first-frame anchor, bounded context, and local temporal-position resets for streaming.
-- **Ultra-Fast-VAE for responsive streaming.** The compact decoder preserves the native H3 latent interface while recovering spatial and temporal reconstruction fidelity through distillation.
-- **Low-latency streaming.** Optimized Fast reaches **18.03 FPS at 540p on one H200**, with **741 ms mean warmed response per chunk**. A separate warmed measurement records **34.89 GiB peak allocated GPU memory** with sampling-specific AdaLN tables and the native VAE/Qwen encoder offloaded; see [performance](#performance) for measurement scope.
+| 任务 | 演示内容 | 视频 |
+| --- | --- | --- |
+| 文生有声视频 | 同一段双人动作在 Standard 和 Flash 不同采样配置下的结果 | [查看 MP4](lynnreal-omni/verification/b101_v2_compare.mp4) |
+| 人体姿态控制 | 对照骨架运动输入与生成的人物动作 | [查看 MP4](lynnreal-omni/verification/body_pose_v2_compare.mp4) |
+| 混合参考 | 外观和动作等多路条件共同引导视频生成 | [查看 MP4](lynnreal-omni/verification/mixed_v2_compare.mp4) |
+| 白模渲染 | 保留白模视频提供的场景结构与运动，生成材质和光照 | [查看 MP4](lynnreal-omni/verification/white_v2_compare.mp4) |
 
-This repository provides inference code, model downloads, and example inputs. Pre-encoded training data is available in [HandiVid](#dataset).
+### LynnReal-Hand
 
-## Training overview
+![LynnReal-Hand 的手物交互示例](lynnreal-hand/assets/teaser-v2.jpg)
 
-[![LynnReal-Hand paper Figure 2: three training stages](https://arxiv.org/html/2611.21479v2/overview.png)](https://arxiv.org/html/2611.21479v2#S2.F2)
+每组示例附带首帧、文本、手部视频、相机位姿和两套模型的生成结果，可用同一组输入重跑。
 
-1. **Hand-aware pretraining.** Train a bidirectional video model with hand-region supervision for fine-grained hand–object interaction.
-2. **Few-step causal training.** Learn a three-step causal flow map with teacher forcing on clean history.
-3. **Dual-score distillation.** Refine the student on its own rollouts using high-noise video guidance for interactions and image guidance on the background. Ultra-Fast-VAE decodes the output for streaming.
-
-<a id="news"></a>
-
-## 📢 News
-
-- **2026-12-04** · **LynnReal-Hand-Base ranks #1 (67.20) and LynnReal-Hand-Fast ranks #2 (61.87)** on the [HandWorldBench overall leaderboard](https://embodiedcity.github.io/HandWorldBench/leaderboard.html#hand-conditioned) across all 500 cases. They lead third-place JointControlVideo (55.51) by **11.69** and **6.36** points, respectively.
-- **November 2026** · Released [HandiVid v1](https://huggingface.co/datasets/shaohao011/handivid), the pre-encoded hand–object interaction training dataset for LynnReal-Hand, with H3 encodings.
-- **November 2026** · Released the [LynnReal-Hand-Base](https://huggingface.co/shaohao011/LynnReal-Hand-Base-1.0) and [LynnReal-Hand-Fast preview](https://huggingface.co/shaohao011/LynnReal-Hand-Fast-preview) model weights and the [Ultra-Fast-VAE](https://huggingface.co/shaohao011/LynnReal-ultra-fast-vae-1.0) video decoder.
-
-<a id="official-demo"></a>
-
-## Demo Gallery
-
-https://github.com/user-attachments/assets/3df7244c-e001-490f-8743-9b556942767b
-
-The demo presents hand-controlled interactions across natural, everyday, and imagined environments. [Watch on YouTube](https://youtu.be/OdywWF0srpU) · [Download the video](assets/demo.mp4).
-
-## Models
-
-| Model | Description | Default output | Download |
+| 示例 | 输入记录 | Base | Fast |
 | --- | --- | --- | --- |
-| **LynnReal-Hand-Base** | 33B backbone, bidirectional sampling with 240-frame RoPE alignment | 1344 × 768 | [Hugging Face](https://huggingface.co/shaohao011/LynnReal-Hand-Base-1.0) |
-| **LynnReal-Hand-Fast** | 33B causal backbone; three sampling steps, W2 context, first-frame anchor | 960 × 540 | [Hugging Face](https://huggingface.co/shaohao011/LynnReal-Hand-Fast-preview) |
-| **Ultra-Fast-VAE** | Video decoder used by LynnReal-Hand-Fast | 960 × 540 in the Fast pipeline | [Hugging Face](https://huggingface.co/shaohao011/LynnReal-ultra-fast-vae-1.0) |
+| 瓶体抓取与放置 | [输入](lynnreal-hand/examples/01/example.json) | [视频](lynnreal-hand/examples/01/base.mp4) | [视频](lynnreal-hand/examples/01/fast.mp4) |
+| 宠物互动 | [输入](lynnreal-hand/examples/05/example.json) | [视频](lynnreal-hand/examples/05/base.mp4) | [视频](lynnreal-hand/examples/05/fast.mp4) |
+| 黏土塑形 | [输入](lynnreal-hand/examples/06/example.json) | [视频](lynnreal-hand/examples/06/base.mp4) | [视频](lynnreal-hand/examples/06/fast.mp4) |
 
-Both generation packages use sampling-specialized transformer exports. Fast also includes its matching hand encoder. Each generation package includes the official MiniMax H3 VAE, Qwen image/text encoder, tokenizer, and processor. Fast also includes Ultra-Fast-VAE. See [model weights](docs/weights.md) for component layouts.
+[完整演示](lynnreal-hand/assets/demo.mp4) · [全部七组示例](lynnreal-hand/examples/README.md)
 
-## Dataset
+## 模型与权重
 
-**[HandiVid](https://huggingface.co/datasets/shaohao011/handivid)** is the pre-encoded training dataset for LynnReal-Hand. **v1 uses H3 encodings** and is available on Hugging Face.
+### Omni 2
 
-The dataset construction and annotation pipeline are described in [*HandiVid: A High-Quality Dataset for Hand-Driven Interactive Video Generation*](https://arxiv.org/abs/2611.29693).
+Omni 2 在同一次采样中生成视频与立体声音轨。可按任务单独提供首尾帧、角色外观、参考音频、动作或结构。连续生成会在相邻窗口复用重叠状态，1080p 流程可基于已有草稿重建和再生成。 [参考输入与提示词写法](lynnreal-omni/docs/inference.md)
 
-Samples include aligned video and hand-motion latents, first-frame anchors, image/text conditioning features, frame alignment, and camera arrays where available. The release provides TAR shards containing Safetensors and JSON records, a Parquet index, and a reference PyTorch reader.
+| 模型 | 采样 | 适用方式 | 权重与说明 |
+| --- | --- | --- | --- |
+| **Standard Base** | BF16 · 30 步 | 标准 DiT，也作为八步 LoRA 和 1080p 再生成的底模 | [模型卡](lynnreal-omni/LynnReal-Omni-2-base/README.md) · [Hugging Face](https://huggingface.co/stdstu123/LynnReal-Omni-2-base) |
+| **Standard 八步 LoRA** | BF16 · 8 步 | 在同级 Base 上运行，随包提供复现所用的投影数据 | [模型卡](lynnreal-omni/Lynnreal-Omni-2-8-step-distil-lora/README.md) · [Hugging Face](https://huggingface.co/stdstu123/Lynnreal-Omni-2-8-step-distil-lora) |
+| **Flash** | W8A8 · 30 步 | 使用独立的 Flash 权重进行低精度推理 | [模型卡](lynnreal-omni/Lynnreal-Omni-2-flash/README.md) · [Hugging Face](https://huggingface.co/stdstu123/Lynnreal-Omni-2-flash) |
+| **Flash 三步蒸馏** | W8A8 · 3 步 | 减少去噪次数，适合快速迭代 | [模型卡](lynnreal-omni/Lynnreal-Omni-2-flash-3-step-distil/README.md) |
+| **1080p Regenerate** | 默认 1 步重建 + 3 步再生成 | 将标准模型生成的草稿再生成到 1080p，沿用草稿音频 | [模型卡](lynnreal-omni/Lynnreal-Omni-2-upscale-Regenerate/README.md) |
 
-[Dataset and downloads](https://huggingface.co/datasets/shaohao011/handivid) · [Format and data loader](https://huggingface.co/datasets/shaohao011/handivid/blob/main/v1/h3/README.md) · [Licenses and acknowledgements](https://huggingface.co/datasets/shaohao011/handivid/blob/main/NOTICE.md)
+Drama Platform 的下载面板预设 Base、八步 LoRA 和 Flash。仓库开放访问后可以直接下载，已有完整权重可在本地扫描导入。 [下载与本地导入](drama-platform/README.md#下载或导入模型)
 
-Wan 2.2-5B encodings are planned as a separate variant.
+### Hand
 
-## Quick Start
+Hand 用首帧和文本设定初始场景，用手部动作和相机轨迹指定抓取、释放、双手协作等行为。Base 使用双向采样，Fast 每块用三步因果采样并复用历史上下文。 [权重布局](lynnreal-hand/docs/weights.md) · [手部与相机数据准备](lynnreal-hand/docs/data.md)
 
-### Installation
+| 模型 | 采样或用途 | 默认输出 | 下载 |
+| --- | --- | --- | --- |
+| **LynnReal-Hand-Base** | 33B 双向生成，默认 30 步 | 1344 × 768 | [Hugging Face](https://huggingface.co/shaohao011/LynnReal-Hand-Base-1.0) |
+| **LynnReal-Hand-Fast** | 33B 因果生成，三步采样，保留首帧锚点 | 960 × 540 | [Hugging Face](https://huggingface.co/shaohao011/LynnReal-Hand-Fast-preview) |
+| **Ultra-Fast-VAE** | Fast 使用的视频解码器 | 随 Fast 流程配置 | [Hugging Face](https://huggingface.co/shaohao011/LynnReal-ultra-fast-vae-1.0) |
 
-The reference environment is **Linux, Python 3.10, PyTorch 2.9.1 / CUDA 12.8, and one NVIDIA H200**. Install FFmpeg and ffprobe with your system package manager. Building FlashAttention-3 requires a C++ compiler and a CUDA toolkit with `nvcc`.
+HandiVid v1 提供 H3 预编码的手物交互训练数据。分片包含视频与手部条件、首帧和相机等对齐信息，并配有数据读取示例。 [下载数据集](https://huggingface.co/datasets/shaohao011/handivid) · [H3 数据格式](https://huggingface.co/datasets/shaohao011/handivid/blob/main/v1/h3/README.md)
+
+## 快速开始
+
+### 在本机浏览器生成视频
+
+从本仓库根目录进入 `drama-platform`。Linux 运行下面的命令，Windows 双击 `drama-platform/deploy.cmd`，通过 WSL 2 的 Ubuntu 启动。
 
 ```bash
-git clone https://github.com/LynnReal-AI/LynnReal.git
-cd LynnReal
-
-python -m venv .venv
-source .venv/bin/activate
-pip install --upgrade pip
-pip install torch==2.9.1 torchvision==0.24.1 --index-url https://download.pytorch.org/whl/cu128
-pip install -e .
-bash scripts/install_fa3.sh
-lynnreal-hand doctor
-
-export CUDA_VISIBLE_DEVICES=0
+cd drama-platform
+bash deploy.sh --check
+bash deploy.sh
 ```
 
-Run the following commands from the repository root. For dependency details and the required FlashAttention-3 build, see [installation](docs/installation.md).
+1. 打开浏览器中的本地画布。
+2. 在 **模型** 面板下载 Omni 2 权重，或用 **本地模型 → 重新扫描** 导入已下载的完整模型。
+3. 等视频服务就绪，试生成一段 **540p、4 秒** 的文生视频。随后可上传图片、音频和视频作为条件，或者导入 ComfyUI 工作流。
 
-### Model Download
+**创作**页提供 Agent 和 **3D 渲染**。Agent 使用本地 Qwen 与故事 harness 编排分镜，支持审片和补拍。3D 渲染由 Blender 生成场景和机位引导，再用 Base 加八步 LoRA 渲染成片，支持 4–120 秒及自定义风格，可下载 Blender 工程。 [打开本地画布](http://127.0.0.1:8765/) · [依赖与配置](drama-platform/README.md#创作与-3d-渲染)
 
-Download the complete package for your chosen model:
+### 从命令行运行 Omni 2
+
+按运行环境指南准备依赖和 Base 权重。以下命令从仓库根目录运行，生成 96 帧、24 fps 的有声视频。
 
 ```bash
-# LynnReal-Hand-Base
-python scripts/download_weights.py --component base
+cd lynnreal-omni
+mkdir -p output
+printf '%s\n' '雨后的站台上，一位旅客收起雨伞，远处传来列车进站声。' > output/prompt.txt
+bash script/sample/run.sh --task t2v --weights LynnReal-Omni-2-base \
+  --prompt-file output/prompt.txt --frames 96 --seed 0 --output output/first.mp4
+```
 
-# LynnReal-Hand-Fast
+参考素材、视频编辑、连续生成和 1080p 再生成的完整命令见推理手册。 [运行环境](lynnreal-omni/docs/runtime.md) · [任务与命令](lynnreal-omni/docs/inference.md)
+
+### 从命令行运行 Hand
+
+按安装指南安装 CLI 和推理依赖。以下命令选择宠物互动示例，先准备条件，再用 Fast 生成视频。
+
+```bash
+cd lynnreal-hand
 python scripts/download_weights.py --component fast
+lynnreal-hand prepare --config configs/fast.json --weights-root checkpoints \
+  --example examples/05/example.json --output outputs/cache/fast/example_05
+lynnreal-hand infer --config configs/fast.json --weights-root checkpoints \
+  --cache outputs/cache/fast/example_05 --output outputs/fast/example_05.mp4 --seed 42
 ```
 
-Fast can be used independently of Base. To choose another download directory, add `--weights-root /path/to/checkpoints` and use the same path in subsequent preparation and inference commands. Add `--dry-run` to inspect a download plan.
+[安装依赖](lynnreal-hand/docs/installation.md) · [Base、Fast 与流式推理](lynnreal-hand/docs/inference.md)
 
-### Example Inputs
+## 评测与复现
 
-Seven examples include aligned initial images, hand-motion videos, camera poses, captions, and Base/Fast reference results:
+以下 GPU 型号用于复现实验。本机网页部署的硬件与依赖要求参见 [Drama Platform 部署指南](drama-platform/README.md#本机部署)。
 
-| Example | Scene | Inputs | Base | Fast |
-| --- | --- | --- | --- | --- |
-| 01 | Bottle handling | [Inputs](examples/01/example.json) | [Video](examples/01/base.mp4) | [Video](examples/01/fast.mp4) |
-| 02 | Preparing corn | [Inputs](examples/02/example.json) | [Video](examples/02/base.mp4) | [Video](examples/02/fast.mp4) |
-| 03 | Preparing ingredients | [Inputs](examples/03/example.json) | [Video](examples/03/base.mp4) | [Video](examples/03/fast.mp4) |
-| 04 | Opening a carton | [Inputs](examples/04/example.json) | [Video](examples/04/base.mp4) | [Video](examples/04/fast.mp4) |
-| 05 | Pet interaction | [Inputs](examples/05/example.json) | [Video](examples/05/base.mp4) | [Video](examples/05/fast.mp4) |
-| 06 | Clay modeling | [Inputs](examples/06/example.json) | [Video](examples/06/base.mp4) | [Video](examples/06/fast.mp4) |
-| 07 | Wooden puzzle | [Inputs](examples/07/example.json) | [Video](examples/07/base.mp4) | [Video](examples/07/fast.mp4) |
+| 项目 | 已记录的结果 | 复现资料 |
+| --- | --- | --- |
+| **Omni 2** | 发行复测覆盖 32 组 GPU 用例，包含同种子对照、连续生成和 1080p 流程 | [复测报告](lynnreal-omni/verification/recheck_20261206.json) · [流式单次采样验证](lynnreal-omni/verification/stream_single_pass.json) |
+| **Hand-Fast** | 单张 H200 在 540p 加速模式下达到 **18.03 FPS**。热启动平均每 17 帧响应 **741 ms** | [计时口径与命令](lynnreal-hand/docs/benchmark.md) |
+| **HandWorldBench** | 在手部控制榜单的 500 个案例上，Hand-Base 为 **67.20**，Hand-Fast 为 **61.87** | [榜单](https://embodiedcity.github.io/HandWorldBench/leaderboard.html#hand-conditioned) · [Hand 评测说明](lynnreal-hand/docs/benchmark.md) |
 
-The reference results use 1344 × 768 output; the Fast quick start defaults to 960 × 540. See [example details](examples/README.md) for frame rates and file layouts. Validate the inputs before generation:
+复现 Omni 2 时固定模型包、种子、提示词、输入素材、帧数和运行环境。采样回执记录视频和音频 latent 的摘要，流式任务还会记录分块与重叠状态。 [Omni 2 复现说明](lynnreal-omni/README.md#runtime-notes)
 
-```bash
-lynnreal-hand validate --config configs/base.json --example examples/05/example.json
-lynnreal-hand validate --config configs/fast.json --example examples/05/example.json
-```
+## 论文与引用
 
-Input validation runs without model weights or a GPU. After downloading weights, add `--weights-root checkpoints --check-weights` to check the model-package entry files.
+| 研究 | 论文 | BibTeX |
+| --- | --- | --- |
+| **LynnReal-Omni** | [Native multi-modal Video Generation for Agentic Visual Workflows](https://arxiv.org/abs/2609.15863) | [引用格式](lynnreal-omni/README.md#citation) |
+| **LynnReal-Hand** | [Unlocking World Interaction with Hand Control](https://arxiv.org/abs/2611.21479) | [引用格式](lynnreal-hand/README_zh-CN.md#lynnreal-hand-模型与-ultra-fast-vae) |
+| **HandiVid** | [A High-Quality Dataset for Hand-Driven Interactive Video Generation](https://arxiv.org/abs/2611.29693) | [引用格式](lynnreal-hand/README_zh-CN.md#handivid-数据集) |
 
-<a id="base-inference"></a>
+## 许可与致谢
 
-### LynnReal-Hand-Base
+Omni 2 和 Hand 的 H3 组件适用 MiniMax H3 Community License Agreement。第三方组件和数据各自保留许可条款。 [Omni 许可证](lynnreal-omni/LICENSE) · [Hand 许可证](lynnreal-hand/LICENSE) · [HandiVid 许可证](https://huggingface.co/datasets/shaohao011/handivid/blob/main/LICENSE.md)
 
-Base samples bidirectionally at **1344 × 768**. Temporal RoPE uses the 240-frame reference at every input length. Videos longer than 240 frames use 240-frame windows that carry five generated latents (17 RGB frames) into the next window, the same history length used by Fast. Base defaults to 30-step sampling with CFG 3.0. Pass `--guidance-scale 1.0` to use CFG 1.0 with the same sampler.
-
-```bash
-lynnreal-hand prepare \
-  --config configs/base.json --weights-root checkpoints \
-  --example examples/05/example.json \
-  --output outputs/cache/base/example_05
-
-lynnreal-hand infer \
-  --config configs/base.json --weights-root checkpoints \
-  --cache outputs/cache/base/example_05 \
-  --output outputs/base/example_05.mp4 \
-  --seed 42
-```
-
-<a id="fast-inference"></a>
-
-### LynnReal-Hand-Fast
-
-Fast generates at **960 × 540**, with three flow-map transitions and W2 context: the current chunk and the preceding generated chunk, together with a fixed first-frame anchor. Each full chunk produces 17 RGB frames.
-
-```bash
-lynnreal-hand prepare \
-  --config configs/fast.json --weights-root checkpoints \
-  --example examples/05/example.json \
-  --output outputs/cache/fast/example_05
-
-lynnreal-hand infer \
-  --config configs/fast.json --weights-root checkpoints \
-  --cache outputs/cache/fast/example_05 \
-  --output outputs/fast/example_05.mp4 \
-  --seed 42
-```
-
-Base and Fast require separate conditioning caches. Keep the original hand video accessible for online hand encoding in accelerated Fast.
-
-For native **1344 × 768** Fast generation, use [`configs/fast_768.json`](configs/fast_768.json) for both preparation and inference. Each resolution requires its own conditioning cache; see the [768p benchmark commands](docs/benchmark.md#native-768p).
-
-<a id="accelerated-fast-inference"></a>
-
-### Accelerated Fast
-
-After preparing the Fast cache, enable the single-H200 accelerated path with `--accelerated`:
-
-```bash
-lynnreal-hand infer \
-  --config configs/fast.json --weights-root checkpoints \
-  --cache outputs/cache/fast/example_05 \
-  --output outputs/fast_accelerated/example_05.mp4 \
-  --seed 42 --accelerated
-```
-
-The first run includes compilation and CUDA graph capture. Later generation reuses the compiled shapes within the same process. For warmed throughput and latency measurements, use the [benchmark guide](docs/benchmark.md).
-
-<a id="inference-outputs"></a>
-
-The CLI saves the generated MP4 and a JSON file containing the model, frame count, frame rate, seed, and example ID. Add `--save-latents` to retain generated latents. See [inference](docs/inference.md) for the streaming Python interface and output details.
-
-**Featured example: Pet interaction**
-
-[![Pet interaction: Fast generation preview](examples/05/preview.gif)](examples/05/fast.mp4)
-
-[Fast video](examples/05/fast.mp4) · [Base video](examples/05/base.mp4) · [Example inputs](examples/05/example.json)
-
-<a id="custom-inputs"></a>
-
-## Custom Inputs
-
-Before testing either model, check the prompt and MANO control against a packaged example. The prompt should refer to the first frame and describe the action in the training caption format. Play the control alongside the first frame to check handedness and alignment. The right hand should appear red and the left hand blue on a black background. The [HandWorldBench conversion guide](docs/data.md#handworldbench-controls) includes the script and a sample command.
-
-Place your initial image, hand-motion video, and camera arrays beside an `example.json`:
-
-```json
-{
-  "id": "my_example",
-  "image": "image.png",
-  "hand_video": "hand.mp4",
-  "camera": "camera.npz",
-  "caption": "For the target video, at 0.00 seconds into the target video, <Picture 1> (from [Shot 1]) is fully referenced.\n\nintegrated_multimodal_description: [Shot 1] The target video continues from the scene shown in <Picture 1>. A hand picks up the cup from the table.\n\noverall_soundscape: N/A\n\nnon_diegetic_music: N/A",
-  "frames": 124,
-  "fps": 30.0
-}
-```
-
-Paths resolve relative to `example.json`. Match the caption, frame count, and frame rate to your inputs. The packaged input pipeline accepts **124, 158, 243, or 260 frames** and preserves the input frame rate.
-
-Use your manifest path in the `validate` and `prepare` commands, then pass the resulting cache to `infer`. Image, hand motion, and camera poses must share the same field of view and frame order. See [example inputs](examples/README.md) and [data preparation](docs/data.md) for camera alignment and input requirements.
-
-## Performance
-
-### Video generation
-
-Paper results on one H200. Fast reports mean warmed response at 540p; the other methods report median latency at 768p. Resolutions, clip lengths, and timed units vary across methods.
-
-| Model | Backbone | Resolution | Timed unit | Latency (s) ↓ | FPS ↑ | Peak (GiB) |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| JointControlVideo | 14B | 768p | Full seq. | 1320.324 | 0.053 | 59.50 |
-| Generated Reality | 5B | 768p | Full seq. | 446.484 | 0.221 | 15.87 |
-| Hand2World-Bi | 5B | 768p | Full seq. | 104.682 | 1.195 | 59.67 |
-| Hand2World-AR | 5B | 768p | 4 frames | 0.437 | 8.646 | 33.44 |
-| **LynnReal-Hand-Base** | 33B | 768p | Full seq. | 770.155 | 0.136 | 82.59 |
-| **LynnReal-Hand-Fast** | 33B | 540p | 17 frames | 0.741 | 18.03 | 34.89 |
-
-Fast response includes online hand encoding, generation, decoding, and delivery to CPU; sustained FPS also includes history-cache updates. Its memory entry is a separate warmed measurement with sampling-specific AdaLN tables and the native VAE/Qwen encoder off device. Conditioning preparation and cold startup are excluded. Base's memory entry uses the original full AdaLN projections. See [benchmark methodology](docs/benchmark.md).
-
-### VAE decoding
-
-Paper decoder results at **1344 × 768**, measured per **17 frames** on one H200. Latency and FPS measure decoding only. Temporal error is deltaMAE × 10³.
-
-| Decoder | Params (M) ↓ | PSNR (dB) ↑ | LPIPS ↓ | Temporal error ↓ | Latency (ms) ↓ | FPS ↑ |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Native H3 | 2423.5 | 35.04 | 0.0434 | 9.05 | 831.30 | 20.44 |
-| Tiny-H3 | 9.9 | 30.40 | 0.1040 | 13.78 | 10.90 | 1555.64 |
-| StreamRender¹ | 1617.8 | 33.74 | 0.0533 | 10.09 | 143.31 | 118.63 |
-| StreamRender² | 1617.8 | 33.95 | 0.0516 | 9.88 | 157.65 | 123.91 |
-| SolarX V3 | 2423.5 | 34.09 | 0.0484 | 10.20 | 552.79 | 30.54 |
-| LightVAE | 1752.1 | 35.13 | 0.0423 | 8.97 | 586.40 | 28.97 |
-| **Ultra-Fast-VAE** | 361.2 | 34.43 | 0.0511 | 9.80 | 46.77 | 363.21 |
-
-StreamRender¹/² uses one/two latents per call; LightVAE uses seven, including two future latents. Ultra-Fast-VAE uses W8A8. The generation pipeline includes additional work beyond decoding.
-
-See [benchmark methodology](docs/benchmark.md) for packaged-runtime measurements and reproduction commands.
-
-## AdaLN Memory Optimization
-
-Base and Fast include only the AdaLN modulation tables required by their default sampling schedules. These compact tables load directly in place of the learned per-block projections, reducing download size and resident parameter memory. Fast uses three sampling steps. The native VAE and Qwen encoder are needed for conditioning preparation and can be offloaded before Fast generation. See [inference memory](docs/inference.md#adaln-memory) for schedule constraints and memory scope.
-
-## Documentation
-
-| Guide | Contents |
-| --- | --- |
-| [Installation](docs/installation.md) | Dependencies, FlashAttention-3, and environment setup |
-| [Model weights](docs/weights.md) | Downloads and component layouts |
-| [Inference](docs/inference.md) | Base, Fast, acceleration, and streaming |
-| [Data preparation](docs/data.md) | Input format, camera alignment, conditioning caches, and HandiVid |
-| [Benchmarks](docs/benchmark.md) | Performance measurements and timing definitions |
-| [Output verification](docs/VALIDATION.md) | Input and generated-media checks |
-
-## Related Projects
-
-- [BiWM](https://github.com/LynnReal-AI/BiWM)
-- [LynnReal-Omni](https://github.com/LynnReal-AI/LynnReal-Omni)
-
-## License
-
-This repository follows the [MiniMax H3 Community License Agreement](LICENSE). Third-party components retain their respective licenses and notices; see [NOTICE](NOTICE) and [acknowledgements](third_party/acknowledgements/README.md).
-
-HandiVid has its own [dataset license](https://huggingface.co/datasets/shaohao011/handivid/blob/main/LICENSE.md) and [third-party notices](https://huggingface.co/datasets/shaohao011/handivid/blob/main/NOTICE.md).
-
-## Acknowledgements
-
-We thank the SolarWM, H3, Qwen, Diffusers, PyTorch, TAEHV, and DuoMatching contributors for their open implementations. Component-specific attribution is provided in [third_party/README.md](third_party/README.md).
-
-## Citation
-
-### LynnReal-Hand model and Ultra-Fast-VAE
-
-If you use LynnReal-Hand or Ultra-Fast-VAE in your research, please cite the LynnReal-Hand paper.
-
-```bibtex
-@article{rui2026lynnreal,
-  title={{LynnReal-Hand}: Unlocking World Interaction with Hand Control},
-  author={Rui, Shaohao and Zhang, Chaoyang and Mao, Xiaofeng and Ma, Weijie},
-  journal={arXiv preprint arXiv:2611.21479},
-  year={2026}
-}
-```
-
-### HandiVid dataset
-
-If you use the HandiVid dataset in your research, please cite the HandiVid paper.
-
-```bibtex
-@article{zhang2026handivid,
-  title={{HandiVid}: A High-Quality Dataset for Hand-Driven Interactive Video Generation},
-  author={Zhang, Chaoyang and Rui, Shaohao and Mao, Xiaofeng and Xu, Yuanxun and Xia, Haoyuan and Liu, Xiaohong and Du, Qinghe and Ma, Weijie},
-  journal={arXiv preprint arXiv:2611.29693},
-  year={2026},
-  url={https://arxiv.org/abs/2611.29693}
-}
-```
-
-## Related Publications
-
-Related publications:
-
-- **BiWM: Advancing Open-Source Interactive Video World Models with Bidirectional Autoregression** — [Paper](https://arxiv.org/abs/2606.10135) · [Code](https://github.com/LynnReal-AI/BiWM)
-- **LynnReal-Omni: Native multi-modal Video Generation for Agentic Visual Workflows** — [Paper](https://arxiv.org/abs/2609.15863) · [Code](https://github.com/LynnReal-AI/LynnReal-Omni)
-
-```bibtex
-@article{rui2026biwm,
-  title={{BiWM}: Advancing Open-Source Interactive Video World Models with Bidirectional Autoregression},
-  author={Rui, Shaohao and Mao, Xiaofeng and Zhang, Zhanyu and Lin, Peijia and Zhu, Yansong and Zhang, Yibo and Wan, Haibin and Zhao, Zhangrui and Ma, Weijie},
-  journal={arXiv preprint arXiv:2606.10135},
-  year={2026},
-  url={https://arxiv.org/abs/2606.10135}
-}
-
-@misc{mao2026lynnrealomninativemultimodalvideo,
-  title={{LynnReal-Omni}: Native multi-modal Video Generation for Agentic Visual Workflows},
-  author={Xiaofeng Mao and Peijia Lin and Shaohao Rui and Yibo Zhang and Haibin Wan and Weijie Ma},
-  year={2026},
-  eprint={2609.15863},
-  archivePrefix={arXiv},
-  primaryClass={cs.CV},
-  url={https://arxiv.org/abs/2609.15863}
-}
-```
+Omni 2 和 Hand 的上游组件见各自声明。Drama Platform 的画布保留 Infinite Canvas 的 MIT 许可。 [Omni 声明](lynnreal-omni/NOTICE) · [Hand 声明](lynnreal-hand/NOTICE) · [画布许可证](drama-platform/vendor/canvas/LICENSE) · [平台上游框架](drama-platform/README.md#上游框架与本项目设计)

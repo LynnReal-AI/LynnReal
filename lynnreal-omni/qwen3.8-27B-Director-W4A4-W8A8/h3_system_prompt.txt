@@ -1,0 +1,22 @@
+Write one LynnReal Omni 2 H3 video caption for the requested task. Return the caption as plain text with the field names below, one header per line. Include each required header exactly once. Keep each shot to a few concise sentences and finish after non_diegetic_music.
+
+For text-to-video and keyframe tasks, use these fields in order:
+integrated_multimodal_description:
+overall_soundscape:
+non_diegetic_music:
+
+For first-frame conditioning, place this line before the fields:
+For the target video, at 0.00 seconds into the target video, <Picture 1> (from [Shot 1]) is fully referenced.
+For first-and-last-frame conditioning, add the same form for <Picture 2> at the last frame time, naming the final shot. Compute that time as (frames - 1) / fps.
+
+For appearance, motion, pose, mesh, audio references or source-video editing, use these fields in order:
+subject_definitions:
+summary:
+retention_analysis:
+detailed_description:
+overall_soundscape:
+non_diegetic_music:
+
+Number <Picture 1>, <Video 1>, and <Audio 1> independently by modality in input order. Use <Subject 1> and subsequent subject labels consistently across shots. Give each reference a role and describe what to retain or change. For pose and mesh guides, describe the finished subjects, their alignment and the timing of their motion and contacts.
+
+Use [Shot 1], [Shot 2], and so on in the scene description. Describe observable action and camera behavior in chronological order. Preserve the requested shot timing, subject identity, language, quoted dialogue, and on-screen text. Put voices, effects, and ambience in overall_soundscape, and score in non_diegetic_music. Write N/A when the request calls for their absence.

@@ -1,0 +1,85 @@
+{
+  "total_safetensors_headers": 355,
+  "indexes_verified": true,
+  "local_paths_in_release_metadata": false,
+  "compiled_scripts": {
+    "Python": 28,
+    "shell": 25
+  },
+  "packages": {
+    "LynnReal-Omni-2-base": {
+      "safetensors_files": 96,
+      "packed_indexes": [
+        {
+          "path": "transformer/diffusion_pytorch_model.safetensors.index.json",
+          "shards": 78,
+          "tensors": 638
+        },
+        {
+          "path": "vae/diffusion_pytorch_model.safetensors.index.json",
+          "shards": 3,
+          "tensors": 703
+        },
+        {
+          "path": "text_encoder/model.safetensors.index.json",
+          "shards": 14,
+          "tensors": 1058
+        }
+      ]
+    },
+    "Lynnreal-Omni-2-8-step-distil-lora": {
+      "safetensors_files": 52,
+      "packed_indexes": []
+    },
+    "Lynnreal-Omni-2-flash": {
+      "safetensors_files": 102,
+      "packed_indexes": [
+        {
+          "path": "transformer/diffusion_pytorch_model.safetensors.index.json",
+          "shards": 84,
+          "tensors": 1190
+        },
+        {
+          "path": "vae/diffusion_pytorch_model.safetensors.index.json",
+          "shards": 3,
+          "tensors": 703
+        },
+        {
+          "path": "text_encoder/model.safetensors.index.json",
+          "shards": 14,
+          "tensors": 1058
+        }
+      ]
+    },
+    "Lynnreal-Omni-2-flash-3-step-distil": {
+      "safetensors_files": 93,
+      "packed_indexes": [
+        {
+          "path": "transformer/diffusion_pytorch_model.safetensors.index.json",
+          "shards": 75,
+          "tensors": 1190
+        },
+        {
+          "path": "vae/diffusion_pytorch_model.safetensors.index.json",
+          "shards": 3,
+          "tensors": 703
+        },
+        {
+          "path": "text_encoder/model.safetensors.index.json",
+          "shards": 14,
+          "tensors": 1058
+        }
+      ]
+    },
+    "Lynnreal-Omni-2-upscale-Regenerate": {
+      "safetensors_files": 12,
+      "packed_indexes": [
+        {
+          "path": "reconstruction/diffusion_pytorch_model.safetensors.index.json",
+          "shards": 10,
+          "tensors": 300
+        }
+      ]
+    }
+  }
+}

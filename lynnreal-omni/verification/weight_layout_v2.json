@@ -1,0 +1,27 @@
+{
+  "LynnReal-Omni-2-base": {
+    "files": 128,
+    "local_path_scan": "passed",
+    "external_symlinks": 0
+  },
+  "Lynnreal-Omni-2-8-step-distil-lora": {
+    "files": 6,
+    "local_path_scan": "passed",
+    "external_symlinks": 0,
+    "base": "LynnReal-Omni-2-base"
+  },
+  "Lynnreal-Omni-2-flash": {
+    "files": 134,
+    "local_path_scan": "passed",
+    "external_symlinks": 0,
+    "projection_tensors_equal": 624,
+    "transformer_tensors": 1190
+  },
+  "Lynnreal-Omni-2-flash-3-step-distil": {
+    "files": 125,
+    "local_path_scan": "passed",
+    "external_symlinks": 0,
+    "projection_tensors_equal": 624,
+    "transformer_tensors": 1190
+  }
+}

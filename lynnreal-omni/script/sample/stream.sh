@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+set -euo pipefail
+script="$(cd -P -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+exec bash "$script/run.sh" \
+  --weights Lynnreal-Omni-2-8-step-distil-lora \
+  --stream-window-frames 136 --stream-overlap-frames 34 "$@"

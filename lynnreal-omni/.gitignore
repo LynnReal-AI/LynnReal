@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+output/
+.venv/
+.runtime/
+*.safetensors
+*.ckpt
+*.pt
+*.pth
+*.bin
+.ready
