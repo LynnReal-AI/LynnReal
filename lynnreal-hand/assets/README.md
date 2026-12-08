@@ -1,5 +1,7 @@
 # Demo media
 
+**English** · [简体中文](README_zh-CN.md)
+
 | Asset | Description |
 | --- | --- |
 | [demo.mp4](demo.mp4) | Demonstration video, 1920 × 1080 at 24 fps |

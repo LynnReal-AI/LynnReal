@@ -121,7 +121,7 @@ Fast 可独立于 Base 使用。如需更换权重目录，在下载命令中添
 | 06 | 黏土塑形 | [输入](examples/06/example.json) | [视频](examples/06/base.mp4) | [视频](examples/06/fast.mp4) |
 | 07 | 木制解谜玩具 | [输入](examples/07/example.json) | [视频](examples/07/base.mp4) | [视频](examples/07/fast.mp4) |
 
-参考结果的分辨率为 1344 × 768，Fast 快速开始默认输出 960 × 540。帧率和文件布局见[示例说明](examples/README.md)。生成前先检查输入：
+参考结果的分辨率为 1344 × 768，Fast 快速开始默认输出 960 × 540。帧率和文件布局见[示例说明](examples/README_zh-CN.md)。生成前先检查输入：
 
 ```bash
 lynnreal-hand validate --config configs/base.json --example examples/05/example.json
@@ -220,7 +220,7 @@ CLI 保存生成的 MP4，以及记录模型、帧数、帧率、随机种子和
 
 文件路径相对于 `example.json` 解析。文本描述、帧数和帧率应与实际输入一致。当前输入流程支持 **124、158、243 或 260 帧**，并保留输入帧率。
 
-在 `validate` 和 `prepare` 命令中替换为自己的示例路径，再将生成的缓存传给 `infer`。图像、手部动作和相机位姿须保持相同视野及帧序。相机对齐和输入要求见[示例说明](examples/README.md)与[数据准备指南](docs/data.md)。
+在 `validate` 和 `prepare` 命令中替换为自己的示例路径，再将生成的缓存传给 `infer`。图像、手部动作和相机位姿须保持相同视野及帧序。相机对齐和输入要求见[示例说明](examples/README_zh-CN.md)与[数据准备指南](docs/data.md)。
 
 ## 性能
 
@@ -279,13 +279,13 @@ Base 和 Fast 仅包含默认采样日程需要的 AdaLN 调制表，加载时�
 
 ## 许可证
 
-本仓库遵循 [MiniMax H3 Community License Agreement](LICENSE)。第三方组件保留各自许可证和声明，详见 [NOTICE](NOTICE) 与[第三方致谢](third_party/acknowledgements/README.md)。
+本仓库遵循 [MiniMax H3 Community License Agreement](LICENSE)。第三方组件保留各自许可证和声明，详见 [NOTICE](NOTICE) 与[第三方致谢](third_party/acknowledgements/README_zh-CN.md)。
 
 HandiVid 的许可与第三方声明见其[数据集许可证](https://huggingface.co/datasets/shaohao011/handivid/blob/main/LICENSE.md)和[第三方说明](https://huggingface.co/datasets/shaohao011/handivid/blob/main/NOTICE.md)。
 
 ## 致谢
 
-感谢 SolarWM、H3、Qwen、Diffusers、PyTorch、TAEHV 和 DuoMatching 贡献者提供的开源实现。各组件的来源与声明见 [third_party/README.md](third_party/README.md)。
+感谢 SolarWM、H3、Qwen、Diffusers、PyTorch、TAEHV 和 DuoMatching 贡献者提供的开源实现。各组件的来源与声明见 [third_party/README.md](third_party/README_zh-CN.md)。
 
 ## 引用
 

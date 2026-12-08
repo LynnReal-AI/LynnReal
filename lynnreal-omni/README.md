@@ -2,6 +2,8 @@
   <img src="docs/assets/readme-banner.svg" alt="LynnReal Omni 2. Standard 30 and 8 steps. Flash 30 and 3 steps. Native 1080p regeneration." width="100%">
 </p>
 
+**English** · [简体中文](README_zh-CN.md)
+
 <p align="center">
   <strong>Audiovisual generation, multimodal control, and video editing.</strong>
 </p>
@@ -251,7 +253,7 @@ The native release was validated on one NVIDIA H100 or H200 per run with Python
 conditions to reproduce the published measurements. [Runtime guide](docs/runtime.md)
 
 Drama Platform runs Omni 2 on your own computer and provides its own local
-deployment instructions. [Local web deployment](../drama-platform/README.md#本机部署)
+deployment instructions. [Local web deployment](../drama-platform/README.md#local-setup)
 
 </details>
 

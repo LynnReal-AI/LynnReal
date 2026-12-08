@@ -1,5 +1,7 @@
 # Acknowledgements and source attribution
 
+**English** · [简体中文](README_zh-CN.md)
+
 The root [LICENSE](../../LICENSE) follows the MiniMax H3 Community License Agreement. Bundled upstream code retains its own notices and terms.
 
 | Component | Origin | License and notice |

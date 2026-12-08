@@ -1,5 +1,7 @@
 # Inference examples
 
+**English** · [简体中文](README_zh-CN.md)
+
 Seven examples demonstrate hand-controlled interactions. Each directory includes the complete input bundle and Base/Fast reference videos.
 
 The featured example is [Pet interaction](05/example.json). [Watch Fast](05/fast.mp4) · [Watch Base](05/base.mp4).

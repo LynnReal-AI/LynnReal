@@ -1,81 +1,89 @@
 <h1 align="center">LynnReal</h1>
 
-<p align="center"><strong>可控音视频生成、手物交互与本地创作</strong></p>
+**English** · [简体中文](README_zh-CN.md)
+
+<p align="center"><strong>Controllable audiovisual generation, hand–object interaction, and local video creation</strong></p>
 
 <p align="center">
-  <a href="#演示">演示</a> ·
-  <a href="#模型与权重">模型与权重</a> ·
-  <a href="#快速开始">快速开始</a> ·
-  <a href="#评测与复现">评测与复现</a> ·
-  <a href="#论文与引用">论文与引用</a>
+  <a href="#demo">Demo</a> ·
+  <a href="#models-and-weights">Models and weights</a> ·
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#evaluation-and-reproduction">Evaluation</a> ·
+  <a href="#papers-and-citations">Papers and citations</a>
 </p>
 
-LynnReal 提供两种视频模型和一个本地创作工作台。Omni 2 可以用文本和参考素材生成有声视频，也能按姿态、白模或编辑指令控制画面。Hand 用手部动作与相机轨迹控制交互过程。Drama Platform 把 Omni 2 接入浏览器画布，让素材、分镜和生成结果保存在同一项目里。
+LynnReal provides two video models and a local creation workspace. Omni 2 generates video with sound from text and reference media and supports pose control, mesh rendering, and video editing. Hand uses hand motion and camera trajectories to control interactions. Drama Platform brings Omni 2 into a browser canvas that keeps media, storyboards, and generated clips in one project.
 
-| 我想做什么 | 使用哪个项目 | 从这里开始 |
+| What you want to do | Project | Start here |
 | --- | --- | --- |
-| 生成有声视频，按参考图、动作视频或白模控制镜头，或者编辑原视频 | **LynnReal-Omni 2** | [模型说明](lynnreal-omni/README.md) · [推理参数](lynnreal-omni/docs/inference.md) |
-| 指定手如何抓取、摆放或操作物体，并控制相机视角 | **LynnReal-Hand** | [中文文档](lynnreal-hand/README_zh-CN.md) · [七组输入与输出](lynnreal-hand/examples/README.md) |
-| 在本机画布上导入素材、生成镜头，或用 Agent 和 Blender 制作短剧 | **Drama Platform** | [本机部署](drama-platform/README.md#本机部署) · [创作与 3D 渲染](drama-platform/README.md#创作与-3d-渲染) |
+| Generate video with sound, control a shot with an image, motion guide, or untextured mesh, or edit an existing clip | **LynnReal-Omni 2** | [Model guide](lynnreal-omni/README.md) · [Inference options](lynnreal-omni/docs/inference.md) |
+| Direct how hands grasp, place, or manipulate objects and control the camera | **LynnReal-Hand** | [Model guide](lynnreal-hand/README.md) · [Seven input and output examples](lynnreal-hand/examples/README.md) |
+| Import media and generate shots on a local canvas, or make a short film with the Agent and Blender | **Drama Platform** | [Local setup](drama-platform/README.md#local-setup) · [Creation and 3D rendering](drama-platform/README.md#creation-and-3d-rendering) |
 
-## 演示
+<a id="演示"></a>
+
+## Demo
 
 ### LynnReal-Omni 2
 
-![LynnReal-Omni 2 的 Standard、Flash 和 1080p 工作流](lynnreal-omni/docs/assets/readme-banner.svg)
+![Standard, Flash, and 1080p workflows for LynnReal-Omni 2](lynnreal-omni/docs/assets/readme-banner.svg)
 
 https://github.com/user-attachments/assets/c0742908-d1b8-4c47-9a5c-a5bfc47fdd4c
 
-[下载 1080p 原片](lynnreal-omni/lynnreal-omni-2-demo.mp4) · 3 分 46 秒
+[Download the 1080p original](lynnreal-omni/lynnreal-omni-2-demo.mp4) · 3 min 46 sec
 
 ### LynnReal-Hand
 
-![LynnReal-Hand 的手物交互示例](lynnreal-hand/assets/teaser-v2.jpg)
+![Hand–object interaction examples from LynnReal-Hand](lynnreal-hand/assets/teaser-v2.jpg)
 
-每组示例附带首帧、文本、手部视频、相机位姿和两套模型的生成结果，可用同一组输入重跑。
+Each example includes the first frame, prompt, hand-motion video, camera poses, and results from both model variants. The same inputs can be used to reproduce the results.
 
-| 示例 | 输入记录 | Base | Fast |
+| Example | Input record | Base | Fast |
 | --- | --- | --- | --- |
-| 瓶体抓取与放置 | [输入](lynnreal-hand/examples/01/example.json) | [视频](lynnreal-hand/examples/01/base.mp4) | [视频](lynnreal-hand/examples/01/fast.mp4) |
-| 宠物互动 | [输入](lynnreal-hand/examples/05/example.json) | [视频](lynnreal-hand/examples/05/base.mp4) | [视频](lynnreal-hand/examples/05/fast.mp4) |
-| 黏土塑形 | [输入](lynnreal-hand/examples/06/example.json) | [视频](lynnreal-hand/examples/06/base.mp4) | [视频](lynnreal-hand/examples/06/fast.mp4) |
+| Grasping and placing a bottle | [Inputs](lynnreal-hand/examples/01/example.json) | [Video](lynnreal-hand/examples/01/base.mp4) | [Video](lynnreal-hand/examples/01/fast.mp4) |
+| Pet interaction | [Inputs](lynnreal-hand/examples/05/example.json) | [Video](lynnreal-hand/examples/05/base.mp4) | [Video](lynnreal-hand/examples/05/fast.mp4) |
+| Clay modeling | [Inputs](lynnreal-hand/examples/06/example.json) | [Video](lynnreal-hand/examples/06/base.mp4) | [Video](lynnreal-hand/examples/06/fast.mp4) |
 
-[完整演示](lynnreal-hand/assets/demo.mp4) · [全部七组示例](lynnreal-hand/examples/README.md)
+[Full demo](lynnreal-hand/assets/demo.mp4) · [All seven examples](lynnreal-hand/examples/README.md)
 
-## 模型与权重
+<a id="模型与权重"></a>
+
+## Models and weights
 
 ### Omni 2
 
-Omni 2 在同一次采样中生成视频与立体声音轨。可按任务单独提供首尾帧、角色外观、参考音频、动作或结构。连续生成会在相邻窗口复用重叠状态，1080p 流程可基于已有草稿重建和再生成。 [参考输入与提示词写法](lynnreal-omni/docs/inference.md)
+Omni 2 generates video and a stereo soundtrack in the same sampling run. Depending on the task, inputs can include the first and last frames, a character appearance, reference audio, motion, or scene geometry. Streaming reuses overlapping states between adjacent windows. The 1080p workflow reconstructs and regenerates an existing draft. [Reference inputs and prompting](lynnreal-omni/docs/inference.md)
 
-| 模型 | 采样 | 适用方式 | 权重与说明 |
+| Model | Sampling | Use | Weights |
 | --- | --- | --- | --- |
-| **Standard Base** | BF16 · 30 步 | 标准 DiT，也作为八步 LoRA 和 1080p 再生成的底模 | [Hugging Face](https://huggingface.co/stdstu123/LynnReal-Omni-2-base) |
-| **Standard 八步 LoRA** | BF16 · 8 步 | 在同级 Base 上运行，随包提供复现所用的投影数据 | [Hugging Face](https://huggingface.co/stdstu123/Lynnreal-Omni-2-8-step-distil-lora) |
-| **Flash** | W8A8 · 30 步 | 使用独立的 Flash 权重进行低精度推理 | [Hugging Face](https://huggingface.co/stdstu123/Lynnreal-Omni-2-flash) |
-| **Flash 三步蒸馏** | W8A8 · 3 步 | 减少去噪次数，适合快速迭代 | [Hugging Face](https://huggingface.co/stdstu123/Lynnreal-Omni-2-flash-3-step-distil) |
-| **1080p Regenerate** | 默认 1 步重建 + 3 步再生成 | 将标准模型生成的草稿再生成到 1080p，沿用草稿音频 | [Hugging Face](https://huggingface.co/stdstu123/Lynnreal-Omni-2-upscale-Regenerate) |
-| **Director** | NVFP4 与 FP8 混合精度 | 用于分镜编排、视觉复核和生成提示词 | [Hugging Face](https://huggingface.co/stdstu123/qwen3.8-27B-Director-W4A4-W8A8) |
+| **Standard Base** | BF16 · 30 steps | Standard DiT and base model for the eight-step LoRA and 1080p regeneration | [Hugging Face](https://huggingface.co/stdstu123/LynnReal-Omni-2-base) |
+| **Standard Eight-Step LoRA** | BF16 · 8 steps | Runs with the sibling Base bundle and includes projection data for reproduction | [Hugging Face](https://huggingface.co/stdstu123/Lynnreal-Omni-2-8-step-distil-lora) |
+| **Flash** | W8A8 · 30 steps | Low-precision inference with dedicated Flash weights | [Hugging Face](https://huggingface.co/stdstu123/Lynnreal-Omni-2-flash) |
+| **Flash Three-Step Distilled** | W8A8 · 3 steps | Fewer denoising steps for faster iteration | [Hugging Face](https://huggingface.co/stdstu123/Lynnreal-Omni-2-flash-3-step-distil) |
+| **1080p Regenerate** | 1 reconstruction step + 3 regeneration steps by default | Regenerates a standard-model draft at 1080p and carries over its audio | [Hugging Face](https://huggingface.co/stdstu123/Lynnreal-Omni-2-upscale-Regenerate) |
+| **Director** | Mixed NVFP4 and FP8 | Shot planning, visual review, and generation prompts | [Hugging Face](https://huggingface.co/stdstu123/qwen3.8-27B-Director-W4A4-W8A8) |
 
-Drama Platform 的下载面板预设 Base、八步 LoRA 和 Flash 的 Hugging Face 仓库，也可扫描导入已有完整权重。 [下载与本地导入](drama-platform/README.md#下载或导入模型)
+Drama Platform lists the Base, eight-step LoRA, and Flash repositories in its download panel and can also discover complete local model bundles. [Download or import models](drama-platform/README.md#download-or-import-models)
 
 ### Hand
 
-Hand 用首帧和文本设定初始场景，用手部动作和相机轨迹指定抓取、释放、双手协作等行为。Base 使用双向采样，Fast 每块用三步因果采样并复用历史上下文。 [权重布局](lynnreal-hand/docs/weights.md) · [手部与相机数据准备](lynnreal-hand/docs/data.md)
+Hand uses an initial image and text to set the scene and takes hand motion and camera trajectories to guide grasping, releasing, and two-handed interaction. Base uses bidirectional sampling. Fast samples each chunk in three causal steps and reuses prior context. [Weight layout](lynnreal-hand/docs/weights.md) · [Hand and camera data preparation](lynnreal-hand/docs/data.md)
 
-| 模型 | 采样或用途 | 默认输出 | 下载 |
+| Model | Sampling or role | Default output | Download |
 | --- | --- | --- | --- |
-| **LynnReal-Hand-Base** | 33B 双向生成，默认 30 步 | 1344 × 768 | [Hugging Face](https://huggingface.co/shaohao011/LynnReal-Hand-Base-1.0) |
-| **LynnReal-Hand-Fast** | 33B 因果生成，三步采样，保留首帧锚点 | 960 × 540 | [Hugging Face](https://huggingface.co/shaohao011/LynnReal-Hand-Fast-preview) |
-| **Ultra-Fast-VAE** | Fast 使用的视频解码器 | 随 Fast 流程配置 | [Hugging Face](https://huggingface.co/shaohao011/LynnReal-ultra-fast-vae-1.0) |
+| **LynnReal-Hand-Base** | 33B bidirectional generation, 30 steps by default | 1344 × 768 | [Hugging Face](https://huggingface.co/shaohao011/LynnReal-Hand-Base-1.0) |
+| **LynnReal-Hand-Fast** | 33B causal generation, three steps, with a first-frame anchor | 960 × 540 | [Hugging Face](https://huggingface.co/shaohao011/LynnReal-Hand-Fast-preview) |
+| **Ultra-Fast-VAE** | Video decoder for Fast | Configured by the Fast workflow | [Hugging Face](https://huggingface.co/shaohao011/LynnReal-ultra-fast-vae-1.0) |
 
-HandiVid v1 提供 H3 预编码的手物交互训练数据。分片包含视频与手部条件、首帧和相机等对齐信息，并配有数据读取示例。 [下载数据集](https://huggingface.co/datasets/shaohao011/handivid) · [H3 数据格式](https://huggingface.co/datasets/shaohao011/handivid/blob/main/v1/h3/README.md)
+HandiVid v1 provides H3-pre-encoded training data for hand–object interaction. Its shards include aligned video, hand conditioning, first frames, and camera data, with examples for loading them. [Download the dataset](https://huggingface.co/datasets/shaohao011/handivid) · [H3 data format](https://huggingface.co/datasets/shaohao011/handivid/blob/main/v1/h3/README.md)
 
-## 快速开始
+<a id="快速开始"></a>
 
-### 在本机浏览器生成视频
+## Quick start
 
-从本仓库根目录进入 `drama-platform`。Linux 运行下面的命令，Windows 双击 `drama-platform/deploy.cmd`，通过 WSL 2 的 Ubuntu 启动。
+### Generate video in your browser
+
+From the repository root, enter `drama-platform`. On Linux, run the commands below. On Windows, double-click `drama-platform/deploy.cmd` to launch through Ubuntu on WSL 2.
 
 ```bash
 cd drama-platform
@@ -83,29 +91,29 @@ bash deploy.sh --check
 bash deploy.sh
 ```
 
-1. 打开浏览器中的本地画布。
-2. 在 **模型** 面板下载 Omni 2 权重，或用 **本地模型 → 重新扫描** 导入已下载的完整模型。
-3. 等视频服务就绪，试生成一段 **540p、4 秒** 的文生视频。随后可上传图片、音频和视频作为条件，或者导入 ComfyUI 工作流。
+1. Open the local canvas in your browser.
+2. Download the Omni 2 weights from the **Models** panel, or rescan **Local Models** to import a complete model already on disk.
+3. Once the video service is ready, try a **4-second 540p** text-to-video clip. You can then upload image, audio, and video references or import a ComfyUI workflow.
 
-**创作**页提供 Agent 和 **3D 渲染**。Agent 使用本地 Qwen 与故事 harness 编排分镜，支持审片和补拍。3D 渲染由 Blender 生成场景和机位引导，再用 Base 加八步 LoRA 渲染成片，支持 4–120 秒及自定义风格，可下载 Blender 工程。 [打开本地画布](http://127.0.0.1:8765/) · [依赖与配置](drama-platform/README.md#创作与-3d-渲染)
+The **Create** page provides Agent and **3D Rendering** modes. Agent uses a local Qwen model and a story harness for shot planning, review, and reshoots. In 3D Rendering, Blender produces scene and camera guides and Base with the eight-step LoRA renders the final clip. It supports 4–120 seconds, custom styles, and Blender project downloads. [Open the local canvas](http://127.0.0.1:8765/) · [Dependencies and configuration](drama-platform/README.md#creation-and-3d-rendering)
 
-### 从命令行运行 Omni 2
+### Run Omni 2 from the command line
 
-按运行环境指南准备依赖和 Base 权重。以下命令从仓库根目录运行，生成 96 帧、24 fps 的有声视频。
+Follow the runtime guide to install dependencies and set up the Base weights. From the repository root, run the commands below to generate 96 frames at 24 fps with sound.
 
 ```bash
 cd lynnreal-omni
 mkdir -p output
-printf '%s\n' '雨后的站台上，一位旅客收起雨伞，远处传来列车进站声。' > output/prompt.txt
+printf '%s\n' 'On a train platform after the rain, a passenger folds an umbrella as a train approaches in the distance.' > output/prompt.txt
 bash script/sample/run.sh --task t2v --weights LynnReal-Omni-2-base \
   --prompt-file output/prompt.txt --frames 96 --seed 0 --output output/first.mp4
 ```
 
-参考素材、视频编辑、连续生成和 1080p 再生成的完整命令见推理手册。 [运行环境](lynnreal-omni/docs/runtime.md) · [任务与命令](lynnreal-omni/docs/inference.md)
+The inference guide covers reference media, video editing, streaming, and 1080p regeneration. [Runtime setup](lynnreal-omni/docs/runtime.md) · [Tasks and commands](lynnreal-omni/docs/inference.md)
 
-### 从命令行运行 Hand
+### Run Hand from the command line
 
-按安装指南安装 CLI 和推理依赖。以下命令选择宠物互动示例，先准备条件，再用 Fast 生成视频。
+Follow the installation guide to install the CLI and inference dependencies. The commands below prepare the pet-interaction example and generate the clip with Fast.
 
 ```bash
 cd lynnreal-hand
@@ -116,30 +124,36 @@ lynnreal-hand infer --config configs/fast.json --weights-root checkpoints \
   --cache outputs/cache/fast/example_05 --output outputs/fast/example_05.mp4 --seed 42
 ```
 
-[安装依赖](lynnreal-hand/docs/installation.md) · [Base、Fast 与流式推理](lynnreal-hand/docs/inference.md)
+[Install dependencies](lynnreal-hand/docs/installation.md) · [Base, Fast, and streaming inference](lynnreal-hand/docs/inference.md)
 
-## 评测与复现
+<a id="评测与复现"></a>
 
-以下 GPU 型号用于复现实验。本机网页部署的硬件与依赖要求参见 [Drama Platform 部署指南](drama-platform/README.md#本机部署)。
+## Evaluation and reproduction
 
-| 项目 | 已记录的结果 | 复现资料 |
+The GPU model below is the reference hardware for reproducing the benchmark. For local browser deployment, see the [Drama Platform setup guide](drama-platform/README.md#local-setup).
+
+| Project | Recorded result | Reproduction details |
 | --- | --- | --- |
-| **Hand-Fast** | 单张 H200 在 540p 加速模式下达到 **18.03 FPS**。热启动平均每 17 帧响应 **741 ms** | [计时口径与命令](lynnreal-hand/docs/benchmark.md) |
-| **HandWorldBench** | 在手部控制榜单的 500 个案例上，Hand-Base 为 **67.20**，Hand-Fast 为 **61.87** | [榜单](https://embodiedcity.github.io/HandWorldBench/leaderboard.html#hand-conditioned) · [Hand 评测说明](lynnreal-hand/docs/benchmark.md) |
+| **Hand-Fast** | **18.03 FPS** at 540p in accelerated mode on one H200, with a mean warmed response of **741 ms** per 17 frames | [Timing method and commands](lynnreal-hand/docs/benchmark.md) |
+| **HandWorldBench** | **67.20** for Hand-Base and **61.87** for Hand-Fast on the 500 hand-control cases | [Leaderboard](https://embodiedcity.github.io/HandWorldBench/leaderboard.html#hand-conditioned) · [Hand benchmark guide](lynnreal-hand/docs/benchmark.md) |
 
-复现 Omni 2 时固定模型包、种子、提示词、输入素材、帧数和运行环境。采样回执记录视频和音频 latent 的摘要，流式任务还会记录分块与重叠状态。 [Omni 2 复现说明](lynnreal-omni/README.md#runtime-notes)
+To reproduce an Omni 2 result, keep the bundle, seed, prompt, input media, frame count, and runtime fixed. Sampling receipts record video and audio latent digests, along with chunks and overlap state for streaming tasks. [Omni 2 reproduction notes](lynnreal-omni/README.md#runtime-notes)
 
-## 论文与引用
+<a id="论文与引用"></a>
 
-| 研究 | 论文 | BibTeX |
+## Papers and citations
+
+| Project | Paper | BibTeX |
 | --- | --- | --- |
-| **LynnReal-Omni 2.0** | [Scaling Agentic Multimodal Video Models with a Director LLM for 1080p Film Production and World Interaction](https://arxiv.org/abs/2612.11071) | [引用格式](lynnreal-omni/README.md#lynnreal-omni-20) |
-| **LynnReal-Omni 1.0** | [Native multi-modal Video Generation for Agentic Visual Workflows](https://arxiv.org/abs/2609.15863) | [引用格式](lynnreal-omni/README.md#lynnreal-omni-10) |
-| **LynnReal-Hand** | [Unlocking World Interaction with Hand Control](https://arxiv.org/abs/2611.21479) | [引用格式](lynnreal-hand/README_zh-CN.md#lynnreal-hand-模型与-ultra-fast-vae) |
-| **HandiVid** | [A High-Quality Dataset for Hand-Driven Interactive Video Generation](https://arxiv.org/abs/2611.29693) | [引用格式](lynnreal-hand/README_zh-CN.md#handivid-数据集) |
+| **LynnReal-Omni 2.0** | [Scaling Agentic Multimodal Video Models with a Director LLM for 1080p Film Production and World Interaction](https://arxiv.org/abs/2612.11071) | [Citation](lynnreal-omni/README.md#lynnreal-omni-20) |
+| **LynnReal-Omni 1.0** | [Native multi-modal Video Generation for Agentic Visual Workflows](https://arxiv.org/abs/2609.15863) | [Citation](lynnreal-omni/README.md#lynnreal-omni-10) |
+| **LynnReal-Hand** | [Unlocking World Interaction with Hand Control](https://arxiv.org/abs/2611.21479) | [Citation](lynnreal-hand/README.md#lynnreal-hand-model-and-ultra-fast-vae) |
+| **HandiVid** | [A High-Quality Dataset for Hand-Driven Interactive Video Generation](https://arxiv.org/abs/2611.29693) | [Citation](lynnreal-hand/README.md#handivid-dataset) |
 
-## 许可与致谢
+<a id="许可与致谢"></a>
 
-Omni 2 和 Hand 的 H3 组件适用 MiniMax H3 Community License Agreement。第三方组件和数据各自保留许可条款。 [Omni 许可证](lynnreal-omni/LICENSE) · [Hand 许可证](lynnreal-hand/LICENSE) · [HandiVid 许可证](https://huggingface.co/datasets/shaohao011/handivid/blob/main/LICENSE.md)
+## Licenses and acknowledgments
 
-Omni 2 和 Hand 的上游组件见各自声明。Drama Platform 的画布保留 Infinite Canvas 的 MIT 许可。 [Omni 声明](lynnreal-omni/NOTICE) · [Hand 声明](lynnreal-hand/NOTICE) · [画布许可证](drama-platform/vendor/canvas/LICENSE) · [平台上游框架](drama-platform/README.md#上游框架与本项目设计)
+The H3 components in Omni 2 and Hand are subject to the MiniMax H3 Community License Agreement. Third-party components and data retain their respective terms. [Omni license](lynnreal-omni/LICENSE) · [Hand license](lynnreal-hand/LICENSE) · [HandiVid license](https://huggingface.co/datasets/shaohao011/handivid/blob/main/LICENSE.md)
+
+The Omni 2 and Hand notices list upstream components. Drama Platform retains the MIT license for Infinite Canvas. [Omni notice](lynnreal-omni/NOTICE) · [Hand notice](lynnreal-hand/NOTICE) · [Canvas license](drama-platform/vendor/canvas/LICENSE) · [Platform frameworks and design](drama-platform/README.md#upstream-frameworks-and-project-design)
