@@ -28,6 +28,8 @@
 > bundle together. The 8-step adapter and 1080p regeneration bundle use the sibling
 > Base directory. See [Models](#models) and [Runtime notes](#runtime-notes).
 
+**Stream up to 30 seconds at 1080p** with text-to-video (T2V), single-image TI2V, mixed references, body and hand pose, or mesh rendering. T2V, TI2V, and mixed streams include stereo audio. [30-second 1080p sampling](#30-second-1080p-streaming)
+
 ## Choosing a sampling configuration
 
 - **Flash 3-step** is the W8A8 option with the fewest denoiser forwards, useful for quick iterations.
@@ -221,6 +223,20 @@ bash script/sample/pose_120s.sh --task hand-pose --prompt-file "$POSE_PROMPT" \
 See [continuous generation options](docs/inference.md#连续生成).
 
 </details>
+
+#### 30-second 1080p streaming
+
+Request 720 frames at 24 fps on a codec-aligned 1920 × 1088 canvas, then crop to 1920 × 1080. The crop keeps the generated audio stream.
+
+```bash
+bash script/sample/stream.sh --task t2v --prompt-file examples/quickstart/prompt.txt \
+  --frames 720 --width 1920 --height 1088 --seed 7300 --output output/t2v_30s_1088.mp4
+
+ffmpeg -i output/t2v_30s_1088.mp4 -map 0:v:0 -map '0:a?' -vf 'crop=1920:1080:0:4' \
+  -c:v libx264 -crf 18 -c:a copy -movflags +faststart output/t2v_30s_1080p.mp4
+```
+
+For other streaming modes, select the task and its reference inputs from the [inference guide](docs/inference.md#连续生成). The draft-reconstruction `--upscale` workflow below accepts up to 362 frames per clip.
 
 ### 1080p regeneration
 
