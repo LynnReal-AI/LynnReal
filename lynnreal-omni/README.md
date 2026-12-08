@@ -41,7 +41,9 @@ native sampler's hardware requirements before choosing a bundle. [Runtime notes]
 
 ## Demo
 
-[**Watch the LynnReal-Omni 2.0 demo**](lynnreal-omni-2-demo.mp4) · 1080p · 3 min 32 sec
+https://github.com/user-attachments/assets/c0742908-d1b8-4c47-9a5c-a5bfc47fdd4c
+
+[Download the 1080p original](lynnreal-omni-2-demo.mp4) · 3 min 46 sec
 
 ## Introduction
 

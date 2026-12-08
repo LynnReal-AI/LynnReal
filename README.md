@@ -24,7 +24,9 @@ LynnReal 提供两种视频模型和一个本地创作工作台。Omni 2 可以�
 
 ![LynnReal-Omni 2 的 Standard、Flash 和 1080p 工作流](lynnreal-omni/docs/assets/readme-banner.svg)
 
-**[观看 LynnReal-Omni 2.0 完整演示](lynnreal-omni/lynnreal-omni-2-demo.mp4)** · 1080p · 3 分 32 秒
+https://github.com/user-attachments/assets/c0742908-d1b8-4c47-9a5c-a5bfc47fdd4c
+
+[下载 1080p 原片](lynnreal-omni/lynnreal-omni-2-demo.mp4) · 3 分 46 秒
 
 ### LynnReal-Hand
 
