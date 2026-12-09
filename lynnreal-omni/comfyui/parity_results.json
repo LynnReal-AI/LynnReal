@@ -1,0 +1,428 @@
+{
+  "0": {
+    "status": "success",
+    "fields": {
+      "task": {
+        "native": "ref2v",
+        "comfy": "ref2v",
+        "equal": true
+      },
+      "model": {
+        "native": "LynnReal-Omni-2-base",
+        "comfy": "LynnReal-Omni-2-base",
+        "equal": true
+      },
+      "forwards": {
+        "native": 30,
+        "comfy": 30,
+        "equal": true
+      },
+      "frames": {
+        "native": 48,
+        "comfy": 48,
+        "equal": true
+      },
+      "fps": {
+        "native": "24",
+        "comfy": "24",
+        "equal": true
+      },
+      "seed": {
+        "native": 20261209,
+        "comfy": 20261209,
+        "equal": true
+      },
+      "video_shift": {
+        "native": 12,
+        "comfy": 12,
+        "equal": true
+      },
+      "audio_shift": {
+        "native": 3,
+        "comfy": 3,
+        "equal": true
+      },
+      "anyflow_gate": {
+        "native": 0.25,
+        "comfy": 0.25,
+        "equal": true
+      },
+      "packed_tokens": {
+        "native": 36388,
+        "comfy": 36388,
+        "equal": true
+      },
+      "projection_state": {
+        "native": null,
+        "comfy": null,
+        "equal": true
+      },
+      "effective_adapter_rank": {
+        "native": null,
+        "comfy": null,
+        "equal": true
+      },
+      "prompt_sha256": {
+        "native": "a6bd099b27a38b91776138299140463003b95f6dc9b84c65053d94a5f54c85df",
+        "comfy": "a6bd099b27a38b91776138299140463003b95f6dc9b84c65053d94a5f54c85df",
+        "equal": true
+      },
+      "video_latent_sha256": {
+        "native": "44aa0561da99f9b602d5dbb4dbe053c6cad93eec0a787d873a50184556737a65",
+        "comfy": "44aa0561da99f9b602d5dbb4dbe053c6cad93eec0a787d873a50184556737a65",
+        "equal": true
+      },
+      "audio_latent_sha256": {
+        "native": "af40cababa560dfb2da4b8f5467f13a74889cda4a2222554bc609ebab70e9b8b",
+        "comfy": "af40cababa560dfb2da4b8f5467f13a74889cda4a2222554bc609ebab70e9b8b",
+        "equal": true
+      }
+    },
+    "file_sha256_equal": false,
+    "decoded_video_equal": false,
+    "aac_packets_equal": true,
+    "peak_observed_gpu_mib": 56237,
+    "native_timing": {
+      "wall_seconds": 482.8918182849884,
+      "through_first_step_seconds": 107.56999778747559,
+      "mean_later_step_seconds": 12.506600133303937,
+      "after_last_step_seconds": 12.630416631698608
+    },
+    "comfy_timing": {
+      "wall_seconds": 698.6970000267029,
+      "through_first_step_seconds": 324.6873962879181,
+      "mean_later_step_seconds": 12.470027348090863,
+      "after_last_step_seconds": 12.37881064414978
+    },
+    "image_metrics": {
+      "ssim": "0.993426",
+      "psnr": "45.359396"
+    }
+  },
+  "1": {
+    "status": "success",
+    "fields": {
+      "task": {
+        "native": "ref2v",
+        "comfy": "ref2v",
+        "equal": true
+      },
+      "model": {
+        "native": "Lynnreal-Omni-2-8-step-distil-lora",
+        "comfy": "Lynnreal-Omni-2-8-step-distil-lora",
+        "equal": true
+      },
+      "forwards": {
+        "native": 8,
+        "comfy": 8,
+        "equal": true
+      },
+      "frames": {
+        "native": 48,
+        "comfy": 48,
+        "equal": true
+      },
+      "fps": {
+        "native": "24",
+        "comfy": "24",
+        "equal": true
+      },
+      "seed": {
+        "native": 20261209,
+        "comfy": 20261209,
+        "equal": true
+      },
+      "video_shift": {
+        "native": 12,
+        "comfy": 12,
+        "equal": true
+      },
+      "audio_shift": {
+        "native": 3,
+        "comfy": 3,
+        "equal": true
+      },
+      "anyflow_gate": {
+        "native": 0.25,
+        "comfy": 0.25,
+        "equal": true
+      },
+      "packed_tokens": {
+        "native": 36388,
+        "comfy": 36388,
+        "equal": true
+      },
+      "projection_state": {
+        "native": "projection_state/projections.json",
+        "comfy": "projection_state/projections.json",
+        "equal": true
+      },
+      "effective_adapter_rank": {
+        "native": 384,
+        "comfy": 384,
+        "equal": true
+      },
+      "prompt_sha256": {
+        "native": "a6bd099b27a38b91776138299140463003b95f6dc9b84c65053d94a5f54c85df",
+        "comfy": "a6bd099b27a38b91776138299140463003b95f6dc9b84c65053d94a5f54c85df",
+        "equal": true
+      },
+      "video_latent_sha256": {
+        "native": "924507c68cba11ccf5e988ddb9253ab294322951c5bcfba53a22e6ae0bd42d10",
+        "comfy": "924507c68cba11ccf5e988ddb9253ab294322951c5bcfba53a22e6ae0bd42d10",
+        "equal": true
+      },
+      "audio_latent_sha256": {
+        "native": "4bbfedc2c3864f194e294e544f07c7c48afaf5eb820700209b8bba64d85be969",
+        "comfy": "4bbfedc2c3864f194e294e544f07c7c48afaf5eb820700209b8bba64d85be969",
+        "equal": true
+      }
+    },
+    "file_sha256_equal": false,
+    "decoded_video_equal": false,
+    "aac_packets_equal": true,
+    "peak_observed_gpu_mib": 55711,
+    "native_timing": {
+      "wall_seconds": 410.9162895679474,
+      "through_first_step_seconds": 286.6009862422943,
+      "mean_later_step_seconds": 15.404888834272112,
+      "after_last_step_seconds": 16.48108148574829
+    },
+    "comfy_timing": {
+      "wall_seconds": 479.9649999141693,
+      "through_first_step_seconds": 366.4562757015228,
+      "mean_later_step_seconds": 14.215879849025182,
+      "after_last_step_seconds": 13.997565269470215
+    },
+    "image_metrics": {
+      "ssim": "0.990011",
+      "psnr": "43.298725"
+    }
+  },
+  "2": {
+    "status": "success",
+    "fields": {
+      "task": {
+        "native": "ref2v",
+        "comfy": "ref2v",
+        "equal": true
+      },
+      "model": {
+        "native": "Lynnreal-Omni-2-flash",
+        "comfy": "Lynnreal-Omni-2-flash",
+        "equal": true
+      },
+      "forwards": {
+        "native": 30,
+        "comfy": 30,
+        "equal": true
+      },
+      "frames": {
+        "native": 48,
+        "comfy": 48,
+        "equal": true
+      },
+      "fps": {
+        "native": "24",
+        "comfy": "24",
+        "equal": true
+      },
+      "seed": {
+        "native": 20261209,
+        "comfy": 20261209,
+        "equal": true
+      },
+      "video_shift": {
+        "native": 12,
+        "comfy": 12,
+        "equal": true
+      },
+      "audio_shift": {
+        "native": 3,
+        "comfy": 3,
+        "equal": true
+      },
+      "anyflow_gate": {
+        "native": 0.25,
+        "comfy": 0.25,
+        "equal": true
+      },
+      "packed_tokens": {
+        "native": 36388,
+        "comfy": 36388,
+        "equal": true
+      },
+      "projection_state": {
+        "native": null,
+        "comfy": null,
+        "equal": true
+      },
+      "effective_adapter_rank": {
+        "native": null,
+        "comfy": null,
+        "equal": true
+      },
+      "prompt_sha256": {
+        "native": "a6bd099b27a38b91776138299140463003b95f6dc9b84c65053d94a5f54c85df",
+        "comfy": "a6bd099b27a38b91776138299140463003b95f6dc9b84c65053d94a5f54c85df",
+        "equal": true
+      },
+      "video_latent_sha256": {
+        "native": "b9accd4e4017dae971534cf71232234e8eb30755f73b939fb86d5bb779fa7d07",
+        "comfy": "b9accd4e4017dae971534cf71232234e8eb30755f73b939fb86d5bb779fa7d07",
+        "equal": true
+      },
+      "audio_latent_sha256": {
+        "native": "b7c377ada04c44472be00cb92ab7fc62fe6cb3ca0b00052af5888de104fd1ac6",
+        "comfy": "b7c377ada04c44472be00cb92ab7fc62fe6cb3ca0b00052af5888de104fd1ac6",
+        "equal": true
+      }
+    },
+    "file_sha256_equal": false,
+    "decoded_video_equal": false,
+    "aac_packets_equal": true,
+    "peak_observed_gpu_mib": 55711,
+    "native_timing": {
+      "wall_seconds": 467.47172713279724,
+      "through_first_step_seconds": 201.40734267234802,
+      "mean_later_step_seconds": 8.590986621790918,
+      "after_last_step_seconds": 16.925772428512573
+    },
+    "comfy_timing": {
+      "wall_seconds": 553.4579999446869,
+      "through_first_step_seconds": 293.53683257102966,
+      "mean_later_step_seconds": 8.47311047027851,
+      "after_last_step_seconds": 14.200963735580444
+    },
+    "image_metrics": {
+      "ssim": "0.996843",
+      "psnr": "49.503741"
+    }
+  },
+  "3": {
+    "status": "success",
+    "fields": {
+      "task": {
+        "native": "ref2v",
+        "comfy": "ref2v",
+        "equal": true
+      },
+      "model": {
+        "native": "Lynnreal-Omni-2-flash-3-step-distil",
+        "comfy": "Lynnreal-Omni-2-flash-3-step-distil",
+        "equal": true
+      },
+      "forwards": {
+        "native": 3,
+        "comfy": 3,
+        "equal": true
+      },
+      "frames": {
+        "native": 48,
+        "comfy": 48,
+        "equal": true
+      },
+      "fps": {
+        "native": "24",
+        "comfy": "24",
+        "equal": true
+      },
+      "seed": {
+        "native": 20261209,
+        "comfy": 20261209,
+        "equal": true
+      },
+      "video_shift": {
+        "native": 12,
+        "comfy": 12,
+        "equal": true
+      },
+      "audio_shift": {
+        "native": 3,
+        "comfy": 3,
+        "equal": true
+      },
+      "anyflow_gate": {
+        "native": 0.25,
+        "comfy": 0.25,
+        "equal": true
+      },
+      "packed_tokens": {
+        "native": 36388,
+        "comfy": 36388,
+        "equal": true
+      },
+      "projection_state": {
+        "native": null,
+        "comfy": null,
+        "equal": true
+      },
+      "effective_adapter_rank": {
+        "native": null,
+        "comfy": null,
+        "equal": true
+      },
+      "prompt_sha256": {
+        "native": "a6bd099b27a38b91776138299140463003b95f6dc9b84c65053d94a5f54c85df",
+        "comfy": "a6bd099b27a38b91776138299140463003b95f6dc9b84c65053d94a5f54c85df",
+        "equal": true
+      },
+      "video_latent_sha256": {
+        "native": "06cc7bda5c96595ac2ef6c030bab7371cd1b59c15030f85dfd958284b37bd611",
+        "comfy": "06cc7bda5c96595ac2ef6c030bab7371cd1b59c15030f85dfd958284b37bd611",
+        "equal": true
+      },
+      "audio_latent_sha256": {
+        "native": "533c911e5f61624ea326c117ef0ba653a1031516a794918f67a6c9a00fca779a",
+        "comfy": "533c911e5f61624ea326c117ef0ba653a1031516a794918f67a6c9a00fca779a",
+        "equal": true
+      }
+    },
+    "file_sha256_equal": false,
+    "decoded_video_equal": false,
+    "aac_packets_equal": true,
+    "peak_observed_gpu_mib": 55711,
+    "native_timing": {
+      "wall_seconds": 179.62193059921265,
+      "through_first_step_seconds": 143.43789982795715,
+      "mean_later_step_seconds": 9.987608432769775,
+      "after_last_step_seconds": 16.208813905715942
+    },
+    "comfy_timing": {
+      "wall_seconds": 310.73099994659424,
+      "through_first_step_seconds": 274.4297697544098,
+      "mean_later_step_seconds": 10.136183857917786,
+      "after_last_step_seconds": 16.028862476348877
+    },
+    "image_metrics": {
+      "ssim": "0.989299",
+      "psnr": "44.327578"
+    }
+  },
+  "repair": {
+    "status": "success",
+    "sampler_unmodified": true,
+    "video_latent_equal": true,
+    "file_sha256_equal": true,
+    "decoded_video_equal": true,
+    "aac_packets_equal": true,
+    "native_timing": {
+      "wall_seconds": 578.0187668800354,
+      "through_first_step_seconds": 317.5015115737915,
+      "mean_later_step_seconds": 33.104732513427734,
+      "after_last_step_seconds": 28.784127712249756
+    },
+    "comfy_timing": {
+      "wall_seconds": 571.614000082016,
+      "through_first_step_seconds": 316.0400061607361,
+      "mean_later_step_seconds": 33.00546768733433,
+      "after_last_step_seconds": 24.535720109939575
+    },
+    "postprocess_seconds": 2.9322609901428223,
+    "image_metrics": {
+      "ssim": "1.000000",
+      "psnr": "inf"
+    },
+    "original_postprocess_required_fix": true
+  }
+}

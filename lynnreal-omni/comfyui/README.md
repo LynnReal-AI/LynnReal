@@ -94,3 +94,5 @@ weight collection above and the repository. A hosted runner also needs this
 custom node pack, native dependencies and complete weight bundles installed
 by its operator; importing JSON alone is insufficient. Publication and hosted
 execution are separate checks from local GPU validation.
+
+[Original-script output and speed comparison](PARITY.md)

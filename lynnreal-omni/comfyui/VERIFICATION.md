@@ -58,3 +58,5 @@ These checks do not establish Windows support, consumer-GPU minimum VRAM,
 hosted-platform readiness, all reference modalities, long streaming generation,
 or superiority over another model. Cold subprocess startup reloads components;
 native warm-service speed claims do not apply to this bridge's end-to-end latency.
+
+[Original-script output and speed comparison](PARITY.md)
