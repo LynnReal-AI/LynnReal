@@ -28,7 +28,7 @@
 | [Flash 30 全能参考](workflows/omni2_flash30_reference.json) | 固定 30 步配方 |
 | [Flash 3 全能参考](workflows/omni2_flash3_reference.json) | 固定 3 步配方 |
 | [1080P 二采](workflows/omni2_1080p_second_pass.json) | 对首采视频做去模糊、去伪影、去噪和超分辨率处理 |
-| [白模渲染](workflows/omni2_whitebox_render.json) | Base 30，无外观图的结构视频渲染；内置六秒沙漏样例提示词 |
+| [白模渲染](workflows/omni2_whitebox_render.json) | Base 30，无外观图的结构视频渲染；内置六秒机器人组装样例提示词 |
 
 **输入参考：**先将素材放入 `ComfyUI/input`，在 **Add reference** 中填写相对文件名；也可填写服务器绝对路径。多个参考通过 `previous` 串联，顺序应与提示词一致。参考类型支持图像、视频、音频、对齐视频和结构条件。任务和参考的组合要求见[推理说明](../docs/inference.md)。文生视频断开参考输入；首尾帧按先后顺序连接图像；白模渲染使用结构条件，可在前面增加外观图像参考。
 
@@ -50,10 +50,10 @@
 
 [原项目脚本一致性与速度对照](PARITY.md)
 
-## 白模沙漏样例
+## 白模机器人组装默认样例
 
-导入 `omni2_whitebox_render.json`，将白模视频放入 `ComfyUI/input/08-hourglass-whitebox.mp4`。该工作流使用 `white-without-image` 和一个 `structure` 参考，默认 Base 30、1024×576、144 帧、24 fps、种子 20261209。原生入口将输入的 30 fps 白模视频对齐到 24 fps，保留六秒时长。结构条件包括白模的几何、动画和相机时序；样片属于白模视频驱动渲染。
+导入 `omni2_whitebox_render.json`，将白模视频放入 `ComfyUI/input/04-robot-assembly-whitebox.mp4`。该工作流使用 `white-without-image` 和一个 `structure` 参考，默认 Base 30、1024×576、144 帧、24 fps、种子 20261209。原生入口将输入的 30 fps 白模视频对齐到 24 fps，保留六秒时长。结构条件包括白模的几何、动画和相机时序；样片属于白模视频驱动渲染。白模视频仅通过 VAE 编码，Qwen 只接收文本。
 
-[沙漏提示词](prompts/hourglass_whitebox.txt) 保留提供的原文，工作流内嵌文本与该文件一致，自动提示词改写关闭。原文的声音段落也完整保留；原生白模模式自身输出无音轨，节点没有另加音效。
+[机器人组装提示词](prompts/robot_assembly_whitebox.txt) 保留提供的原文，工作流内嵌文本与该文件一致，自动提示词改写关闭。原文的声音和音乐段落也完整保留；原生白模模式自身输出无音轨，节点没有另加音效。
 
 `variant` 可选择其他模型配方。当前样例验证以 Base 30 为准；需要外观图时，须选择 `white-with-image`，并按外观图、结构视频的顺序连接参考。参考素材和权重不包含在工作流包里。

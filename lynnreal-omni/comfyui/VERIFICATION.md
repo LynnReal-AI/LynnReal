@@ -63,7 +63,7 @@ native warm-service speed claims do not apply to this bridge's end-to-end latenc
 
 ## Whitebox hourglass · original prompt
 
-The added `omni2_whitebox_render.json` workflow was executed through ComfyUI
+An earlier hourglass version of `omni2_whitebox_render.json` was executed through ComfyUI
 with Base 30, `white-without-image`, one user-supplied structure video and the
 complete supplied prompt unchanged. No appearance image was added; automatic
 prompt rewriting was disabled. The original soundscape text was retained,
@@ -83,3 +83,19 @@ widget-value checks, and its API request executed without node errors.
 An earlier attempt using an edited prompt was cancelled when the user requested
 verbatim preservation. It is excluded from these results. The published workflow
 and prompt file contain the original supplied text.
+
+## Current default · robot assembly
+
+The default whitebox example now uses `04-robot-assembly-whitebox.mp4` and the
+verbatim `robot_assembly_whitebox.txt` prompt. The hourglass results above are
+retained as historical parity evidence. No sampler or conditioning logic was
+changed for the new example: the structure video goes through the VAE, and
+Qwen receives text only.
+
+A real ComfyUI request with Base 30, seed 20261209 and rewriting disabled
+produced 1024×576, 144 frames at 24 fps, exactly six seconds, without audio.
+Full decoding passed. The native receipt confirms one structure reference,
+30 forwards and the original prompt hash. Mean later-step time was 18.430 s.
+Contact sheets show the incoming parts, progressive assembly and completed
+armoured machine. This example was not separately rerun through the direct CLI;
+the unchanged white-render path's direct-CLI parity was checked on the hourglass.

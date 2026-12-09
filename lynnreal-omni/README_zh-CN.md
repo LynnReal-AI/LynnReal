@@ -4,7 +4,7 @@
 
 [English](README.md) · **简体中文**
 
-[ComfyUI 节点与工作流](comfyui/README_zh-CN.md)：实验性原生推理接入，包含 Base（30 步 / 8 步 LoRA）、Flash（30 / 3 步）与独立 1080p 二采修复。
+[ComfyUI 节点与工作流](comfyui/README_zh-CN.md)：实验性原生推理接入，包含 Base（30 步 / 8 步 LoRA）、Flash（30 / 3 步）、以机器人组装为默认例子的白模渲染，以及独立 1080p 二采修复。
 
 <p align="center">
   <strong>有声视频生成、多模态控制与视频编辑</strong>

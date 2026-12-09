@@ -1,0 +1,24 @@
+subject_definitions:
+<Video 1> is the camera and staging guide: a slow orbit around an incomplete machine, a push to a medium shot while parts fly in, then a rise to a hero framing.
+<Subject 1> is the finished humanoid machine: matte white composite armour plates with chamfered edges and fine brushed micro-scratches, a dark titanium endoskeleton, sealed joint rings, faint blue status lights along the spine, and a smoked visor with a warm internal glow.
+<Subject 2> is the finished assembly hall: a dark, empty industrial space with a polished concrete floor, soft haze in the air, and a rim of cool light along the far wall.
+
+summary:
+[reference generation] Render the complete scene guided by <Video 1> with the appearance of <Subject 1> and <Subject 2>: a cinematic product-reveal of a machine assembling itself.
+
+retention_analysis:
+<Video 1> (camera): fully_preserved - the orbit, the push to medium, the final rise to a slightly high hero angle and the locked eye line at chest height.
+<Video 1> (geometry and animation): partially_preserved - keep the sequence and timing of the incoming parts, their arcing flight paths and rotation settling to zero, the head lift and the arm sway at the end; refine joints, seams and materials.
+<Subject 1>: fully_preserved - white composite armour, titanium skeleton, blue spine lights, smoked visor.
+<Subject 2>: fully_preserved - dark hall, concrete floor, airborne haze, cool rim light.
+
+detailed_description:
+[Shot 1] 0.0-2.0s: The camera orbits the bare skeleton in a dark hall. The endoskeleton reads as engineering: dark titanium spine, rib arcs, ball joints, piston rods. Eight armour pieces float around it, each drifting on a slow sine with a slight spin, catching a hard key light from screen left and a cool rim from behind; thin volumetric haze makes the light visible. Floor contact shadow is soft and precise.
+2.0-4.0s: Parts fly in on arcs, chest first, then hips, legs, head, shoulders, arms. Each plate lands with a crisp mechanical seating — surfaces slide past each other and lock, seams closing to a hairline. Edge highlights travel across the moving plates; small dust and fine swarf lift off the impact points. The camera pushes in, keeping the assembly centred and the frame tight enough that materials read clearly.
+4.0-6.0s: The back plate seats and the machine lifts its head slightly, neck extending, arms swinging once with a hydraulic smoothness; blue spine lights run a short boot sequence from bottom to top. The camera rises to a hero angle, slightly high, with the visor's warm glow the brightest note in a cool frame. Floor reflections stay soft and diffuse; contrast is deep but nothing clips. Finish every surface, including the back of the torso as the camera comes around.
+
+overall_soundscape:
+Large empty room tone, the whine and clunk of servos, magnetic latches snapping shut in sequence, armour plates ringing softly as they lock, a single low power-up hum at the end.
+
+non_diegetic_music:
+Sparse percussive hits timed to the part arrivals, one sustained low string note under the head lift.

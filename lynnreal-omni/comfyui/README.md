@@ -35,7 +35,7 @@ Do not infer peak VRAM from checkpoint size or quantization alone.
 | [Flash 30 reference](workflows/omni2_flash30_reference.json) | Flash 30-step model |
 | [Flash 3 reference](workflows/omni2_flash3_reference.json) | Flash three-step distilled model |
 | [1080p second pass](workflows/omni2_1080p_second_pass.json) | Full-video aligned-reference restoration with Base + 8-step adapter + detail LoRA |
-| [Whitebox rendering](workflows/omni2_whitebox_render.json) | Base 30 structure-conditioned rendering with the six-second hourglass prompt |
+| [Whitebox rendering](workflows/omni2_whitebox_render.json) | Base 30 structure-conditioned rendering with the six-second robot-assembly prompt |
 
 API-format versions are in `workflows/api/`. Regenerate both formats with
 `python build_workflows.py`.
@@ -102,12 +102,14 @@ execution are separate checks from local GPU validation.
 
 The whitebox workflow uses `white-without-image` with one `structure` video,
 Base 30, 144 frames at 24 fps, 1024×576 and seed 20261209. Copy the supplied
-clip to `ComfyUI/input/08-hourglass-whitebox.mp4`. Its geometry, animation and
+clip to `ComfyUI/input/04-robot-assembly-whitebox.mp4`. Its geometry, animation and
 camera timing are structural conditions. This is explicitly video-driven
 whitebox rendering. The source's 30 fps timeline is resampled by the native
 entry point to 24 fps while retaining six seconds.
+The structure video is encoded through the VAE; Qwen receives only the text
+prompt in this no-appearance-image workflow.
 
-The [supplied prompt](prompts/hourglass_whitebox.txt) is preserved verbatim in
+The [supplied prompt](prompts/robot_assembly_whitebox.txt) is preserved verbatim in
 the workflow, with automatic rewriting disabled. Its soundscape section remains
 intact, although the native white-render mode outputs no audio. No appearance
 image, soundtrack, or additional sound generation is used for this example.
