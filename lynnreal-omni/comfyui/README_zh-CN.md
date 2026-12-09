@@ -1,5 +1,7 @@
 # Omni 2 · ComfyUI
 
+[Download workflow-only packages / 下载工作流包](release/README.md) · [Reference inputs / 示例素材](examples/input)
+
 提供 Base 30、Base 8 步 LoRA、Flash 30、Flash 3 的参考生成，以及独立的 1080P 二采工作流。
 节点通过独立进程调用原生采样器，保留模型配方、参考条件和采样记录。需要先配置原生环境；不是导入普通 UNet 权重即可运行的节点。
 

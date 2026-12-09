@@ -1,5 +1,7 @@
 # Omni 2 · ComfyUI
 
+[Download workflow-only packages / 下载工作流包](release/README.md) · [Reference inputs / 示例素材](examples/input)
+
 [中文使用说明](README_zh-CN.md)
 
 Native-runtime ComfyUI nodes for Base 30, Base with the 8-step distillation
