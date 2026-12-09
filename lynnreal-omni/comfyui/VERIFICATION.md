@@ -60,3 +60,26 @@ or superiority over another model. Cold subprocess startup reloads components;
 native warm-service speed claims do not apply to this bridge's end-to-end latency.
 
 [Original-script output and speed comparison](PARITY.md)
+
+## Whitebox hourglass · original prompt
+
+The added `omni2_whitebox_render.json` workflow was executed through ComfyUI
+with Base 30, `white-without-image`, one user-supplied structure video and the
+complete supplied prompt unchanged. No appearance image was added; automatic
+prompt rewriting was disabled. The original soundscape text was retained,
+while the native white-render task itself generated no audio.
+
+The six-second 1920×1080/30 fps input was aligned by the native reference loader
+to the target 24 fps clock. Output: 1024×576, 144 frames, 24 fps, exactly six
+seconds. Complete decoding passed. Contact sheets show glass, metal, wood and
+sand materials with the reference-driven scene progression.
+
+A simultaneous direct run of the original server script used the same input,
+prompt, seed 20261209 and parameters. Both the video latent SHA-256 and complete
+MP4 file SHA-256 matched; SSIM was 1.0. Mean later-step times were 18.685 s for
+ComfyUI and 18.626 s for the original script. The new UI graph passed link and
+widget-value checks, and its API request executed without node errors.
+
+An earlier attempt using an edited prompt was cancelled when the user requested
+verbatim preservation. It is excluded from these results. The published workflow
+and prompt file contain the original supplied text.

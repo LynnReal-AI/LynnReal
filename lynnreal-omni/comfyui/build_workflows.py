@@ -52,3 +52,24 @@ nodes=[node(1,"LynnRealOmni2Runtime",20,20,["","","python","0",-1],outputs=[("LY
             inputs=[("runtime","LYNNREAL_RUNTIME",1)],outputs=[("video_path","STRING",[]),("sampling_receipt","STRING",[])])]
 api={"1":runtime,"2":{"class_type":"LynnRealOmni2Restore1080p","inputs":dict(runtime=["1",0],video_path="first_pass.mp4",detail_lora_dir="",scene="",deblur=True,deartifact=True,denoise=False,super_resolution=True,cuts="",seed=9182,reference_steps=8,detail_scale=1.0)}}
 write("omni2_1080p_second_pass",nodes,[[1,1,0,2,0,"LYNNREAL_RUNTIME"]],api)
+
+# A structure-conditioned whitebox render; no appearance image or audio input.
+prompt = (OUT.parent / "prompts/hourglass_whitebox.txt").read_text()
+nodes=[node(1,"LynnRealOmni2Runtime",20,20,["","","python","0",-1],
+            outputs=[("LYNNREAL_RUNTIME","LYNNREAL_RUNTIME",[1])]),
+       node(2,"LynnRealOmni2Reference",490,20,["structure","08-hourglass-whitebox.mp4"],
+            inputs=[("previous","LYNNREAL_REFERENCES",None)],
+            outputs=[("LYNNREAL_REFERENCES","LYNNREAL_REFERENCES",[2])],
+            title="Whitebox geometry / 白模结构视频"),
+       node(3,"LynnRealOmni2Generate",960,20,
+            ["Base 30","white-without-image",prompt,144,1024,576,20261209,"fixed",False],
+            inputs=[("runtime","LYNNREAL_RUNTIME",1),("references","LYNNREAL_REFERENCES",2)],
+            outputs=[("video_path","STRING",[]),("sampling_receipt","STRING",[])],
+            title="Whitebox render / 白模渲染（原生无音轨）")]
+links=[[1,1,0,3,0,"LYNNREAL_RUNTIME"],[2,2,0,3,1,"LYNNREAL_REFERENCES"]]
+api={"1":runtime,"2":{"class_type":"LynnRealOmni2Reference",
+     "inputs":dict(kind="structure",file="08-hourglass-whitebox.mp4")},
+     "3":{"class_type":"LynnRealOmni2Generate","inputs":dict(runtime=["1",0],
+     variant="Base 30",task="white-without-image",prompt=prompt,frames=144,width=1024,
+     height=576,seed=20261209,rewrite_prompt=False,references=["2",0])}}
+write("omni2_whitebox_render",nodes,links,api)
