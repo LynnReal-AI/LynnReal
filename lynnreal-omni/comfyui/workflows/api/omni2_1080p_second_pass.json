@@ -1,0 +1,32 @@
+{
+  "1": {
+    "class_type": "LynnRealOmni2Runtime",
+    "inputs": {
+      "source_root": "",
+      "weights_root": "",
+      "python": "python",
+      "device": "0",
+      "resident_blocks": -1
+    }
+  },
+  "2": {
+    "class_type": "LynnRealOmni2Restore1080p",
+    "inputs": {
+      "runtime": [
+        "1",
+        0
+      ],
+      "video_path": "first_pass.mp4",
+      "detail_lora_dir": "",
+      "scene": "",
+      "deblur": true,
+      "deartifact": true,
+      "denoise": false,
+      "super_resolution": true,
+      "cuts": "",
+      "seed": 9182,
+      "reference_steps": 8,
+      "detail_scale": 1.0
+    }
+  }
+}

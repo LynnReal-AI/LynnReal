@@ -1,0 +1,40 @@
+{
+  "1": {
+    "class_type": "LynnRealOmni2Runtime",
+    "inputs": {
+      "source_root": "",
+      "weights_root": "",
+      "python": "python",
+      "device": "0",
+      "resident_blocks": -1
+    }
+  },
+  "2": {
+    "class_type": "LynnRealOmni2Reference",
+    "inputs": {
+      "kind": "image",
+      "file": "reference.png"
+    }
+  },
+  "3": {
+    "class_type": "LynnRealOmni2Generate",
+    "inputs": {
+      "runtime": [
+        "1",
+        0
+      ],
+      "variant": "Flash 3",
+      "task": "ref2v",
+      "prompt": "Use the person in reference image 1 as the main character. In a rain-soaked courtyard, the character blocks a strike, pivots, then performs a controlled kick. A medium-wide camera tracks left smoothly, keeping the full body visible. Preserve the reference appearance, clear limb silhouettes and detailed wet fabric. Sound: footsteps, cloth movement and rain. No music.",
+      "frames": 120,
+      "width": 1344,
+      "height": 768,
+      "seed": 0,
+      "rewrite_prompt": true,
+      "references": [
+        "2",
+        0
+      ]
+    }
+  }
+}

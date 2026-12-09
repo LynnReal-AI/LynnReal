@@ -1,0 +1,96 @@
+# Omni 2 · ComfyUI
+
+[中文使用说明](README_zh-CN.md)
+
+Native-runtime ComfyUI nodes for Base 30, Base with the 8-step distillation
+adapter, Flash 30, Flash 3, and a separate 1080p video restoration pass.
+See [tested configurations](VERIFICATION.md). It launches the native sampler in a
+separate process; it is not a conversion to ComfyUI's UNet format.
+
+## Install
+
+1. Keep this repository's `lynnreal-omni` directory intact. Prepare its
+   [native runtime](../docs/runtime.md) in a separate Python environment.
+2. Copy `custom_nodes/ComfyUI-LynnReal-Omni2` into `ComfyUI/custom_nodes/`, or
+   symlink it. Restart ComfyUI.
+3. Download the model bundles from the
+   [weight collection](https://huggingface.co/collections/stdstu123/lynnreal-omni-20)
+   into one common parent directory. Preserve bundle names and nested files.
+   No model weights are included in this folder or its workflow JSON files.
+4. Load a workflow below. In **Native runtime**, set `source_root` to the
+   repository's `lynnreal-omni` directory, `weights_root` to the model parent,
+   and `python` to the native environment's executable. Set `device` to one
+   CUDA device. `resident_blocks=-1` uses the native sampler's memory policy.
+
+The current native reference environment is Linux, Python 3.12, PyTorch 2.7.1 with
+CUDA 12.6 and Hopper FA3 on H100/H200. Lower-memory consumer GPU support and
+hosted-platform compatibility have not been established for this bridge.
+Do not infer peak VRAM from checkpoint size or quantization alone.
+
+## Workflows
+
+| File | Model and purpose |
+|---|---|
+| [Base reference](workflows/omni2_base_reference.json) | Base 30; change `variant` to `Base 8 (LoRA)` for the exact 8-step projection state |
+| [Flash 30 reference](workflows/omni2_flash30_reference.json) | Flash 30-step model |
+| [Flash 3 reference](workflows/omni2_flash3_reference.json) | Flash three-step distilled model |
+| [1080p second pass](workflows/omni2_1080p_second_pass.json) | Full-video aligned-reference restoration with Base + 8-step adapter + detail LoRA |
+
+API-format versions are in `workflows/api/`. Regenerate both formats with
+`python build_workflows.py`.
+
+**References:** copy media into `ComfyUI/input` and enter its relative filename
+in **Add reference**, or use an absolute server path. Chain reference nodes in
+the same order used by the prompt. Select `image`, `video`, `audio`,
+`aligned-video`, or `structure` according to the input's actual role.
+The native runtime validates task-specific combinations; see
+[reference modes](../docs/inference.md). For T2V, disconnect references.
+TI2V takes one or two ordered image references. White rendering uses
+`structure` alone or an `image` followed by `structure`.
+
+`frames` is the delivered frame count at 24 fps (120 = 5 seconds). The bridge
+passes it through; changing it does not imply the native model supports every
+length or resolution. Long streaming inference is not exposed by these nodes.
+Prompt rewriting can be disabled when supplying a complete structured H3
+prompt. Preserve explicit reference roles, initial/final states and action order.
+
+Outputs are saved under `ComfyUI/output/lynnreal_omni2/`, including a video,
+native sampling receipt, prompt and execution log. The node shows a playable
+preview and provides paths for downstream nodes. ComfyUI interruption terminates
+the native child process. Each execution reloads the native model; warm native
+service timings do not describe this integration's latency.
+
+## 1080p restoration
+
+Set `video_path` to an existing MP4 or connect a generation node's `video_path`
+output. Set `detail_lora_dir` to `detail_lora/` inside the downloaded upscale
+bundle. The file is checked against the original repair implementation's
+SHA-256. Base and the complete 8-step adapter, including its projection state,
+must be present under `weights_root`.
+
+This node ports the supplied `h3_repair_540p_2s/code` implementation. It uses
+8 TDM Euler steps from pure noise, video shift 12 and aligned video reference
+conditioning throughout all 8 steps by default. It does **not** select the
+other native pipeline's one-step reconstruction plus three-step regeneration.
+
+The input is normalized to 24 fps and processed in 48-frame windows with
+8-frame overlap. It retains the full video, joins at overlap midpoints, and
+outputs 1920×1080; portrait and wide content is letterboxed. The model canvas
+is 1920×1088. AAC audio is copied; other audio is encoded as AAC. `cuts` accepts
+shot-start frame indices on the normalized 24 fps timeline to avoid windows
+crossing scene cuts. Window boundaries can still differ in brightness or texture.
+
+Choose deblur, deartifact, denoise and/or super-resolution. Optional `scene`
+text should describe the existing content. `reference_steps=4` and
+`detail_scale=0` are explicit diagnostic controls; default production values
+are 8 and 1.0. These settings and per-window results are recorded in the receipt.
+Failed runs retain the `.repair-*` intermediate directory for diagnosis; successful
+runs remove it. Window cutting and cropping explicitly preserve the 24 fps clock.
+
+## Distribution
+
+Community downloads should contain workflow JSON only, with links to the
+weight collection above and the repository. A hosted runner also needs this
+custom node pack, native dependencies and complete weight bundles installed
+by its operator; importing JSON alone is insufficient. Publication and hosted
+execution are separate checks from local GPU validation.

@@ -1,0 +1,189 @@
+{
+  "last_node_id": 99,
+  "last_link_id": 2,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "LynnRealOmni2Runtime",
+      "pos": [
+        20,
+        20
+      ],
+      "size": [
+        440,
+        380
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "LYNNREAL_RUNTIME",
+          "type": "LYNNREAL_RUNTIME",
+          "links": [
+            1
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LynnRealOmni2Runtime"
+      },
+      "widgets_values": [
+        "",
+        "",
+        "python",
+        "0",
+        -1
+      ],
+      "title": "LynnRealOmni2Runtime"
+    },
+    {
+      "id": 2,
+      "type": "LynnRealOmni2Reference",
+      "pos": [
+        490,
+        20
+      ],
+      "size": [
+        440,
+        380
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "previous",
+          "type": "LYNNREAL_REFERENCES",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "LYNNREAL_REFERENCES",
+          "type": "LYNNREAL_REFERENCES",
+          "links": [
+            2
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LynnRealOmni2Reference"
+      },
+      "widgets_values": [
+        "image",
+        "reference.png"
+      ],
+      "title": "LynnRealOmni2Reference"
+    },
+    {
+      "id": 3,
+      "type": "LynnRealOmni2Generate",
+      "pos": [
+        960,
+        20
+      ],
+      "size": [
+        440,
+        380
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "runtime",
+          "type": "LYNNREAL_RUNTIME",
+          "link": 1
+        },
+        {
+          "name": "references",
+          "type": "LYNNREAL_REFERENCES",
+          "link": 2
+        }
+      ],
+      "outputs": [
+        {
+          "name": "video_path",
+          "type": "STRING",
+          "links": []
+        },
+        {
+          "name": "sampling_receipt",
+          "type": "STRING",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LynnRealOmni2Generate"
+      },
+      "widgets_values": [
+        "Flash 3",
+        "ref2v",
+        "Use the person in reference image 1 as the main character. In a rain-soaked courtyard, the character blocks a strike, pivots, then performs a controlled kick. A medium-wide camera tracks left smoothly, keeping the full body visible. Preserve the reference appearance, clear limb silhouettes and detailed wet fabric. Sound: footsteps, cloth movement and rain. No music.",
+        120,
+        1344,
+        768,
+        0,
+        "fixed",
+        true
+      ],
+      "title": "LynnRealOmni2Generate"
+    },
+    {
+      "id": 99,
+      "type": "Note",
+      "pos": [
+        20,
+        1000
+      ],
+      "size": [
+        900,
+        300
+      ],
+      "flags": {},
+      "order": 98,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "Note"
+      },
+      "widgets_values": [
+        "LynnReal Omni 2.0 — native runtime bridge; see VERIFICATION.md for tested configurations.\nInstall the node pack and native runtime first. Set source_root, weights_root and python.\nReference files are relative to ComfyUI/input or absolute server paths. Chain Add reference nodes in prompt order.\nBase supports 30 steps or the exact 8-step LoRA; Flash recipes are fixed at 30 / 3.\nWeights are NOT included. https://huggingface.co/collections/stdstu123/lynnreal-omni-20\nCode: https://github.com/LynnReal-AI/LynnReal\n1080p second pass: use the separate restore workflow or connect video_path to the restore node.\nThis bridge needs a configured native GPU runtime; importing JSON alone does not install it."
+      ],
+      "title": "Setup / 安装与权重"
+    }
+  ],
+  "links": [
+    [
+      1,
+      1,
+      0,
+      3,
+      0,
+      "LYNNREAL_RUNTIME"
+    ],
+    [
+      2,
+      2,
+      0,
+      3,
+      1,
+      "LYNNREAL_REFERENCES"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.8,
+      "offset": [
+        20,
+        20
+      ]
+    }
+  },
+  "version": 0.4
+}

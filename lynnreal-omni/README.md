@@ -4,6 +4,9 @@
 
 **English** · [简体中文](README_zh-CN.md)
 
+[ComfyUI nodes and workflows](comfyui/README.md): experimental native-runtime
+integration for Base (30 / 8-step LoRA), Flash (30 / 3 steps), and 1080p second-pass restoration.
+
 <p align="center">
   <strong>Audiovisual generation, multimodal control, and video editing.</strong>
 </p>
