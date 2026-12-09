@@ -57,3 +57,11 @@
 [机器人组装提示词](prompts/robot_assembly_whitebox.txt) 保留提供的原文，工作流内嵌文本与该文件一致，自动提示词改写关闭。原文的声音和音乐段落也完整保留；原生白模模式自身输出无音轨，节点没有另加音效。
 
 `variant` 可选择其他模型配方。当前样例验证以 Base 30 为准；需要外观图时，须选择 `white-with-image`，并按外观图、结构视频的顺序连接参考。参考素材和权重不包含在工作流包里。
+
+## 双图默认样例
+
+前三套参考工作流已使用验证过的屋顶对峙配置：将 [examples/input](examples/input) 中两张图片复制到 `ComfyUI/input`。Picture 1 为 `red_superboy_on_city_roof.png`（红披风英雄），Picture 2 为 `mecha_dragon_lightning.png`（机械龙），通过 `previous` 按此顺序串联。
+
+[提示词](prompts/dual_image_rooftop.txt) 与实际测试原文一致：英雄在左侧防御，机械龙在右后方低头，镜头缓慢前推。两图只提供外观，运镜由文字指定。默认 832×480、48 帧（24 fps / 2 秒）、种子 20261209，自动改写关闭；分别使用 Base 30、Flash 30、Flash 3。Base 可切换为已测试的 `Base 8 (LoRA)`。
+
+运行环境路径仍需按安装位置填写。工作流 ZIP 只含 JSON；参考图片单独提供。白模机器人组装及独立二采工作流保持原有配置。

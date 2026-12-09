@@ -1,0 +1,14 @@
+subject_definitions:
+<Subject 1> is the orange-haired masked young superhero from <Picture 1>, wearing a red cape, a black suit with a white chest star and red boots.
+<Subject 2> is the enormous black armored mechanical dragon from <Picture 2>, with red glowing seams, a red chest core and blue electrical arcs.
+summary:
+[reference generation] A two-second comic-style rooftop confrontation between <Subject 1> and <Subject 2>. Both images supply appearance only. Camera movement is specified in text.
+retention_analysis:
+<Subject 1> (appears in [Shot 1]): fully_preserved - Preserve face, orange hair, black mask, costume and cape; use a new standing pose.
+<Subject 2> (appears in [Shot 1]): fully_preserved - Preserve mechanical armor, red chest core and enormous scale; place the creature behind the rooftop.
+detailed_description:
+[Shot 1] (0.0-2.0 seconds): A single medium-wide, low-angle shot on a wet rooftop at night. <Subject 1> stands on the left foreground, visible head to boots, and raises both forearms into a defensive guard as the red cape lifts in the wind. <Subject 2> towers behind the right side of the roof and lowers its armored head toward the hero, stopping several meters away. The camera slowly dollies forward throughout the shot. Keep both silhouettes separated and the rooftop horizon level. Crisp illustrated armor edges, wet pavement reflections, cool blue rim lighting and red core glow. Sound: cape flutter, a heavy metallic creak and distant thunder. No contact, injury or scene cut.
+overall_soundscape:
+Low city wind, cape flutter, metallic dragon movement and distant thunder. No speech.
+non_diegetic_music:
+None.

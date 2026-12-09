@@ -113,3 +113,11 @@ The [supplied prompt](prompts/robot_assembly_whitebox.txt) is preserved verbatim
 the workflow, with automatic rewriting disabled. Its soundscape section remains
 intact, although the native white-render mode outputs no audio. No appearance
 image, soundtrack, or additional sound generation is used for this example.
+
+## Default dual-image example
+
+The first three reference workflows now use the verified rooftop confrontation setup. Copy both files from [examples/input](examples/input) into `ComfyUI/input`: Picture 1 is `red_superboy_on_city_roof.png` (red-caped hero), followed by Picture 2, `mecha_dragon_lightning.png` (mechanical dragon). The two reference nodes are chained in that order.
+
+The [verbatim tested prompt](prompts/dual_image_rooftop.txt) places the defending hero on the left and the dragon behind the right side of the roof, with a slow forward dolly. Images provide appearance only; camera movement is specified in text. Defaults: 832×480, 48 frames at 24 fps (2 seconds), seed 20261209, prompt rewriting disabled, and the respective Base 30 / Flash 30 / Flash 3 recipes. Base also offers the tested `Base 8 (LoRA)` variant.
+
+Configure runtime paths for your installation. The workflow ZIP contains JSON only; reference images are supplied separately. The robot-assembly whitebox and independent second-pass configurations are preserved.

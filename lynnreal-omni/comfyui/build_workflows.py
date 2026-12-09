@@ -33,18 +33,16 @@ def write(name, nodes, links, api):
 
 runtime = {"class_type":"LynnRealOmni2Runtime", "inputs":dict(source_root="",weights_root="",python="python",device="0",resident_blocks=-1)}
 for name, variant in [("omni2_base_reference","Base 30"),("omni2_flash30_reference","Flash 30"),("omni2_flash3_reference","Flash 3")]:
-    prompt = ("Use the person in reference image 1 as the main character. In a rain-soaked courtyard, "
-              "the character blocks a strike, pivots, then performs a controlled kick. "
-              "A medium-wide camera tracks left smoothly, keeping the full body visible. "
-              "Preserve the reference appearance, clear limb silhouettes and detailed wet fabric. "
-              "Sound: footsteps, cloth movement and rain. No music.")
+    prompt = (OUT.parent / "prompts/dual_image_rooftop.txt").read_text()
     nodes=[node(1,"LynnRealOmni2Runtime",20,20,["","","python","0",-1],outputs=[("LYNNREAL_RUNTIME","LYNNREAL_RUNTIME",[1])]),
-           node(2,"LynnRealOmni2Reference",490,20,["image","reference.png"],inputs=[("previous","LYNNREAL_REFERENCES",None)],outputs=[("LYNNREAL_REFERENCES","LYNNREAL_REFERENCES",[2])]),
-           node(3,"LynnRealOmni2Generate",960,20,[variant,"ref2v",prompt,120,1344,768,0,"fixed",True],
+           node(2,"LynnRealOmni2Reference",490,20,["image","red_superboy_on_city_roof.png"],inputs=[("previous","LYNNREAL_REFERENCES",None)],outputs=[("LYNNREAL_REFERENCES","LYNNREAL_REFERENCES",[3])],title="Picture 1 / 红披风英雄"),
+           node(4,"LynnRealOmni2Reference",490,430,["image","mecha_dragon_lightning.png"],inputs=[("previous","LYNNREAL_REFERENCES",3)],outputs=[("LYNNREAL_REFERENCES","LYNNREAL_REFERENCES",[2])],title="Picture 2 / 机械龙"),
+           node(3,"LynnRealOmni2Generate",960,20,[variant,"ref2v",prompt,48,832,480,20261209,"fixed",False],
                 inputs=[("runtime","LYNNREAL_RUNTIME",1),("references","LYNNREAL_REFERENCES",2)],outputs=[("video_path","STRING",[]),("sampling_receipt","STRING",[])])]
-    links=[[1,1,0,3,0,"LYNNREAL_RUNTIME"],[2,2,0,3,1,"LYNNREAL_REFERENCES"]]
-    api={"1":runtime,"2":{"class_type":"LynnRealOmni2Reference","inputs":dict(kind="image",file="reference.png")},
-         "3":{"class_type":"LynnRealOmni2Generate","inputs":dict(runtime=["1",0],variant=variant,task="ref2v",prompt=prompt,frames=120,width=1344,height=768,seed=0,rewrite_prompt=True,references=["2",0])}}
+    links=[[1,1,0,3,0,"LYNNREAL_RUNTIME"],[2,4,0,3,1,"LYNNREAL_REFERENCES"],[3,2,0,4,0,"LYNNREAL_REFERENCES"]]
+    api={"1":runtime,"2":{"class_type":"LynnRealOmni2Reference","inputs":dict(kind="image",file="red_superboy_on_city_roof.png")},
+         "4":{"class_type":"LynnRealOmni2Reference","inputs":dict(kind="image",file="mecha_dragon_lightning.png",previous=["2",0])},
+         "3":{"class_type":"LynnRealOmni2Generate","inputs":dict(runtime=["1",0],variant=variant,task="ref2v",prompt=prompt,frames=48,width=832,height=480,seed=20261209,rewrite_prompt=False,references=["4",0])}}
     write(name,nodes,links,api)
 
 nodes=[node(1,"LynnRealOmni2Runtime",20,20,["","","python","0",-1],outputs=[("LYNNREAL_RUNTIME","LYNNREAL_RUNTIME",[1])]),

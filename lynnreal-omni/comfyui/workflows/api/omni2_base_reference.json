@@ -13,7 +13,18 @@
     "class_type": "LynnRealOmni2Reference",
     "inputs": {
       "kind": "image",
-      "file": "reference.png"
+      "file": "red_superboy_on_city_roof.png"
+    }
+  },
+  "4": {
+    "class_type": "LynnRealOmni2Reference",
+    "inputs": {
+      "kind": "image",
+      "file": "mecha_dragon_lightning.png",
+      "previous": [
+        "2",
+        0
+      ]
     }
   },
   "3": {
@@ -25,14 +36,14 @@
       ],
       "variant": "Base 30",
       "task": "ref2v",
-      "prompt": "Use the person in reference image 1 as the main character. In a rain-soaked courtyard, the character blocks a strike, pivots, then performs a controlled kick. A medium-wide camera tracks left smoothly, keeping the full body visible. Preserve the reference appearance, clear limb silhouettes and detailed wet fabric. Sound: footsteps, cloth movement and rain. No music.",
-      "frames": 120,
-      "width": 1344,
-      "height": 768,
-      "seed": 0,
-      "rewrite_prompt": true,
+      "prompt": "subject_definitions:\n<Subject 1> is the orange-haired masked young superhero from <Picture 1>, wearing a red cape, a black suit with a white chest star and red boots.\n<Subject 2> is the enormous black armored mechanical dragon from <Picture 2>, with red glowing seams, a red chest core and blue electrical arcs.\nsummary:\n[reference generation] A two-second comic-style rooftop confrontation between <Subject 1> and <Subject 2>. Both images supply appearance only. Camera movement is specified in text.\nretention_analysis:\n<Subject 1> (appears in [Shot 1]): fully_preserved - Preserve face, orange hair, black mask, costume and cape; use a new standing pose.\n<Subject 2> (appears in [Shot 1]): fully_preserved - Preserve mechanical armor, red chest core and enormous scale; place the creature behind the rooftop.\ndetailed_description:\n[Shot 1] (0.0-2.0 seconds): A single medium-wide, low-angle shot on a wet rooftop at night. <Subject 1> stands on the left foreground, visible head to boots, and raises both forearms into a defensive guard as the red cape lifts in the wind. <Subject 2> towers behind the right side of the roof and lowers its armored head toward the hero, stopping several meters away. The camera slowly dollies forward throughout the shot. Keep both silhouettes separated and the rooftop horizon level. Crisp illustrated armor edges, wet pavement reflections, cool blue rim lighting and red core glow. Sound: cape flutter, a heavy metallic creak and distant thunder. No contact, injury or scene cut.\noverall_soundscape:\nLow city wind, cape flutter, metallic dragon movement and distant thunder. No speech.\nnon_diegetic_music:\nNone.\n",
+      "frames": 48,
+      "width": 832,
+      "height": 480,
+      "seed": 20261209,
+      "rewrite_prompt": false,
       "references": [
-        "2",
+        "4",
         0
       ]
     }
