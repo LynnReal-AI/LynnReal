@@ -13,17 +13,20 @@ def node(id, type, x, y, widgets, inputs=(), outputs=(), title=None):
                 properties={"Node name for S&R":type}, widgets_values=widgets, title=title or type)
 
 
+MODEL_DOWNLOADS = 'https://huggingface.co/stdstu123/LynnReal-Omni-2-base（HF ❤2、下载 73，最近更新 1 天前；2026-12-10 快照）\nhttps://huggingface.co/stdstu123/Lynnreal-Omni-2-8-step-distil-lora（HF ❤1、下载 33，最近更新 1 天前；2026-12-10 快照）\nhttps://huggingface.co/stdstu123/Lynnreal-Omni-2-flash（HF ❤1、下载 56，最近更新 1 天前；2026-12-10 快照）\nhttps://huggingface.co/stdstu123/Lynnreal-Omni-2-flash-3-step-distil（HF ❤1、下载 62，最近更新 1 天前；2026-12-10 快照）'
+
 def write(name, nodes, links, api):
     note = ("LynnReal Omni 2.0 — native runtime bridge; see VERIFICATION.md for tested configurations.\n"
             "Install the node pack and native runtime first. Set source_root, weights_root and python.\n"
             "Reference files are relative to ComfyUI/input or absolute server paths. Chain Add reference nodes in prompt order.\n"
             "Base supports 30 steps or the exact 8-step LoRA; Flash recipes are fixed at 30 / 3.\n"
             "Weights are NOT included. https://huggingface.co/collections/stdstu123/lynnreal-omni-20\n"
-            "Code: https://github.com/LynnReal-AI/LynnReal\n"
+            "Code: https://github.com/LynnReal-AI/LynnReal（★312，最近更新不足 1 天；2026-12-10 快照）\n"
             "1080p second pass: use the separate restore workflow or connect video_path to the restore node.\n"
             "This bridge needs a configured native GPU runtime; importing JSON alone does not install it.")
+    note += "\n\nModel downloads / 模型下载（按当前配方选用）：\n" + MODEL_DOWNLOADS
     nodes.append(node(99,"Note",20,1000,[note],title="Setup / 安装与权重"))
-    nodes[-1]["size"]=[900,300]
+    nodes[-1]["size"]=[1100,460]
     data=dict(last_node_id=99,last_link_id=max([l[0] for l in links],default=0),nodes=nodes,
               links=links,groups=[],config={},extra={"ds":{"scale":.8,"offset":[20,20]}},version=.4)
     (OUT / f"{name}.json").write_text(json.dumps(data,ensure_ascii=False,indent=2)+"\n")

@@ -178,8 +178,8 @@
         1000
       ],
       "size": [
-        900,
-        300
+        1100,
+        460
       ],
       "flags": {},
       "order": 98,
@@ -190,7 +190,7 @@
         "Node name for S&R": "Note"
       },
       "widgets_values": [
-        "LynnReal Omni 2.0 — native runtime bridge; see VERIFICATION.md for tested configurations.\nInstall the node pack and native runtime first. Set source_root, weights_root and python.\nReference files are relative to ComfyUI/input or absolute server paths. Chain Add reference nodes in prompt order.\nBase supports 30 steps or the exact 8-step LoRA; Flash recipes are fixed at 30 / 3.\nWeights are NOT included. https://huggingface.co/collections/stdstu123/lynnreal-omni-20\nCode: https://github.com/LynnReal-AI/LynnReal\n1080p second pass: use the separate restore workflow or connect video_path to the restore node.\nThis bridge needs a configured native GPU runtime; importing JSON alone does not install it."
+        "LynnReal Omni 2.0 — native runtime bridge; see VERIFICATION.md for tested configurations.\nInstall the node pack and native runtime first. Set source_root, weights_root and python.\nReference files are relative to ComfyUI/input or absolute server paths. Chain Add reference nodes in prompt order.\nBase supports 30 steps or the exact 8-step LoRA; Flash recipes are fixed at 30 / 3.\nWeights are NOT included. https://huggingface.co/collections/stdstu123/lynnreal-omni-20\nCode: https://github.com/LynnReal-AI/LynnReal（★312，最近更新不足 1 天；2026-12-10 快照）\n1080p second pass: use the separate restore workflow or connect video_path to the restore node.\nThis bridge needs a configured native GPU runtime; importing JSON alone does not install it.\n\nModel downloads / 模型下载（按当前配方选用）：\nhttps://huggingface.co/stdstu123/LynnReal-Omni-2-base（HF ❤2、下载 73，最近更新 1 天前；2026-12-10 快照）\nhttps://huggingface.co/stdstu123/Lynnreal-Omni-2-8-step-distil-lora（HF ❤1、下载 33，最近更新 1 天前；2026-12-10 快照）\nhttps://huggingface.co/stdstu123/Lynnreal-Omni-2-flash（HF ❤1、下载 56，最近更新 1 天前；2026-12-10 快照）\nhttps://huggingface.co/stdstu123/Lynnreal-Omni-2-flash-3-step-distil（HF ❤1、下载 62，最近更新 1 天前；2026-12-10 快照）"
       ],
       "title": "Setup / 安装与权重"
     }
