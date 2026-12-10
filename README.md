@@ -38,7 +38,7 @@ https://github.com/user-attachments/assets/c0742908-d1b8-4c47-9a5c-a5bfc47fdd4c
 
 ![Hand–object interaction examples from LynnReal-Hand](lynnreal-hand/assets/teaser-v2.jpg)
 
-![LynnReal-Hand demo preview](lynnreal-hand/assets/demo-preview.gif)
+https://github.com/user-attachments/assets/3df7244c-e001-490f-8743-9b556942767b
 
 Each example includes the first frame, prompt, hand-motion video, camera poses, and results from both model variants. The same inputs can be used to reproduce the results.
 
