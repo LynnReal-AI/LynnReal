@@ -1,6 +1,6 @@
 # LynnReal Omni 2.0 Flash 3｜三步生成 · W8A8全能参考
 
-![flash3 cover](covers/flash3.png)
+![flash3 cover](covers/portrait/flash3.png)
 
 基于 MiniMax H3 的W8A8三步蒸馏版本，用三步生成快速尝试提示词、构图与参考组合。
 
@@ -18,3 +18,5 @@ https://huggingface.co/collections/stdstu123/lynnreal-omni-20
 https://github.com/LynnReal-AI/LynnReal
 
 Powered by MiniMax H3.
+
+[RunningHub 发布页](https://www.runninghub.cn/post/2130677095650123778)：完整分发图与项目宣传片。原生节点暂设 Never，安装原生环境后启用；平台预览支路不执行模型。

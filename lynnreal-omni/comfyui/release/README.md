@@ -13,6 +13,14 @@ Download a JSON workflow package and follow the [installation guide](../README.m
 
 [Watch the full demo](../../README.md#demo): short film from 00:00, capabilities from 01:48, and combat from 03:26.
 
-![Base](covers/base.png)
-![Flash 30](covers/flash30.png)
-![Flash 3](covers/flash3.png)
+![Base](covers/portrait/base.png)
+![Flash 30](covers/portrait/flash30.png)
+![Flash 3](covers/portrait/flash3.png)
+
+## RunningHub
+
+- [base](https://www.runninghub.cn/post/2130674515461107714)
+- [flash30](https://www.runninghub.cn/post/2130677028205715457)
+- [flash3](https://www.runninghub.cn/post/2130677095650123778)
+
+These distribution pages retain the complete native graph in Never mode and a separate publication-preview branch. Native model execution on RunningHub is not established. Install the native environment and enable the native nodes for generation.

@@ -1,6 +1,6 @@
 # LynnReal Omni 2.0 Base｜全能参考 · 动作打斗 · 白模渲染
 
-![base cover](covers/base.png)
+![base cover](covers/portrait/base.png)
 
 基于 MiniMax H3，面向多参考视频创作。支持人物与场景参考、连续动作与打斗、白模渲染，呈现清晰的材质与画面细节。
 
@@ -18,3 +18,5 @@ https://huggingface.co/collections/stdstu123/lynnreal-omni-20
 https://github.com/LynnReal-AI/LynnReal
 
 Powered by MiniMax H3.
+
+[RunningHub 发布页](https://www.runninghub.cn/post/2130674515461107714)：完整分发图与项目宣传片。原生节点暂设 Never，安装原生环境后启用；平台预览支路不执行模型。
