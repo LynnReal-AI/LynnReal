@@ -4,9 +4,8 @@
 
 **English** · [简体中文](README_zh-CN.md)
 
-[ComfyUI nodes and workflows](comfyui/README.md): experimental native-runtime
-integration for Base (30 / 8-step LoRA), Flash (30 / 3 steps), whitebox rendering
-with a robot-assembly example, and 1080p second-pass restoration.
+> [!IMPORTANT]
+> **[ComfyUI nodes and workflows](comfyui/README.md)** support Base (30 steps / 8-step LoRA), Flash (30 / 3 steps), whitebox rendering with a robot-assembly example, and 1080p second-pass restoration. [Download workflows](comfyui/release/README.md) and follow the [installation guide](comfyui/README.md#install).
 
 <p align="center">
   <strong>Audiovisual generation, multimodal control, and video editing.</strong>

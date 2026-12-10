@@ -6,8 +6,8 @@
 
 Native-runtime ComfyUI nodes for Base 30, Base with the 8-step distillation
 adapter, Flash 30, Flash 3, and a separate 1080p video restoration pass.
-See [tested configurations](VERIFICATION.md). It launches the native sampler in a
-separate process; it is not a conversion to ComfyUI's UNet format.
+The nodes launch the native sampler in a separate process and retain its model
+recipes, reference inputs and sampling records. See [tested configurations](VERIFICATION.md).
 
 ## Install
 
@@ -18,16 +18,15 @@ separate process; it is not a conversion to ComfyUI's UNet format.
 3. Download the model bundles from the
    [weight collection](https://huggingface.co/collections/stdstu123/lynnreal-omni-20)
    into one common parent directory. Preserve bundle names and nested files.
-   No model weights are included in this folder or its workflow JSON files.
 4. Load a workflow below. In **Native runtime**, set `source_root` to the
    repository's `lynnreal-omni` directory, `weights_root` to the model parent,
    and `python` to the native environment's executable. Set `device` to one
    CUDA device. `resident_blocks=-1` uses the native sampler's memory policy.
 
-The current native reference environment is Linux, Python 3.12, PyTorch 2.7.1 with
-CUDA 12.6 and Hopper FA3 on H100/H200. Lower-memory consumer GPU support and
-hosted-platform compatibility have not been established for this bridge.
-Do not infer peak VRAM from checkpoint size or quantization alone.
+The tested ComfyUI environment is Linux, Python 3.12, PyTorch 2.7.1 with
+CUDA 12.6, the patched native Diffusers implementation and Hopper FA3 on H100 80 GB.
+Use this configuration to reproduce the [integration checks](VERIFICATION.md).
+Other GPU, operating-system and hosted environments require a test run before use.
 
 ## Workflows
 
@@ -51,17 +50,17 @@ The native runtime validates task-specific combinations; see
 TI2V takes one or two ordered image references. White rendering uses
 `structure` alone or an `image` followed by `structure`.
 
-`frames` is the delivered frame count at 24 fps (120 = 5 seconds). The bridge
-passes it through; changing it does not imply the native model supports every
-length or resolution. Long streaming inference is not exposed by these nodes.
+`frames` sets the output frame count at 24 fps (120 = 5 seconds) and is passed
+directly to the native sampler. For streaming generation, use the
+[native streaming launcher](../README.md#streaming-generation).
 Prompt rewriting can be disabled when supplying a complete structured H3
 prompt. Preserve explicit reference roles, initial/final states and action order.
 
 Outputs are saved under `ComfyUI/output/lynnreal_omni2/`, including a video,
 native sampling receipt, prompt and execution log. The node shows a playable
 preview and provides paths for downstream nodes. ComfyUI interruption terminates
-the native child process. Each execution reloads the native model; warm native
-service timings do not describe this integration's latency.
+the native child process. Each execution reloads the native model, so its total
+runtime includes model loading, sampling, decoding and encoding.
 
 ## 1080p restoration
 
@@ -73,8 +72,8 @@ must be present under `weights_root`.
 
 This node ports the supplied `h3_repair_540p_2s/code` implementation. It uses
 8 TDM Euler steps from pure noise, video shift 12 and aligned video reference
-conditioning throughout all 8 steps by default. It does **not** select the
-other native pipeline's one-step reconstruction plus three-step regeneration.
+conditioning throughout all 8 steps by default. The native launcher's separate
+`--upscale` workflow uses one reconstruction step and three regeneration steps.
 
 The input is normalized to 24 fps and processed in 48-frame windows with
 8-frame overlap. It retains the full video, joins at overlap midpoints, and
@@ -93,10 +92,9 @@ runs remove it. Window cutting and cropping explicitly preserve the 24 fps clock
 ## Distribution
 
 Community downloads should contain workflow JSON only, with links to the
-weight collection above and the repository. A hosted runner also needs this
-custom node pack, native dependencies and complete weight bundles installed
-by its operator; importing JSON alone is insufficient. Publication and hosted
-execution are separate checks from local GPU validation.
+weight collection above and the repository. To run a workflow on a hosted
+platform, install this custom node pack, native dependencies and complete weight
+bundles, then import the JSON and configure the runtime paths.
 
 [Original-script output and speed comparison](PARITY.md)
 

@@ -22,8 +22,8 @@ No source video, motion trajectory or frame sequence conditioned these tests.
 
 The eight-step receipt records `projection_state/projections.json`.
 All four ComfyUI histories report successful execution. Contact sheets show
-both referenced subjects; these are integration smoke tests, not a ranking
-of model quality or a full motion-fidelity evaluation.
+both referenced subjects. These integration checks cover execution, reference
+presence, media dimensions, timing and decoding.
 
 ## 1080p second pass
 
@@ -36,9 +36,8 @@ picture is 1872×1080 with 24-pixel side bars, preserving the input aspect ratio
 
 The copied AAC packet SHA-256 is identical before and after restoration:
 `d2fe70e69016b1cc3c90c3612b2fedef9ef423a30c406bcb228a74fb4a5f307c`.
-The input was this test's own generated clip, not external footage used to
-condition a camera-reproduction request. Multi-window GPU restoration has not
-yet been tested; its cutting, padding and muxing were checked on CPU fixtures.
+The input was this test's own generated clip. GPU restoration was checked on
+one window; multi-window cutting, padding and muxing were checked on CPU fixtures.
 
 ## Interface and failure handling
 
@@ -54,10 +53,10 @@ yet been tested; its cutting, padding and muxing were checked on CPU fixtures.
   fixed this. Short-shot padding also required restoring the filter frame rate
   after `setpts`. Failed runs now preserve their intermediates for diagnosis.
 
-These checks do not establish Windows support, consumer-GPU minimum VRAM,
-hosted-platform readiness, all reference modalities, long streaming generation,
-or superiority over another model. Cold subprocess startup reloads components;
-native warm-service speed claims do not apply to this bridge's end-to-end latency.
+The GPU results cover the Linux/H100 configurations listed above. Further testing
+is needed for other platforms, minimum VRAM, additional reference modes and
+streaming. Each subprocess reloads the model components, so end-to-end timings
+include cold startup.
 
 [Original-script output and speed comparison](PARITY.md)
 

@@ -3,13 +3,13 @@
 [Download workflow-only packages / 下载工作流包](release/README.md) · [Reference inputs / 示例素材](examples/input)
 
 提供 Base 30、Base 8 步 LoRA、Flash 30、Flash 3 的参考生成，以及独立的 1080P 二采工作流。
-节点通过独立进程调用原生采样器，保留模型配方、参考条件和采样记录。需要先配置原生环境；不是导入普通 UNet 权重即可运行的节点。
+节点通过独立进程调用原生采样器，保留模型配方、参考条件和采样记录。按下方说明配置原生环境、安装节点并下载模型包即可使用。
 
 ## 安装和路径
 
 1. 保留仓库的整个 `lynnreal-omni` 目录，按[原生环境说明](../docs/runtime.md)准备依赖。
 2. 将 `custom_nodes/ComfyUI-LynnReal-Omni2` 复制或软链接到 `ComfyUI/custom_nodes/`，重启 ComfyUI。
-3. 从[权重合集](https://huggingface.co/collections/stdstu123/lynnreal-omni-20)下载需要的完整模型包，放在同一个父目录下，保留原目录名。工作流不包含权重。
+3. 从[权重合集](https://huggingface.co/collections/stdstu123/lynnreal-omni-20)下载需要的完整模型包，放在同一个父目录下，保留原目录名。
 4. 导入下表中的 JSON，在 **Native runtime** 节点填写路径。
 
 | 参数 | 填法 |
@@ -20,7 +20,7 @@
 | `device` | 一个 CUDA 设备编号或 UUID |
 | `resident_blocks` | 默认 `-1`，使用原生内存策略；二采不支持 `0` |
 
-已测试的环境为 Linux、H100 80 GB、Python 3.12、PyTorch 2.7.1/CUDA 12.6、原生补丁版 Diffusers 和 Hopper FA3。消费级显卡最低显存、Windows 和托管平台兼容性尚未验证。
+已测试的环境为 Linux、H100 80 GB、Python 3.12、PyTorch 2.7.1/CUDA 12.6、原生补丁版 Diffusers 和 Hopper FA3。可按此配置复现[集成检查](VERIFICATION.md)；其他显卡、操作系统和托管环境需先完成试运行。
 
 ## 五套工作流
 
@@ -34,7 +34,7 @@
 
 **输入参考：**先将素材放入 `ComfyUI/input`，在 **Add reference** 中填写相对文件名；也可填写服务器绝对路径。多个参考通过 `previous` 串联，顺序应与提示词一致。参考类型支持图像、视频、音频、对齐视频和结构条件。任务和参考的组合要求见[推理说明](../docs/inference.md)。文生视频断开参考输入；首尾帧按先后顺序连接图像；白模渲染使用结构条件，可在前面增加外观图像参考。
 
-`frames` 是 24 fps 下的输出帧数，例如 120 帧为 5 秒。设置值直接传给原生采样器，不代表任意时长和分辨率都已验证。本节点未接入长视频流式采样。完整结构化提示词可以关闭 `rewrite_prompt`；简短提示词使用原生改写功能。
+`frames` 设置 24 fps 下的输出帧数，例如 120 帧为 5 秒，直接传给原生采样器。流式连续生成使用[原生启动脚本](../README_zh-CN.md#连续生成)。完整结构化提示词可以关闭 `rewrite_prompt`；简短提示词使用原生改写功能。
 
 生成视频、原生采样记录、提示词和日志均在 `ComfyUI/output/lynnreal_omni2/`。输出节点提供播放预览、视频路径和采样记录路径。中断 ComfyUI 任务会终止原生子进程。每次运行都会重新加载组件，因此端到端耗时包含冷启动。
 
@@ -48,7 +48,7 @@
 
 `scene` 描述现有内容；勾选需要的修复操作。默认 `reference_steps=8`、`detail_scale=1.0`。失败时保留 `.repair-*` 中间目录和日志，成功后清理中间文件。
 
-实际验证范围见[验证记录](VERIFICATION.md)。社区分发包只包含工作流 JSON；运行方仍须安装节点、原生依赖及完整权重。
+社区分发包提供工作流 JSON。在托管平台运行时，先安装节点、原生依赖及完整权重，再导入 JSON 并配置运行路径。[验证记录](VERIFICATION.md)提供已完成的集成检查。
 
 [原项目脚本一致性与速度对照](PARITY.md)
 
