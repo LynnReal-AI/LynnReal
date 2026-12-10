@@ -15,6 +15,6 @@ https://github.com/LynnReal-AI/LynnReal/raw/refs/heads/main/lynnreal-omni/comfyu
 https://huggingface.co/collections/stdstu123/lynnreal-omni-20
 
 项目、安装与完整Demo：
-https://github.com/LynnReal-AI/LynnReal（当时★312，最近更新不足1天；2026-12-10快照）
+https://github.com/LynnReal-AI/LynnReal
 
 Powered by MiniMax H3.
