@@ -28,7 +28,7 @@
 > [!IMPORTANT]
 > **Omni 2 使用原生单 GPU 启动脚本运行。** 请保留模型包的完整组件。八步适配器和 1080p 再生成包依赖同级的 Base 目录。详见[模型](#模型)和[运行说明](#运行说明)。
 
-**连续生成支持 1080p、最长 30 秒。** 适用模式包括文生视频（T2V）、单图 TI2V、混合参考、身体和手部姿态控制，以及白模渲染。T2V、TI2V 和混合参考可生成随视频连续的立体声音轨。 [30 秒 1080p 采样](#30-秒-1080p-连续生成)
+**连续生成支持 1080p、最长 15 秒。** 适用模式包括文生视频（T2V）、单图 TI2V、混合参考、身体和手部姿态控制，以及白模渲染。T2V、TI2V 和混合参考可生成随视频连续的立体声音轨。 [15 秒 1080p 采样](#15-秒-1080p-连续生成)
 
 ## 选择采样配置
 
@@ -187,16 +187,16 @@ bash script/sample/pose_120s.sh --task hand-pose --prompt-file "$POSE_PROMPT" \
 
 </details>
 
-#### 30 秒 1080p 连续生成
+#### 15 秒 1080p 连续生成
 
-在编码对齐的 1920 × 1088 画布上以 24 fps 生成 720 帧，再裁切为 1920 × 1080。裁切时保留生成的音轨。
+在编码对齐的 1920 × 1088 画布上以 24 fps 生成 360 帧，再裁切为 1920 × 1080。裁切时保留生成的音轨。
 
 ```bash
 bash script/sample/stream.sh --task t2v --prompt-file examples/quickstart/prompt.txt \
-  --frames 720 --width 1920 --height 1088 --seed 7300 --output output/t2v_30s_1088.mp4
+  --frames 360 --width 1920 --height 1088 --seed 7300 --output output/t2v_15s_1088.mp4
 
-ffmpeg -i output/t2v_30s_1088.mp4 -map 0:v:0 -map '0:a?' -vf 'crop=1920:1080:0:4' \
-  -c:v libx264 -crf 18 -c:a copy -movflags +faststart output/t2v_30s_1080p.mp4
+ffmpeg -i output/t2v_15s_1088.mp4 -map 0:v:0 -map '0:a?' -vf 'crop=1920:1080:0:4' \
+  -c:v libx264 -crf 18 -c:a copy -movflags +faststart output/t2v_15s_1080p.mp4
 ```
 
 其他连续生成模式可按[推理指南](docs/inference.md#连续生成)切换任务和参考输入。下方的 `--upscale` 草稿重建流程单段最多接收 362 帧。

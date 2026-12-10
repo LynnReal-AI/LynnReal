@@ -14,7 +14,7 @@
 
 LynnReal provides two video models and a local creation workspace. Omni 2 generates video with sound from text and reference media and supports pose control, mesh rendering, and video editing. Hand uses hand motion and camera trajectories to control interactions. Drama Platform brings Omni 2 into a browser canvas that keeps media, storyboards, and generated clips in one project.
 
-**Omni 2 supports 1080p streaming clips up to 30 seconds** for text-to-video (T2V), single-image TI2V, mixed references, body and hand pose, and mesh rendering. [30-second 1080p sampling commands](lynnreal-omni/README.md#30-second-1080p-streaming)
+**Omni 2 supports 1080p streaming clips up to 15 seconds** for text-to-video (T2V), single-image TI2V, mixed references, body and hand pose, and mesh rendering. [15-second 1080p sampling commands](lynnreal-omni/README.md#15-second-1080p-streaming)
 
 | What you want to do | Project | Start here |
 | --- | --- | --- |
