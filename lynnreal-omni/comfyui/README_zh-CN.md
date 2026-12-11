@@ -20,7 +20,9 @@
 | `device` | 一个 CUDA 设备编号或 UUID |
 | `resident_blocks` | 默认 `-1`，使用原生内存策略；二采不支持 `0` |
 
-已测试的环境为 Linux、H100 80 GB、Python 3.12、PyTorch 2.7.1/CUDA 12.6、原生补丁版 Diffusers 和 Hopper FA3。可按此配置复现[集成检查](VERIFICATION.md)；其他显卡、操作系统和托管环境需先完成试运行。
+已验证 Linux、Python 3.12、PyTorch 2.7.1/CUDA 12.6 和原生补丁版 Diffusers。H100 80GB 使用 Hopper FA3；RTX 4090 自动使用 PyTorch Flash SDPA。48GB RTX 4090 已通过四种配置的 832×480、5/15 秒生成，以及机器人白模和五秒 1080P 二采，详见[验证记录](VERIFICATION.md)。
+
+48GB RTX 4090 的已测配置：Flash 3 五秒设 `resident_blocks=12`；所有版本十五秒及二采设为 `8`。二采按编码阶段交替调度缓存的 Qwen 和 VAE，降低峰值显存。以上参数来自 48GB 卡实测。
 
 ## 五套工作流
 

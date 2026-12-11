@@ -140,9 +140,7 @@ def load_model(base, recipe, adapter, rank, device, residents, *, configure=None
         import determinism
         determinism.enable(runtime)
     runtime.load_runtime()
-    backend, attention = runtime.training_attention()
-    if attention["implementation"] != "upstream_fa3_autograd":
-        raise RuntimeError(f"Archived sampler requires upstream FA3: {attention}")
+    backend, attention = runtime.inference_attention(device)
     torch.manual_seed(42)
     torch.cuda.manual_seed_all(42)
     if flash:

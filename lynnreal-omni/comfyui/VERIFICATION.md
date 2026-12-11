@@ -98,3 +98,37 @@ Full decoding passed. The native receipt confirms one structure reference,
 Contact sheets show the incoming parts, progressive assembly and completed
 armoured machine. This example was not separately rerun through the direct CLI;
 the unchanged white-render path's direct-CLI parity was checked on the hourglass.
+
+
+## RTX 4090 48 GB · 2026-12-10
+
+Each request used one GPU. The native runtime used Python 3.12.13,
+PyTorch 2.7.1+cu126 and validated PyTorch Flash SDPA. Four physical GPUs
+were available for independent requests. The original prompts and references
+were retained, with prompt rewriting disabled.
+
+| Configuration | Output | Actual forwards | Result |
+|---|---|---:|---|
+| Base 30 | 832×480, 120 / 360 frames, 24 fps | 30 | Both passed |
+| Base 8 LoRA | Same 5 / 15 second outputs | 8 | Both passed |
+| Flash 30 | Same 5 / 15 second outputs | 30 | Both passed |
+| Flash 3 | Same 5 / 15 second outputs | 3 | Both passed |
+| Robot whitebox, Base 30 | 1024×576, 144 frames, 24 fps | 30 | Passed |
+| 1080p second pass | 1920×1080, 120 frames, 24 fps | 24 across 3 windows | Passed |
+
+Core generation includes native 32 kHz AAC. Whitebox uses the original
+structure video through the VAE, with zero Qwen references and no audio.
+The second pass retains 44 + 36 + 40 frames and copies the input AAC packets
+exactly. Every output passed full decoding.
+
+Flash 3 uses 12 resident blocks for 5 seconds; 15-second requests use 8.
+The second pass uses 8 and alternates Qwen/VAE residency while reusing its
+window encoders. Flash 3's 5-second workflow/native comparison produced
+identical video/audio latents and AAC packets; decoded video SSIM was
+0.994759, compared with 0.992317 for a native/native repeat.
+
+The published integration selects the validated backend by GPU architecture
+and includes the tested second-pass offload changes. CPU regression checks
+cover backend selection, subprocess handling and video windows. The server
+was unavailable for a fresh GPU run during the 2026-12-11 repository sync;
+the GPU results above are from the December 10 validated snapshot.

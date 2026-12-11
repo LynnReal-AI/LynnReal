@@ -412,6 +412,15 @@ def _fa3_forward(q, k, v, **kwargs):
     return (out, lse.permute(0, 2, 1))
 
 
+def inference_attention(device=None):
+    """Keep Hopper FA3 and use validated PyTorch Flash SDPA on other GPUs."""
+    requested = "auto" if torch.cuda.get_device_capability(device)[0] == 9 else "_native_flash"
+    backend, details = training_attention(requested)
+    if details["implementation"] not in {"upstream_fa3_autograd", "_native_flash"}:
+        raise RuntimeError(f"Unsupported inference attention: {details}")
+    return backend, details
+
+
 def training_attention(requested="auto"):
     """Prefer FA3 on Hopper only after checking forward AND Q/K/V gradients."""
     import diffusers.models.attention_dispatch as dispatch

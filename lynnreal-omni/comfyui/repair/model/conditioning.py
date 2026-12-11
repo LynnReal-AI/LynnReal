@@ -168,7 +168,11 @@ def encode_text(prepared, prompt, tdm, device, *, keyframes=False, shared=None):
         block, pipe = state
     with tdm.conditioning_device(pipe), tdm.conditioning_layer(pipe.text_encoder.model):
         embeds, tags = block.encode_prompt(pipe, prompt, prepared, device=device, dtype=torch.bfloat16)
-        return embeds.cpu(), tags.reshape(-1).cpu()
+        result = embeds.cpu(), tags.reshape(-1).cpu()
+    if shared is not None:
+        pipe.to("cpu")
+        tdm.emit("conditioning_offload", component="qwen", device="cpu")
+    return result
 
 
 def white_conditions(codecs, media, prepared, embeds, tags, shape, num_audio, rows, target_size):
@@ -238,6 +242,12 @@ def prepare_entry(case, refs, prompt, record, checkpoint, tdm, device, *,
         # White render training conditions on structure via the VAE only.
         text_refs = [item for item in prepared if item.kind == "image"] if case in WHITE else prepared
     with torch.inference_mode():
+        cached_codecs = shared.get("codecs") if shared is not None else None
+        if cached_codecs is not None:
+            cached_codecs.vae.to("cpu")
+            if cached_codecs.audio_vae is not None:
+                cached_codecs.audio_vae.to("cpu")
+            tdm.release_memory()
         text_state = shared.get("white_text") if shared is not None and case in WHITE else None
         if text_state is None:
             text_state = encode_text(text_refs, prompt, tdm, device, keyframes=ti2v, shared=shared)
@@ -256,6 +266,10 @@ def prepare_entry(case, refs, prompt, record, checkpoint, tdm, device, *,
                 tdm.WEIGHTS = original_weights
             if shared is not None:
                 shared["codecs"] = codecs
+        if cached_codecs is not None:
+            codecs.vae.to(device)
+            if codecs.audio_vae is not None:
+                codecs.audio_vae.to(device)
         codecs.patch_size = patch_size
         codecs.audio_latent_channels = 32
         if ti2v:

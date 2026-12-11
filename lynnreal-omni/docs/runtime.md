@@ -2,6 +2,8 @@
 
 ## 原生采样与复现
 
+采样器按 GPU 架构选择注意力后端：Hopper 使用 FA3，RTX 4090 使用 PyTorch Flash SDPA；两条路径均执行原生数值检查。4090 环境可跳过下方 Hopper FA3 的编译安装，其余依赖照常安装。48GB 卡的已测驻留参数见 [ComfyUI 配置](../comfyui/README_zh-CN.md)。
+
 原生采样器的参考验证环境为单张 NVIDIA H100 或 H200、Python 3.12、PyTorch 2.7.1（CUDA 12.6）及 Hopper FlashAttention-3。复现发行报告时使用相同的 GPU 型号、采样设置和依赖版本。运行需要兼容的 CUDA 驱动，以及 `ffmpeg` 和 `ffprobe`。从源码编译 FA3 还需要 CUDA Toolkit、C++ 编译器、Ninja 和足够的内存。
 
 通过网页在自己的电脑上运行 Omni 2 时，按 Drama Platform 的指南准备本机 NVIDIA CUDA GPU、系统内存和 SSD 空间。实际可选配置取决于显卡架构、可用显存和模型包。 [本机部署](../../drama-platform/README.md#本机部署)

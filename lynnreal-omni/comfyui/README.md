@@ -23,10 +23,16 @@ recipes, reference inputs and sampling records. See [tested configurations](VERI
    and `python` to the native environment's executable. Set `device` to one
    CUDA device. `resident_blocks=-1` uses the native sampler's memory policy.
 
-The tested ComfyUI environment is Linux, Python 3.12, PyTorch 2.7.1 with
-CUDA 12.6, the patched native Diffusers implementation and Hopper FA3 on H100 80 GB.
-Use this configuration to reproduce the [integration checks](VERIFICATION.md).
-Other GPU, operating-system and hosted environments require a test run before use.
+Tested on Linux with Python 3.12, PyTorch 2.7.1/CUDA 12.6 and the patched
+native Diffusers runtime: H100 80 GB uses Hopper FA3; RTX 4090 uses PyTorch
+Flash SDPA automatically. The 48 GB RTX 4090 configuration passed all four
+variants at 832×480 for 5 and 15 seconds, robot whitebox rendering, and the
+5-second 1080p second pass. See [verification](VERIFICATION.md).
+
+For the tested 48 GB RTX 4090, set `resident_blocks=12` for Flash 3 at
+5 seconds, and `8` for all variants at 15 seconds and for the second pass.
+The second pass alternates cached Qwen and VAE residency between encoding
+stages to reduce peak VRAM. These settings were measured on the 48 GB card.
 
 ## Workflows
 
