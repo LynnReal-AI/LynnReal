@@ -1,0 +1,12 @@
+subject_definitions:
+<Subject 1> is the hand, tabletop and clay shown in <Picture 1>.
+<Video 1> is a rendered hand-pose guide for finger joints, grip and wrist movement.
+
+detailed_description:
+[Shot 1] From the first-person tabletop view in <Picture 1>, the hand works a small lump of clay. Follow the grip changes and finger timing in <Video 1> while preserving the appearance, lighting and background of <Picture 1>. Keep the scene a continuous photographic shot. The clay responds naturally to each press and pinch.
+
+overall_soundscape:
+Soft clay contact and gentle fabric rustle over a continuous quiet room tone. No dialogue.
+
+non_diegetic_music:
+N/A

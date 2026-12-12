@@ -217,6 +217,8 @@ def resident_blocks(args, recipe, device):
         return args.resident_blocks
     roomy = torch.cuda.get_device_properties(device).total_memory >= 120 * 2**30
     if recipe["backend"] == "standard":
+        if getattr(args, "stream_mode", None) == "v2v" and roomy:
+            return 44 if args.case == "t2v" else 34
         return (38 if roomy else 12) if args.case == "mixed" else (50 if roomy else 24)
     return 42 if roomy else (22 if args.case == "mixed" else 28)
 
@@ -268,9 +270,8 @@ def sample(args):
             effective.parent.mkdir(parents=True, exist_ok=True)
             effective.write_text(args.prompt_text + "\n")
             prompt_record["effective_prompt"] = effective.name
-    if getattr(args,"pose_window_frames",None) is not None:
-        from continuous_pose import sample_continuous
-
+    stream_mode = getattr(args, "stream_mode", None)
+    if getattr(args, "pose_window_frames", None) is not None or stream_mode == "v2v":
         record = dict(model=package.name,package=str(package),base=str(base),task=args.case,
                       adapter=str(adapter) if adapter else None,adapter_rank=rank if adapter else None,
                       forwards=recipe["steps"],second_pass_steps=0,video_shift=recipe["video_shift"],
@@ -283,6 +284,15 @@ def sample(args):
         def load():
             return load_model(base,recipe,None if configure else adapter,loaded_rank,device,
                               resident_blocks(args,recipe,device),configure=configure)
+
+        if stream_mode == "v2v":
+            from v2v_stream import sample_v2v
+
+            if recipe["backend"] != "standard" or recipe["steps"] != 8:
+                raise ValueError("V2V streaming uses the standard Omni 2 eight-step distillation bundle")
+            return sample_v2v(args,base,device,record,load)
+
+        from continuous_pose import sample_continuous
 
         def decode(video,audio,entry,crop,details):
             return decode_sample(args.output,video,audio,entry,crop,details,base,device,pixel_block=34)
@@ -416,6 +426,12 @@ def main():
                         type=int, metavar="FRAMES", help="Reuse this overlap at every denoising step, default 34")
     parser.add_argument("--stream-prompts", type=Path, metavar="JSON",
                         help="Use one caption per window from a JSON list")
+    parser.add_argument("--stream-mode", choices=("overlap", "v2v"),
+                        help="Use sliding overlap or five-second V2V continuation")
+    parser.add_argument("--stream-audio-overlap", type=int, metavar="LATENTS",
+                        help="Audio history per stereo channel in V2V mode (default 20, 0.5 s)")
+    parser.add_argument("--stream-history-noise", type=float, metavar="FRACTION",
+                        help="Jointly denoise V2V history at this noise fraction (default 0, fixed history)")
     parser.add_argument("--pose-start-delay-frames", type=int, default=0, choices=range(-8,9),
                         help="Offset the initial pose reference, then return to the regular input clock")
     parser.add_argument("--pose-seam-retries", type=int, choices=(0,), default=0, help=argparse.SUPPRESS)
@@ -448,6 +464,26 @@ def main():
         parser.error("--output requires an MP4 path")
     if args.seed is not None and not 0 <= args.seed < 2**63:
         parser.error("--seed must be in [0, 2^63)")
+    if args.stream_mode == "overlap" and args.pose_window_frames is None:
+        args.pose_window_frames = 136
+    if args.stream_mode == "v2v":
+        from v2v_stream import AUDIO_LATENTS, CHUNK_FRAMES, V2V_TASKS
+
+        if (args.case not in V2V_TASKS or not args.prompt_file or args.prepared_input or args.upscale
+                or args.pose_window_frames is not None or args.pose_overlap_frames is not None
+                or args.stream_prompts or args.pose_start_delay_frames or args.prepare_only):
+            parser.error("V2V streaming takes one prompt and supports T2V and aligned body/hand pose")
+        args.frames = 2 * CHUNK_FRAMES if args.frames is None else args.frames
+        if args.frames < CHUNK_FRAMES or args.frames % CHUNK_FRAMES:
+            parser.error(f"V2V --frames must be a positive multiple of {CHUNK_FRAMES}")
+        args.stream_audio_overlap = 20 if args.stream_audio_overlap is None else args.stream_audio_overlap
+        args.stream_history_noise = 0.0 if args.stream_history_noise is None else args.stream_history_noise
+        if not 0 <= args.stream_audio_overlap <= AUDIO_LATENTS:
+            parser.error(f"--stream-audio-overlap must be in [0, {AUDIO_LATENTS}]")
+        if not 0 <= args.stream_history_noise <= 1:
+            parser.error("--stream-history-noise must be in [0, 1]")
+    elif args.stream_audio_overlap is not None or args.stream_history_noise is not None:
+        parser.error("V2V overlap and history options require --stream-mode v2v")
     if args.pose_window_frames is not None:
         from continuous_pose import STREAM_TASKS, window_plan
 

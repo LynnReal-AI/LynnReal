@@ -47,6 +47,9 @@ arguments and the [runtime guide](../../docs/runtime.md) covers installation.
   `--stream-prompts` has one caption per planned window. Use the receipt to
   verify one sampling pass per chunk. The native sampler writes the complete MP4
   after all windows finish.
+  Select `--stream-mode v2v` with Base and the eight-step adapter for T2V or
+  aligned body and hand pose in 120-frame chunks. Run
+  `bash examples/streaming/hand_pose.sh` to reproduce the pose example.
 - Use `--upscale` on the standard T2V, mixed, and mesh-rendering paths.
   `--upscale-draft` accepts a matching-frame-count draft at 24 fps and
   1344×756 or 1344×768. Mixed retains its reference inputs during 1080p

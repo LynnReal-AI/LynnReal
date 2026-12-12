@@ -58,6 +58,8 @@ bash script/sample/stream.sh --task t2v \
 
 单图 TI2V 选择 `--task ti2v` 并加 `--first-image examples/quickstart/first.jpg`。mixed 按提示词顺序传入图片和视频参考，可用一条 `aligned-video` 提供完整动作。将自己的 JSON 字幕文件传给 `--stream-prompts`，为每个窗口提供一个描述。JSON 为字符串数组，数量与 `--dry-run` 打印的窗口一致。按全片时间轴写各窗内的动作，让动作在重叠区接得上。带声轨的窗口起点须落在 24 fps 视频与 40 Hz 音频 latent 的公共网格上，默认 136 帧窗口、34 帧重叠满足该条件。
 
+使用 `--stream-mode v2v` 可在 Base 八步模式下每次生成 5 秒，支持 T2V 和对齐的身体、手部姿态。帧数必须为 120 的整数倍，整条视频共用一个提示词。首段之后，每段使用首帧、中段和近期视频 latent 以及单独编码的干净尾帧作为条件。历史默认固定，可用 `--stream-history-noise 0.10` 让压缩历史参与同一轮去噪。每声道默认复用 20 个音频 latent（0.5 秒），传入 `--stream-audio-overlap 0` 可关闭。采样记录保存实际分段、历史 token 数和音频复用长度。可运行 [手部姿态示例](../examples/streaming/) 验证配置。
+
 ```bash
 bash script/sample/standard/bf16/hand_pose.sh \
   --weights Lynnreal-Omni-2-8-step-distil-lora --prompt-file prompts/pose.txt \

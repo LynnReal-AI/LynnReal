@@ -200,6 +200,17 @@ denoising step. T2V, TI2V, and mixed continue stereo audio on the same timeline.
 Pose and mesh streaming write silent video. The native VAE decodes the full
 sequence at the end, producing one MP4.
 
+For five-second continuation with Base and the eight-step adapter, add
+`--stream-mode v2v`. This mode supports T2V and aligned body and hand pose. Each
+chunk generates 120 new frames conditioned on compressed video history and the
+previous tail frame. By default, each stereo channel reuses the last 0.5 seconds
+of audio latent history. The [hand pose example](examples/streaming/) includes
+the guide, prompt and command.
+
+```bash
+bash examples/streaming/hand_pose.sh
+```
+
 <details>
 <summary><strong>Custom captions, pose controls, and longer clips</strong></summary>
 

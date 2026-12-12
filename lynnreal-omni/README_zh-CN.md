@@ -167,6 +167,12 @@ bash script/sample/stream.sh --task t2v --prompt-file examples/quickstart/prompt
 
 **每个分块只采样一次。** 相邻窗口在每个去噪步骤复用重叠的视频状态。T2V、TI2V 和混合参考模式会在同一时间轴上续接立体声音轨。姿态和网格模式生成无声视频。原生 VAE 在采样结束后解码整段序列，输出一个 MP4。
 
+加入 `--stream-mode v2v` 可使用 Base 和八步适配器每次续写 5 秒，支持 T2V、对齐的身体姿态和手部姿态。每个分块基于压缩的视频历史和上一段尾帧生成 120 个新帧。立体声每个声道默认复用 0.5 秒的历史音频 latent。[手部姿态示例](examples/streaming/) 提供参考素材、提示词和运行命令。
+
+```bash
+bash examples/streaming/hand_pose.sh
+```
+
 <details>
 <summary><strong>自定义分窗提示词、姿态控制与长片</strong></summary>
 
