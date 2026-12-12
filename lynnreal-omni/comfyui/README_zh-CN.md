@@ -4,6 +4,12 @@
 
 **首选 Flash 3。** 在 ComfyUI 里用 3 步完成 H3 架构的音视频联合推理。给出甲兽与平台、直升机两张图，再用文字安排镜头。从甲壳上的水光到直升机穿过烟尘，画面与立体声一次生成。
 
+### 复制给你的 Agent
+
+```text
+请按 https://github.com/LynnReal-AI/LynnReal/blob/main/lynnreal-omni/comfyui/AGENTS.md 安装 Flash 3，下载权重并跑通 5 秒示例。
+```
+
 [![深海甲兽 · 点击播放带声音的 15 秒原片](examples/demo/flash3.gif)](examples/demo/deepsea_flash3_15s.mp4?raw=true)
 
 **深海甲兽** · Flash 3 实际输出片段 · [完整 MP4](examples/demo/deepsea_flash3_15s.mp4?raw=true) · 1792 × 768 · 24 fps · 15 秒 · 双声道 · [提示词原文](prompts/deepsea.txt)

@@ -4,6 +4,12 @@
 
 **Start with Flash 3.** Run H3-based video and audio generation in just three denoising steps inside ComfyUI. Two still images establish the creature, the damaged platform and the helicopter. The prompt directs the camera as the creature surfaces and helicopters sweep through the smoke.
 
+### Copy this to your agent
+
+```text
+Follow https://github.com/LynnReal-AI/LynnReal/blob/main/lynnreal-omni/comfyui/AGENTS.md to install Flash 3, download the weights and run the 5-second example.
+```
+
 [![Deep-sea creature · Watch the full clip with sound](examples/demo/flash3.gif)](examples/demo/deepsea_flash3_15s.mp4?raw=true)
 
 **Deep-sea creature** · Excerpts from the Flash 3 output · [Full MP4 with audio](examples/demo/deepsea_flash3_15s.mp4?raw=true) · 1792 × 768 · 24 fps · 15 s · stereo · [Original prompt](prompts/deepsea.txt)

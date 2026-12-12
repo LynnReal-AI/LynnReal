@@ -14,6 +14,8 @@
 
 **[ComfyUI · Start with Flash 3](lynnreal-omni/comfyui/README.md)** · Generate H3-based video and stereo audio in just 3 steps. [Watch the 15-second output](lynnreal-omni/comfyui/examples/demo/deepsea_flash3_15s.mp4?raw=true) · [Get workflows](lynnreal-omni/comfyui/release/README.md) · One-step 1080p Refiner coming soon.
 
+[Copy the agent install prompt](lynnreal-omni/comfyui/README.md#copy-this-to-your-agent)
+
 LynnReal provides two video models and a local creation workspace. Omni 2 generates video with sound from text and reference media and supports pose control, mesh rendering, and video editing. Hand uses hand motion and camera trajectories to control interactions. Drama Platform brings Omni 2 into a browser canvas that keeps media, storyboards, and generated clips in one project.
 
 **Omni 2 supports 1080p streaming clips up to 15 seconds** for text-to-video (T2V), single-image TI2V, mixed references, body and hand pose, and mesh rendering. [15-second 1080p sampling commands](lynnreal-omni/README.md#15-second-1080p-streaming)

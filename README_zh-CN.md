@@ -14,6 +14,8 @@
 
 **[ComfyUI 首选 Flash 3](lynnreal-omni/comfyui/README_zh-CN.md)** · 仅 3 步完成 H3 架构音视频生成。[观看 15 秒原片](lynnreal-omni/comfyui/examples/demo/deepsea_flash3_15s.mp4?raw=true) · [下载工作流](lynnreal-omni/comfyui/release/README.md) · 单步 1080p Refiner 即将上线。
 
+[复制 Agent 安装提示词](lynnreal-omni/comfyui/README_zh-CN.md#复制给你的-agent)
+
 LynnReal 提供两种视频模型和一个本地创作工作台。Omni 2 可以用文本和参考素材生成有声视频，也能按姿态、白模或编辑指令控制画面。Hand 用手部动作与相机轨迹控制交互过程。Drama Platform 把 Omni 2 接入浏览器画布，让素材、分镜和生成结果保存在同一项目里。
 
 **Omni 2 支持最长 15 秒的 1080p 连续生成。** 适用模式包括文生视频（T2V）、单图 TI2V、混合参考、身体与手部姿态控制和白模渲染。 [15 秒 1080p 采样命令](lynnreal-omni/README_zh-CN.md#15-秒-1080p-连续生成)

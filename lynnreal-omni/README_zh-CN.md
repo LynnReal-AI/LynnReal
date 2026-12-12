@@ -6,6 +6,7 @@
 
 > [!IMPORTANT]
 > **[ComfyUI 首选 Flash 3](comfyui/README_zh-CN.md)** · 仅 3 步完成 H3 架构音视频生成。[观看 15 秒原片](comfyui/examples/demo/deepsea_flash3_15s.mp4?raw=true) · [下载工作流](comfyui/release/README.md) · 单步 1080p Refiner 即将上线。
+> [复制 Agent 安装提示词](comfyui/README_zh-CN.md#复制给你的-agent)
 
 <p align="center">
   <strong>有声视频生成、多模态控制与视频编辑</strong>
