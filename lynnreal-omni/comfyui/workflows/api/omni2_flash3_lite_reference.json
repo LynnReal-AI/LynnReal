@@ -1,0 +1,269 @@
+{
+  "301": {
+    "class_type": "LynnRealOmni2LiteLoader",
+    "inputs": {
+      "unet_name": "omni2_flash3_lite.safetensors"
+    }
+  },
+  "128": {
+    "class_type": "CLIPLoader",
+    "inputs": {
+      "clip_name": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+      "type": "minimax",
+      "device": "default"
+    }
+  },
+  "302": {
+    "class_type": "LynnRealOmni2LightVAE",
+    "inputs": {
+      "vae_name": "lynnreal_omni_light_vae_fp16.safetensors"
+    }
+  },
+  "120": {
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "minimax_h3_audio_vae_fp32.safetensors"
+    }
+  },
+  "115": {
+    "class_type": "ResolutionSelector",
+    "inputs": {
+      "aspect_ratio": "21:9 (Ultrawide)",
+      "megapixels": 1.3125,
+      "multiple": 32
+    }
+  },
+  "132": {
+    "class_type": "PrimitiveFloat",
+    "inputs": {
+      "value": 15.0
+    }
+  },
+  "131": {
+    "class_type": "ComfyMathExpression",
+    "inputs": {
+      "expression": "max(5, round(a * 24)) + (5 - (max(5, round(a * 24)) % 17)) % 17",
+      "values.a": [
+        "132",
+        0
+      ]
+    }
+  },
+  "205": {
+    "class_type": "LynnRealOmni2FlashCompression",
+    "inputs": {
+      "start_block": 2,
+      "end_block": 28,
+      "spatial_stride": 2,
+      "model": [
+        "301",
+        0
+      ]
+    }
+  },
+  "207": {
+    "class_type": "MiniMaxH3SigmaShift",
+    "inputs": {
+      "shift_video": 12.0,
+      "shift_audio": 3.0,
+      "model": [
+        "205",
+        0
+      ]
+    }
+  },
+  "137": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "deepsea_Picture1_platform_destroyed.png"
+    }
+  },
+  "139": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "deepsea_Picture2_aircraft.png"
+    }
+  },
+  "138": {
+    "class_type": "PrimitiveStringMultiline",
+    "inputs": {
+      "value": "subject_definitions:\n<Subject 1> is the colossal deep-sea shell creature in <Picture 1>, with a flattened shield head, four walking legs, two separate pincer arms, long antennae and rough overlapping blue-black shell plates.\n<Subject 2> is the ruined offshore platform in <Picture 1>, retaining damaged industrial buildings, collapsed pipework, concrete debris, crushed vehicles, small fires and layered smoke. The picture supplies static creature and environment appearance only, not camera layout or motion.\n<Subject 3> is the matte charcoal tandem-seat attack helicopter in <Picture 2>, retaining its narrow cockpit, short wing stubs and externally mounted cylindrical rocket pods. This picture defines aircraft appearance only.\n\nsummary:\n[reference generation] A single fifteen-second generated sequence with thirteen planned camera shots shows <Subject 1> destroying <Subject 2> and receiving lasting damage from <Subject 3>. All action, camera movement and cuts are specified in text, with continuous sound and persistent damage across cuts.\n\nretention_analysis:\n<Subject 1> ([Shot 1]-[Shot 4], [Shot 6]-[Shot 8], [Shot 10]-[Shot 12]): partially_preserved - retain identity and anatomy while generating the specified actions and accumulating damage.\n<Subject 2> ([Shot 1]-[Shot 13]): partially_preserved - retain industrial scale and already ruined appearance; additional destruction remains visible afterward.\n<Subject 3> ([Shot 9], [Shot 13]): partially_preserved - retain aircraft design and external weapon mounts; generate the described flight and viewpoint.\n\ndetailed_description:\nLive-action storm-night disaster cinematography, wide cinema frame, cold work lamps and localized fires. Camera cuts preserve one ongoing event: head moves first, shoulder follows, pincers and antennae lag; rubble and smoke continue across every cut. The first hit in Shot 7 opens ONE triangular soot-black cavity in the near shoulder plate, immediately behind the right edge of the shield head. Its jagged missing edge and dark interior persist in every subsequent visible view; later impacts deepen this same cavity. Explosion light is brief, followed by opaque sooty smoke, torn flame streaks and falling shell fragments. Nearby surfaces catch the flash and return to cold shadow. Continuous wind, rain and low structural rumble bridge all cuts; explosions and screams decay across cuts instead of restarting.\n\n[Shot 1] Low under-belly view: giant foot lands and crushes pipe bridge beside pickup; fragments then dust. Camera pans late, jolts after contact, rolls and corrects. Foot stays planted.\n[Shot 2] At 00:00.958, Low wide full creature between towers; broken bridge stays down, dust keeps expanding. Brief defocus recovers in-shot; irregular sway. Head leads shoulder turn.\n[Shot 3] At 00:01.875, Extreme low wide-angle close underside and pincer passing overhead between buildings. Pincer tears maintenance bridge; beams fall then dust rises. Violent up-tilt, side-pan, roll, overshoot and correction.\n[Shot 4] At 00:04.125, Ground-level beside pickup door: another foot lands on containers, roofs buckle, ankle loads, debris and dust burst. Camera dips after contact and rebounds; foot stays planted.\n[Shot 5] At 00:05.042, Only crowd insert: camera inside fleeing workers at waist/chest height, cropped torsos and arms brush lens. Jostled sideways, brief occlusion. Workers (S1) scream over continuing collapse.\n[Shot 6] At 00:05.958, Low wide creature amid persistent wreckage; rolling dust swallows vehicles and legs. Head leads shoulders left, loose gantry falls later. Nervous lateral camera move and impact jolt.\n[Shot 7] At 00:06.875, Low tight head/shoulder: projectile opens triangular black cavity behind shield head. Flash then fragments and sooty smoke. Head recoils, shoulder then pincer follow. Late whip-pan, roll and correction.\n[Shot 8] At 00:08.250, Low beside vehicle under giant legs: limb tears pipe gantry and wall apart. Beams land before dust wave. Sideways camera dodge and upward jolt; previous rubble persists.\n[Shot 9] At 00:09.458, Upward sky view between towers: two attack helicopters bank left. Already-separated rocket below and ahead leaves left with moving tail flame and smoke. Uneven left pan follows.\n[Shot 10] At 00:10.458, Head/shoulder close-up: existing triangular cavity takes second impact, deepens, remains black. Flash into dirty smoke; head then shoulder recoil. Camera whips late, rolls, corrects; old smoke persists.\n[Shot 11] At 00:11.625, Higher airborne oblique wide, narrow aircraft edge foreground, tiny wrecked vehicles below giant. Projectile hits same damaged shoulder. Carrier vibration and late pan; smoky cavity persists.\n[Shot 12] At 00:12.667, Extreme head/shoulder close-up: same cavity rim hit, blast smoke and shredded flame briefly obscure most of frame. Head keeps turning. Camera flinches, rolls, recovers scarred shield edge.\n[Shot 13] At 00:13.750, Airborne side-track of two helicopters flying left. Near aircraft banks before distant one; near tower wipes edge faster than far lights. Irregular vibration; remain on side-flight to end.\n\noverall_soundscape:\nOne continuous storm and disaster sound bed throughout all thirteen camera shots: wind, rain, distant alarm, low structural rumble, then rotors. Match sharp impacts to visible contact, with long decays overlapping cuts. Workers' nonverbal screams peak only during Shot 5 and recede afterward. No silence or sound reset at cuts, no narration.\n\nnon_diegetic_music:\nN/A"
+    }
+  },
+  "136": {
+    "class_type": "MiniMaxH3ReferenceToVideo",
+    "inputs": {
+      "prompt": [
+        "138",
+        0
+      ],
+      "width": [
+        "115",
+        0
+      ],
+      "height": [
+        "115",
+        1
+      ],
+      "length": [
+        "131",
+        1
+      ],
+      "ref_image_size": "max",
+      "clip": [
+        "128",
+        0
+      ],
+      "vae": [
+        "302",
+        0
+      ],
+      "audio_vae": [
+        "120",
+        0
+      ],
+      "ref_images.ref_image_0": [
+        "137",
+        0
+      ],
+      "ref_images.ref_image_1": [
+        "139",
+        0
+      ]
+    }
+  },
+  "129": {
+    "class_type": "RandomNoise",
+    "inputs": {
+      "noise_seed": 777
+    }
+  },
+  "126": {
+    "class_type": "BasicGuider",
+    "inputs": {
+      "model": [
+        "207",
+        0
+      ],
+      "conditioning": [
+        "136",
+        0
+      ]
+    }
+  },
+  "123": {
+    "class_type": "KSamplerSelect",
+    "inputs": {
+      "sampler_name": "euler"
+    }
+  },
+  "124": {
+    "class_type": "BasicScheduler",
+    "inputs": {
+      "scheduler": "simple",
+      "steps": 3,
+      "denoise": 1.0,
+      "model": [
+        "207",
+        0
+      ]
+    }
+  },
+  "125": {
+    "class_type": "SamplerCustomAdvanced",
+    "inputs": {
+      "noise": [
+        "129",
+        0
+      ],
+      "guider": [
+        "126",
+        0
+      ],
+      "sampler": [
+        "123",
+        0
+      ],
+      "sigmas": [
+        "124",
+        0
+      ],
+      "latent_image": [
+        "136",
+        1
+      ]
+    }
+  },
+  "122": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": [
+        "125",
+        0
+      ],
+      "vae": [
+        "302",
+        0
+      ]
+    }
+  },
+  "121": {
+    "class_type": "VAEDecodeAudio",
+    "inputs": {
+      "samples": [
+        "125",
+        0
+      ],
+      "vae": [
+        "120",
+        0
+      ]
+    }
+  },
+  "208": {
+    "class_type": "LynnRealOmni2TrimAV",
+    "inputs": {
+      "images": [
+        "122",
+        0
+      ],
+      "audio": [
+        "121",
+        0
+      ],
+      "seconds": [
+        "132",
+        0
+      ]
+    }
+  },
+  "130": {
+    "class_type": "CreateVideo",
+    "inputs": {
+      "fps": 24,
+      "bit_depth": 8,
+      "color_space": "sRGB",
+      "codec": "none",
+      "images": [
+        "208",
+        0
+      ],
+      "audio": [
+        "208",
+        1
+      ]
+    }
+  },
+  "92": {
+    "class_type": "SaveVideo",
+    "inputs": {
+      "filename_prefix": "video/Omni2/deepsea_flash3_lite",
+      "format": "auto",
+      "format.codec": "auto",
+      "video": [
+        "130",
+        0
+      ]
+    }
+  }
+}

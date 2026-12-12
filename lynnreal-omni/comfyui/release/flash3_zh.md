@@ -1,22 +1,7 @@
-# LynnReal Omni 2.0 Flash 3｜三步生成 · W8A8全能参考
+# Flash 3 · 只需 3 步，生成超高画质有声视频
 
-![flash3 cover](covers/portrait/flash3.png)
+首选这套工作流，用两张图和原始提示词生成带立体声的 15 秒镜头。
 
-基于 MiniMax H3 的W8A8三步蒸馏版本，用三步生成快速尝试提示词、构图与参考组合。
+[工作流 JSON 包](Omni2_flash3_lite_workflow.zip?raw=true) · [节点和素材](Omni2_Flash_ComfyUI.zip?raw=true) · [下载权重](../WEIGHTS.md) · [安装说明](../README_zh-CN.md#安装和路径)
 
-支持双图参考与音视频输出，适合反复调整角色、场景、动作和文字运镜。首采确定镜头后，可接独立1080P二采工作流细化画面。
-
-本包包含：Flash 3双图参考、1080P二采两套ComfyUI工作流。二采使用Base模型。
-
-工作流下载（仅JSON）：
-https://github.com/LynnReal-AI/LynnReal/raw/refs/heads/main/lynnreal-omni/comfyui/release/Omni2_flash3_workflows_only.zip
-
-模型权重：
-https://huggingface.co/collections/stdstu123/lynnreal-omni-20
-
-项目、安装与完整Demo：
-https://github.com/LynnReal-AI/LynnReal
-
-Powered by MiniMax H3.
-
-[RunningHub 发布页](https://www.runninghub.cn/post/2130677095650123778)：完整分发图与项目宣传片。原生节点暂设 Never，安装原生环境后启用；平台预览支路不执行模型。
+[观看 Flash 3 深海甲兽样片](../examples/demo/deepsea_flash3_15s.mp4?raw=true)

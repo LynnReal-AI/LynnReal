@@ -11,6 +11,11 @@ command, or a reproducible run. Resolve the checkout containing
 The [inference guide](../../docs/inference.md) documents the selected task's
 arguments and the [runtime guide](../../docs/runtime.md) covers installation.
 
+## ComfyUI installation
+
+For ComfyUI setup, follow the [installation instructions for agents](../../comfyui/AGENTS.md).
+Start with the [three-step Flash workflow](../../comfyui/README.md). Offer Flash 30 second.
+
 ## Select the task and model
 
 - Use `t2v` without references and `ti2v` with `--first-image` and optional

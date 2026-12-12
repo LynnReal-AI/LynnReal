@@ -5,7 +5,7 @@
 [English](README.md) · **简体中文**
 
 > [!IMPORTANT]
-> **[ComfyUI 节点与工作流](comfyui/README_zh-CN.md)** 支持 Base（30 步 / 8 步 LoRA）、Flash（30 / 3 步）、白模渲染和独立 1080p 二采修复，并提供机器人组装样例。[下载工作流](comfyui/release/README.md)，按[安装说明](comfyui/README_zh-CN.md#安装和路径)配置即可使用。
+> **[ComfyUI 首选 Flash 3](comfyui/README_zh-CN.md)** · 仅 3 步完成 H3 架构音视频生成。[观看 15 秒原片](comfyui/examples/demo/deepsea_flash3_15s.mp4?raw=true) · [下载工作流](comfyui/release/README.md) · 单步 1080p Refiner 即将上线。
 
 <p align="center">
   <strong>有声视频生成、多模态控制与视频编辑</strong>

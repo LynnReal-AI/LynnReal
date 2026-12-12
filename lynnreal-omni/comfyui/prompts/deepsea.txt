@@ -1,0 +1,35 @@
+subject_definitions:
+<Subject 1> is the colossal deep-sea shell creature in <Picture 1>, with a flattened shield head, four walking legs, two separate pincer arms, long antennae and rough overlapping blue-black shell plates.
+<Subject 2> is the ruined offshore platform in <Picture 1>, retaining damaged industrial buildings, collapsed pipework, concrete debris, crushed vehicles, small fires and layered smoke. The picture supplies static creature and environment appearance only, not camera layout or motion.
+<Subject 3> is the matte charcoal tandem-seat attack helicopter in <Picture 2>, retaining its narrow cockpit, short wing stubs and externally mounted cylindrical rocket pods. This picture defines aircraft appearance only.
+
+summary:
+[reference generation] A single fifteen-second generated sequence with thirteen planned camera shots shows <Subject 1> destroying <Subject 2> and receiving lasting damage from <Subject 3>. All action, camera movement and cuts are specified in text, with continuous sound and persistent damage across cuts.
+
+retention_analysis:
+<Subject 1> ([Shot 1]-[Shot 4], [Shot 6]-[Shot 8], [Shot 10]-[Shot 12]): partially_preserved - retain identity and anatomy while generating the specified actions and accumulating damage.
+<Subject 2> ([Shot 1]-[Shot 13]): partially_preserved - retain industrial scale and already ruined appearance; additional destruction remains visible afterward.
+<Subject 3> ([Shot 9], [Shot 13]): partially_preserved - retain aircraft design and external weapon mounts; generate the described flight and viewpoint.
+
+detailed_description:
+Live-action storm-night disaster cinematography, wide cinema frame, cold work lamps and localized fires. Camera cuts preserve one ongoing event: head moves first, shoulder follows, pincers and antennae lag; rubble and smoke continue across every cut. The first hit in Shot 7 opens ONE triangular soot-black cavity in the near shoulder plate, immediately behind the right edge of the shield head. Its jagged missing edge and dark interior persist in every subsequent visible view; later impacts deepen this same cavity. Explosion light is brief, followed by opaque sooty smoke, torn flame streaks and falling shell fragments. Nearby surfaces catch the flash and return to cold shadow. Continuous wind, rain and low structural rumble bridge all cuts; explosions and screams decay across cuts instead of restarting.
+
+[Shot 1] Low under-belly view: giant foot lands and crushes pipe bridge beside pickup; fragments then dust. Camera pans late, jolts after contact, rolls and corrects. Foot stays planted.
+[Shot 2] At 00:00.958, Low wide full creature between towers; broken bridge stays down, dust keeps expanding. Brief defocus recovers in-shot; irregular sway. Head leads shoulder turn.
+[Shot 3] At 00:01.875, Extreme low wide-angle close underside and pincer passing overhead between buildings. Pincer tears maintenance bridge; beams fall then dust rises. Violent up-tilt, side-pan, roll, overshoot and correction.
+[Shot 4] At 00:04.125, Ground-level beside pickup door: another foot lands on containers, roofs buckle, ankle loads, debris and dust burst. Camera dips after contact and rebounds; foot stays planted.
+[Shot 5] At 00:05.042, Only crowd insert: camera inside fleeing workers at waist/chest height, cropped torsos and arms brush lens. Jostled sideways, brief occlusion. Workers (S1) scream over continuing collapse.
+[Shot 6] At 00:05.958, Low wide creature amid persistent wreckage; rolling dust swallows vehicles and legs. Head leads shoulders left, loose gantry falls later. Nervous lateral camera move and impact jolt.
+[Shot 7] At 00:06.875, Low tight head/shoulder: projectile opens triangular black cavity behind shield head. Flash then fragments and sooty smoke. Head recoils, shoulder then pincer follow. Late whip-pan, roll and correction.
+[Shot 8] At 00:08.250, Low beside vehicle under giant legs: limb tears pipe gantry and wall apart. Beams land before dust wave. Sideways camera dodge and upward jolt; previous rubble persists.
+[Shot 9] At 00:09.458, Upward sky view between towers: two attack helicopters bank left. Already-separated rocket below and ahead leaves left with moving tail flame and smoke. Uneven left pan follows.
+[Shot 10] At 00:10.458, Head/shoulder close-up: existing triangular cavity takes second impact, deepens, remains black. Flash into dirty smoke; head then shoulder recoil. Camera whips late, rolls, corrects; old smoke persists.
+[Shot 11] At 00:11.625, Higher airborne oblique wide, narrow aircraft edge foreground, tiny wrecked vehicles below giant. Projectile hits same damaged shoulder. Carrier vibration and late pan; smoky cavity persists.
+[Shot 12] At 00:12.667, Extreme head/shoulder close-up: same cavity rim hit, blast smoke and shredded flame briefly obscure most of frame. Head keeps turning. Camera flinches, rolls, recovers scarred shield edge.
+[Shot 13] At 00:13.750, Airborne side-track of two helicopters flying left. Near aircraft banks before distant one; near tower wipes edge faster than far lights. Irregular vibration; remain on side-flight to end.
+
+overall_soundscape:
+One continuous storm and disaster sound bed throughout all thirteen camera shots: wind, rain, distant alarm, low structural rumble, then rotors. Match sharp impacts to visible contact, with long decays overlapping cuts. Workers' nonverbal screams peak only during Shot 5 and recede afterward. No silence or sound reset at cuts, no narration.
+
+non_diegetic_music:
+N/A

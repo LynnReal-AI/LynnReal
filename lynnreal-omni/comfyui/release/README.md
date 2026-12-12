@@ -1,26 +1,22 @@
-# Omni 2.0 · ComfyUI workflows
+# Omni 2 · ComfyUI downloads
 
-Reference-driven video, action, whitebox rendering, and 1080p finishing, powered by MiniMax H3.
+[English](../README.md) · [中文](../README_zh-CN.md) · [Weights / 权重](../WEIGHTS.md)
 
-| Edition | Workflow package | Introduction |
-|---|---|---|
-| Base 30 / optional 8-step LoRA | [Base + whitebox + 1080p](Omni2_base_workflows_only.zip) | [中文](base_zh.md) |
-| Flash 30 | [Flash 30 + 1080p](Omni2_flash30_workflows_only.zip) | [中文](flash30_zh.md) |
-| Flash 3 | [Flash 3 + 1080p](Omni2_flash3_workflows_only.zip) | [中文](flash3_zh.md) |
-| All five workflows | [All workflows](Omni2_all_workflows_only.zip) | [Installation](../README.md) |
+**[Download the starter ZIP · 下载完整节点与工作流包](Omni2_Flash_ComfyUI.zip?raw=true)**
 
-Download a JSON workflow package and follow the [installation guide](../README.md). Copy the [reference images and robot whitebox video](../examples/input) into ComfyUI/input, then set the runtime paths for your installation.
+Native nodes, two reference images and both Flash workflows. Extract into ComfyUI, install the weights and restart.
 
-[Watch the full demo](../../README.md#demo): short film from 00:00, capabilities from 01:48, and combat from 03:26.
+包含原生节点、两张参考图和两套工作流。解压至 ComfyUI 根目录，放好权重后重启。
 
-![Base](covers/portrait/base.png)
-![Flash 30](covers/portrait/flash30.png)
-![Flash 3](covers/portrait/flash3.png)
+[![Flash 3 · Deep-sea creature](../examples/demo/flash3.gif)](../examples/demo/deepsea_flash3_15s.mp4?raw=true)
 
-## RunningHub
+[15-second Flash 3 video with sound · 15 秒原片](../examples/demo/deepsea_flash3_15s.mp4?raw=true)
 
-- [base](https://www.runninghub.cn/post/2130674515461107714)
-- [flash30](https://www.runninghub.cn/post/2130677028205715457)
-- [flash3](https://www.runninghub.cn/post/2130677095650123778)
+| Priority · 推荐 | Workflow only · 仅 JSON | API | 简介 |
+|---|---|---|---|
+| 1 · **Flash 3** | [3 steps](Omni2_flash3_lite_workflow.zip?raw=true) | [JSON](../workflows/api/omni2_flash3_lite_reference.json) | [中文](flash3_zh.md) |
+| 2 · Flash 30 | [30 steps](Omni2_flash30_lite_workflow.zip?raw=true) | [JSON](../workflows/api/omni2_flash30_lite_reference.json) | [中文](flash30_zh.md) |
 
-These distribution pages retain the complete native graph in Never mode and a separate publication-preview branch. Native model execution on RunningHub is not established. Install the native environment and enable the native nodes for generation.
+**Coming soon · 单步 1080p Refiner 即将上线。**
+
+[Script bridge downloads · 旧版脚本桥接、白模与二采](BRIDGE.md)

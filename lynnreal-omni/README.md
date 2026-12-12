@@ -28,7 +28,7 @@
 > bundle together. The 8-step adapter and 1080p regeneration bundle use the sibling
 > Base directory. See [Models](#models) and [Runtime notes](#runtime-notes).
 >
-> **[ComfyUI nodes and workflows](comfyui/README.md)** support Base (30 steps / 8-step LoRA), Flash (30 / 3 steps), whitebox rendering with a robot-assembly example, and 1080p second-pass restoration. [Download workflows](comfyui/release/README.md) and follow the [installation guide](comfyui/README.md#install).
+> **[ComfyUI · Start with Flash 3](comfyui/README.md)** · Generate H3-based video and stereo audio in just 3 steps. [Watch the 15-second output](comfyui/examples/demo/deepsea_flash3_15s.mp4?raw=true) · [Get workflows](comfyui/release/README.md) · One-step 1080p Refiner coming soon.
 
 **Stream up to 15 seconds at 1080p** with text-to-video (T2V), single-image TI2V, mixed references, body and hand pose, or mesh rendering. T2V, TI2V, and mixed streams include stereo audio. [15-second 1080p sampling](#15-second-1080p-streaming)
 
