@@ -6,6 +6,19 @@ Start with **Flash 3**. Both versions use the same three shared files.
 
 优先安装 **Flash 3**。两个版本共用下方三个文件。
 
+## Diffusion model · 扩散模型
+
+Download **one** file, then install the shared models below. 直接下载一个对应文件，再准备下方共用权重即可。
+
+[Omni 2 collection · 模型合集](https://huggingface.co/collections/stdstu123/lynnreal-omni-20)
+
+| Workflow | Save under `ComfyUI/models/diffusion_models/` | Size |
+|---|---|---:|
+| **Flash 3** | [`omni2_flash3_lite.safetensors`](https://huggingface.co/stdstu123/LynnReal-Omni-2-Flash-3-ComfyUI/resolve/main/diffusion_models/omni2_flash3_lite.safetensors?download=true)（HF ❤0、下载 0，最近更新 1 分钟内） | 20.00 GiB |
+| Flash 30 | [`omni2_flash30_lite.safetensors`](https://huggingface.co/stdstu123/LynnReal-Omni-2-Flash-30-ComfyUI/resolve/main/diffusion_models/omni2_flash30_lite.safetensors?download=true)（HF ❤0、下载 0，最近更新 1 分钟内） | 23.78 GiB |
+
+[SHA-256 · 权重校验值](release/FLASH_SHA256SUMS)
+
 ## Shared files · 共用权重
 
 Save the files under `ComfyUI/models/`. 已有同名文件可直接复用。
@@ -16,14 +29,7 @@ Save the files under `ComfyUI/models/`. 已有同名文件可直接复用。
 | `vae/lynnreal_omni_light_vae_fp16.safetensors` | [Light VAE · 26 layers](https://huggingface.co/stdstu123/LynnReal-Onmi-beta-0.1/resolve/main/comfyui/models/vae/lynnreal_omni_light_vae_fp16.safetensors)（HF ❤35、下载 265，最近更新 80 天前） |
 | `vae/minimax_h3_audio_vae_fp32.safetensors` | [Audio VAE](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_audio_vae_fp32.safetensors)（HF ❤2,814、下载 33.47M，最近更新 27 天前） |
 
-## Diffusion model · 扩散模型
-
-| Workflow | Save under `ComfyUI/models/diffusion_models/` | Size |
-|---|---|---:|
-| **Flash 3** | `omni2_flash3_lite.safetensors` | 20.00 GiB |
-| Flash 30 | `omni2_flash30_lite.safetensors` | 23.78 GiB |
-
-### Convert from the original release · 原始权重转换
+## Optional conversion · 可选的原始权重转换
 
 Use the [Flash 3 source](https://huggingface.co/stdstu123/Lynnreal-Omni-2-flash-3-step-distil)（HF ❤1、下载 82，最近更新 3 天前） or [Flash 30 source](https://huggingface.co/stdstu123/Lynnreal-Omni-2-flash)（HF ❤1、下载 78，最近更新 3 天前）. Only the matching `transformer/` folder is required. Keep its parent directory name. Run the following from your ComfyUI directory using its Python environment and a CUDA GPU. The converter temporarily stores one full model in the output directory.
 
@@ -47,4 +53,4 @@ The converter precomputes the exact AdaLN rows for the supported schedules and i
 
 转换器按采样时间步计算含低秩分支的 AdaLN，逐行去重。视频与音频时间偏移分别保留 12 和 3。
 
-*HF statistics snapshot · 数据快照 2026-12-12（Asia/Shanghai）*
+*HF statistics snapshot · 数据快照 2026-12-12（Asia/Shanghai），Flash Lite 19:26*

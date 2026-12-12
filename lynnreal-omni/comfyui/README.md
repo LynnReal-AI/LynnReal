@@ -1,10 +1,10 @@
 # Omni 2 Flash 3 · Ultra-high-quality video and stereo sound in 3 steps
 
-**English** · [简体中文](README_zh-CN.md)　|　[Download nodes and workflows](release/Omni2_Flash_ComfyUI.zip?raw=true) · [Get weights](WEIGHTS.md) · [Watch the 15-second video](examples/demo/deepsea_flash3_15s.mp4?raw=true)
+**English** · [简体中文](README_zh-CN.md)　|　[Download nodes and workflows](release/Omni2_Flash_ComfyUI.zip?raw=true) · [Download weights](WEIGHTS.md) · [Watch the 15-second video](examples/demo/deepsea_flash3_15s.mp4?raw=true)
 
 **Start with Flash 3.** Run H3-based video and audio generation in just three denoising steps inside ComfyUI. Two still images establish the creature, the damaged platform and the helicopter. The prompt directs the camera as the creature surfaces and helicopters sweep through the smoke.
 
-### Copy this to your agent
+## Copy this to your agent
 
 ```text
 Follow https://github.com/LynnReal-AI/LynnReal/blob/main/lynnreal-omni/comfyui/AGENTS.md to install Flash 3, download the weights and run the 5-second example.
@@ -44,7 +44,16 @@ Replace the two images and refer to them by number in the prompt. Describe camer
 
 ### RTX 4090 test
 
-Flash 3 produced the 15-second clip in **8 min 42 s** from submission to save, with **17.94 GiB** peak observed process memory. A single 48 GB RTX 4090 reported 24 GiB to the workflow with a 22 GiB PyTorch allocation limit. Query tiles retain all keys and values. The video VAE unloads after encoding the references.
+Single 48 GB RTX 4090, 1792 × 768, two reference images. Total time covers submission through saving. NVML sampled process memory about every 0.1 seconds.
+
+| Model | Clip | Total | Sampling | Peak process VRAM |
+|---|---:|---:|---:|---:|
+| **Flash 3** | 5 s | 3m 15s | 1m 26s | 19.06 GiB |
+| **Flash 3** | 15 s | **8m 42s** | 5m 57s | **17.94 GiB** |
+| Flash 30 | 5 s | 16m 00s | 14m 58s | 15.75 GiB |
+| Flash 30 | 15 s | 1h 03m 06s | 1h 00m 44s | 20.18 GiB |
+
+All runs capped PyTorch allocations at 22 GiB. Both Flash 3 clips and the 5-second Flash 30 clip reported 24 GiB to the host. The 15-second Flash 30 run reserved 26 GiB and used the tables before deduplication. The released tables replay the same vectors exactly. Model caching and offloading affect time and memory.
 
 Tested with Linux, Python 3.12, PyTorch 2.7.1 + CUDA 12.6 and host version 0.35.0 (`29dcf48d`). For a 24 GiB memory budget, try `--disable-dynamic-vram --disable-cuda-malloc --reserve-vram 2` with `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True`. Allow system RAM for model offloading.
 

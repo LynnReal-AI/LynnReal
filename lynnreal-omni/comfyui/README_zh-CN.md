@@ -1,10 +1,10 @@
 # Omni 2 Flash 3 · 只需 3 步，生成超高画质有声视频
 
-[English](README.md) · **简体中文**　|　[下载节点和工作流](release/Omni2_Flash_ComfyUI.zip?raw=true) · [准备权重](WEIGHTS.md) · [观看 15 秒原片](examples/demo/deepsea_flash3_15s.mp4?raw=true)
+[English](README.md) · **简体中文**　|　[下载节点和工作流](release/Omni2_Flash_ComfyUI.zip?raw=true) · [直接下载权重](WEIGHTS.md) · [观看 15 秒原片](examples/demo/deepsea_flash3_15s.mp4?raw=true)
 
 **首选 Flash 3。** 在 ComfyUI 里用 3 步完成 H3 架构的音视频联合推理。给出甲兽与平台、直升机两张图，再用文字安排镜头。从甲壳上的水光到直升机穿过烟尘，画面与立体声一次生成。
 
-### 复制给你的 Agent
+## 复制给你的 Agent
 
 ```text
 请按 https://github.com/LynnReal-AI/LynnReal/blob/main/lynnreal-omni/comfyui/AGENTS.md 安装 Flash 3，下载权重并跑通 5 秒示例。
@@ -44,7 +44,16 @@
 
 ### 4090 实测
 
-Flash 3 的 15 秒样片从提交到保存用时 **8 分 42 秒**，进程显存最高观测值 **17.94 GiB**。测试使用单张 48 GB 版 RTX 4090，向工作流报告 24 GiB，PyTorch 分配上限 22 GiB。分块计算保留全部注意力键值，参考图编码完成后卸载视频 VAE。
+单张 48 GB 版 RTX 4090，1792 × 768，双图参考。全程从提交算到保存，进程峰值由 NVML 约每 0.1 秒采样。
+
+| 版本 | 时长 | 全程 | 采样 | 进程显存峰值 |
+|---|---:|---:|---:|---:|
+| **Flash 3** | 5 s | 3m 15s | 1m 26s | 19.06 GiB |
+| **Flash 3** | 15 s | **8m 42s** | 5m 57s | **17.94 GiB** |
+| Flash 30 | 5 s | 16m 00s | 14m 58s | 15.75 GiB |
+| Flash 30 | 15 s | 1h 03m 06s | 1h 00m 44s | 20.18 GiB |
+
+四次运行均限制 PyTorch 分配量为 22 GiB。Flash 3 两条及 Flash 30 的 5 秒样例向工作流报告 24 GiB 总量。Flash 30 的 15 秒样例设置 26 GiB 显存预留，使用去重前的查表文件，展开后的向量与发布版逐值一致。缓存和卸载状态会影响总耗时与峰值。
 
 测试环境为 Linux、Python 3.12、PyTorch 2.7.1 + CUDA 12.6，主程序版本 0.35.0（`29dcf48d`）。24 GiB 显存配置可用 `--disable-dynamic-vram --disable-cuda-malloc --reserve-vram 2`，并设置 `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True`。预留足够系统内存用于模型卸载。
 
