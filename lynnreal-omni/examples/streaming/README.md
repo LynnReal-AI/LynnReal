@@ -7,6 +7,8 @@ This example uses LynnReal-Omni 2 Base and its eight-step adapter to generate
 LynnReal Hand examples. See the [model setup](../../README.md) for dependencies
 and weights.
 
+[Watch the generated 10-second sample](hand_pose.mp4).
+
 From the `lynnreal-omni` directory, run
 
 ```bash
