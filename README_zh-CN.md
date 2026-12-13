@@ -1,55 +1,37 @@
-<h1 align="center">LynnReal</h1>
-
-[English](README.md) · **简体中文**
-
-<p align="center"><strong>可控音视频生成、手物交互与本地创作</strong></p>
-
 <p align="center">
-  <a href="#演示">演示</a> ·
-  <a href="#模型与权重">模型与权重</a> ·
-  <a href="#快速开始">快速开始</a> ·
-  <a href="#评测与复现">评测与复现</a> ·
-  <a href="#论文与引用">论文与引用</a>
+  <a href="README.md">English</a>  ·  <a href="#开始使用">MCP</a>  ·  <a href="lynnreal-omni/comfyui/README_zh-CN.md">ComfyUI</a>  ·  <a href="#模型与权重">权重</a>  ·  <a href="#论文与引用">论文</a>
 </p>
 
-> [!IMPORTANT]
-> **新发布 · [Flash Lite MCP](lynnreal-omni/agent_mcp_lite/FLASH_zh-CN.md)　让 Agent 直接生成有声视频**
->
-> **[下载 Flash 3 / 30](lynnreal-omni/agent_mcp_lite/release/LynnReal-Flash-Lite-MCP.zip?raw=true)** · [复制安装提示词](lynnreal-omni/agent_mcp_lite/FLASH_zh-CN.md#复制给你的-agent) · 默认 3 步，支持文生视频、首帧和多图参考。[深海甲兽双图示例](lynnreal-omni/agent_mcp_lite/FLASH_zh-CN.md#深海甲兽双图参考)
->
-> **[Base 8 Lite MCP](lynnreal-omni/agent_mcp_lite/README_zh-CN.md)** · 首帧配合白模控制画面与运动。[下载安装包](lynnreal-omni/agent_mcp_lite/release/LynnReal-Base8-Lite-MCP.zip?raw=true) · [复制安装提示词](lynnreal-omni/agent_mcp_lite/README_zh-CN.md#复制给你的-agent) · [观看 4 秒赛车](lynnreal-omni/agent_mcp_lite/release/race_mcp_4s.mp4?raw=true)
->
-> 如需发挥模型的全部性能，请参考[普通推理脚本](lynnreal-omni/README_zh-CN.md#快速开始)，使用完整模型包。
-
-**[ComfyUI 原生工作流](lynnreal-omni/comfyui/README_zh-CN.md)** · [Base 8 步 · 超强白模参考，超强画质](lynnreal-omni/comfyui/examples/demo/race_base8_15s.mp4?raw=true) · [Flash 3 步 · 超快速度，精细画质](lynnreal-omni/comfyui/examples/demo/deepsea_flash3_15s.mp4?raw=true) · [下载安装包](lynnreal-omni/comfyui/release/README.md) · 单步 1080p Refiner 即将上线。
-
-[复制 ComfyUI 安装提示词](lynnreal-omni/comfyui/README_zh-CN.md#复制给你的-agent)
-
-LynnReal 提供两种视频模型和一个本地创作工作台。Omni 2 可以用文本和参考素材生成有声视频，也能按姿态、白模或编辑指令控制画面。Hand 用手部动作与相机轨迹控制交互过程。Drama Platform 把 Omni 2 接入浏览器画布，让素材、分镜和生成结果保存在同一项目里。
-
-**Omni 2 支持最长 15 秒的 1080p 连续生成。** 适用模式包括文生视频（T2V）、单图 TI2V、混合参考、身体与手部姿态控制和白模渲染。 [15 秒 1080p 采样命令](lynnreal-omni/README_zh-CN.md#15-秒-1080p-连续生成)
-
-| 我想做什么 | 使用哪个项目 | 从这里开始 |
-| --- | --- | --- |
-| 生成有声视频，按参考图、动作视频或白模控制镜头，或者编辑原视频 | **LynnReal-Omni 2** | [模型说明](lynnreal-omni/README_zh-CN.md) · [推理参数](lynnreal-omni/docs/inference.md) |
-| 指定手如何抓取、摆放或操作物体，并控制相机视角 | **LynnReal-Hand** | [中文文档](lynnreal-hand/README_zh-CN.md) · [七组输入与输出](lynnreal-hand/examples/README_zh-CN.md) |
-| 在本机画布上导入素材、生成镜头，或用 Agent 和 Blender 制作短剧 | **Drama Platform** | [本机部署](drama-platform/README_zh-CN.md#本机部署) · [创作与 3D 渲染](drama-platform/README_zh-CN.md#创作与-3d-渲染) |
-
-## 演示
-
-### LynnReal-Omni 2
+<a id="lynnreal"></a><a id="演示"></a><a id="demo"></a><a id="lynnreal-omni-2"></a>
 
 ![LynnReal-Omni 2 的 Standard、Flash 和 1080p 工作流](lynnreal-omni/docs/assets/readme-banner.svg)
 
 [![左侧为 3D 白模，右侧为 Base 8 渲染的隧道追车](lynnreal-omni/comfyui/examples/demo/race_base8.webp)](lynnreal-omni/comfyui/examples/demo/race_base8_15s.mp4?raw=true)
 
-**左侧 · 3D 白模**　｜　**右侧 · Base 8 渲染**　·　[15 秒赛车工作流](lynnreal-omni/comfyui/README_zh-CN.md#base-8--隧道追车)
+<p align="center">
+  <strong>白模 → Base 8 渲染</strong> · <a href="lynnreal-omni/comfyui/README_zh-CN.md#base-8--隧道追车">15 秒赛车工作流</a>
+</p>
 
 https://github.com/user-attachments/assets/c0742908-d1b8-4c47-9a5c-a5bfc47fdd4c
 
-[下载 1080p 原片](lynnreal-omni/lynnreal-omni-2-demo.mp4) · 3 分 46 秒
+<p align="center"><a href="lynnreal-omni/lynnreal-omni-2-demo.mp4">下载完整演示</a> &nbsp;·&nbsp; 1080p &nbsp;·&nbsp; 3 分 46 秒</p>
 
-### LynnReal-Hand
+## 开始使用
+
+| 生成方式 | 适合的任务 | 安装 |
+| --- | --- | --- |
+| **[Flash Lite MCP](lynnreal-omni/agent_mcp_lite/FLASH_zh-CN.md)** | 让 Agent 用 3 步或 30 步生成有声视频。[深海甲兽](lynnreal-omni/agent_mcp_lite/FLASH_zh-CN.md#深海甲兽双图参考) | [复制提示词](lynnreal-omni/agent_mcp_lite/FLASH_zh-CN.md#复制给你的-agent) · [下载](lynnreal-omni/agent_mcp_lite/release/LynnReal-Flash-Lite-MCP.zip?raw=true) |
+| **[Base 8 Lite MCP](lynnreal-omni/agent_mcp_lite/README_zh-CN.md)** | 首帧确定外观，白模引导运动。[有声赛车](lynnreal-omni/agent_mcp_lite/release/race_mcp_4s.mp4?raw=true) | [复制提示词](lynnreal-omni/agent_mcp_lite/README_zh-CN.md#复制给你的-agent) · [下载](lynnreal-omni/agent_mcp_lite/release/LynnReal-Base8-Lite-MCP.zip?raw=true) |
+| **[ComfyUI](lynnreal-omni/comfyui/README_zh-CN.md)** | 在节点中调整白模和多图参考。[Flash 3 样片](lynnreal-omni/comfyui/examples/demo/deepsea_flash3_15s.mp4?raw=true) | [复制提示词](lynnreal-omni/comfyui/README_zh-CN.md#复制给你的-agent) · [下载](lynnreal-omni/comfyui/release/README.md) |
+| **[Drama Platform](drama-platform/README_zh-CN.md#本机部署)** | 在本地画布制作分镜、短剧和 [3D 渲染](drama-platform/README_zh-CN.md#创作与-3d-渲染) | [本机部署](#在本机浏览器生成视频) |
+
+如需发挥模型的全部性能，请使用完整模型包，参考[普通推理脚本](lynnreal-omni/README_zh-CN.md#快速开始)和[推理参数](lynnreal-omni/docs/inference.md)。
+
+[Omni 2 模型说明](lynnreal-omni/README_zh-CN.md) · [15 秒 1080p 连续生成](lynnreal-omni/README_zh-CN.md#15-秒-1080p-连续生成) · [手物交互](#lynnreal-hand) · [命令行与部署](#快速开始) · [评测](#评测与复现)
+
+**即将上线**　单步 1080p Refiner。
+
+## LynnReal-Hand
 
 ![LynnReal-Hand 的手物交互示例](lynnreal-hand/assets/teaser-v2.jpg)
 
@@ -61,7 +43,7 @@ https://github.com/user-attachments/assets/c0742908-d1b8-4c47-9a5c-a5bfc47fdd4c
 | 宠物互动 | [输入](lynnreal-hand/examples/05/example.json) | [视频](lynnreal-hand/examples/05/base.mp4) | [视频](lynnreal-hand/examples/05/fast.mp4) |
 | 黏土塑形 | [输入](lynnreal-hand/examples/06/example.json) | [视频](lynnreal-hand/examples/06/base.mp4) | [视频](lynnreal-hand/examples/06/fast.mp4) |
 
-[完整演示](lynnreal-hand/assets/demo.mp4) · [全部七组示例](lynnreal-hand/examples/README_zh-CN.md)
+[中文文档](lynnreal-hand/README_zh-CN.md) · [完整演示](lynnreal-hand/assets/demo.mp4) · [全部七组示例](lynnreal-hand/examples/README_zh-CN.md)
 
 ## 模型与权重
 
@@ -92,7 +74,9 @@ Hand 用首帧和文本设定初始场景，用手部动作和相机轨迹指定
 
 HandiVid v1 提供 H3 预编码的手物交互训练数据。分片包含视频与手部条件、首帧和相机等对齐信息，并配有数据读取示例。 [下载数据集](https://huggingface.co/datasets/shaohao011/handivid) · [H3 数据格式](https://huggingface.co/datasets/shaohao011/handivid/blob/main/v1/h3/README.md)
 
-## 快速开始
+<a id="快速开始"></a>
+
+## 本机部署与命令行
 
 ### 在本机浏览器生成视频
 

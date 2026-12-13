@@ -1,57 +1,37 @@
-<h1 align="center">LynnReal</h1>
-
-**English** · [简体中文](README_zh-CN.md)
-
-<p align="center"><strong>Controllable audiovisual generation, hand–object interaction, and local video creation</strong></p>
-
 <p align="center">
-  <a href="#demo">Demo</a> ·
-  <a href="#models-and-weights">Models and weights</a> ·
-  <a href="#quick-start">Quick start</a> ·
-  <a href="#evaluation-and-reproduction">Evaluation</a> ·
-  <a href="#papers-and-citations">Papers and citations</a>
+  <a href="README_zh-CN.md">简体中文</a>  ·  <a href="#get-started">MCP</a>  ·  <a href="lynnreal-omni/comfyui/README.md">ComfyUI</a>  ·  <a href="#models-and-weights">Models</a>  ·  <a href="#papers-and-citations">Papers</a>
 </p>
 
-> [!IMPORTANT]
-> **New · [Flash Lite MCP](lynnreal-omni/agent_mcp_lite/FLASH.md) for stereo video generation from your agent**
->
-> **[Download Flash 3 / 30](lynnreal-omni/agent_mcp_lite/release/LynnReal-Flash-Lite-MCP.zip?raw=true)** · [Copy the install prompt](lynnreal-omni/agent_mcp_lite/FLASH.md#copy-this-to-your-agent) · Start with 3 steps from text, a first frame or multiple images. [Deep-sea reference test](lynnreal-omni/agent_mcp_lite/FLASH.md#deep-sea-reference-test)
->
-> **[Base 8 Lite MCP](lynnreal-omni/agent_mcp_lite/README.md)** · Combine a first frame with a whitebox. [Download the starter](lynnreal-omni/agent_mcp_lite/release/LynnReal-Base8-Lite-MCP.zip?raw=true) · [Copy the install prompt](lynnreal-omni/agent_mcp_lite/README.md#copy-this-to-your-agent) · [Watch the 4-second race](lynnreal-omni/agent_mcp_lite/release/race_mcp_4s.mp4?raw=true)
->
-> For full model performance, use the [standard inference scripts](lynnreal-omni/README.md#quick-start) with the complete model bundles.
+<a id="lynnreal"></a><a id="demo"></a><a id="演示"></a><a id="lynnreal-omni-2"></a>
 
-**[Native ComfyUI workflows](lynnreal-omni/comfyui/README.md)** · [Base 8 · High-fidelity whitebox rendering](lynnreal-omni/comfyui/examples/demo/race_base8_15s.mp4?raw=true) · [Flash 3 · Fast, detailed video with stereo sound](lynnreal-omni/comfyui/examples/demo/deepsea_flash3_15s.mp4?raw=true) · [Get the starters](lynnreal-omni/comfyui/release/README.md) · One-step 1080p Refiner coming soon.
-
-[Copy the ComfyUI install prompt](lynnreal-omni/comfyui/README.md#copy-this-to-your-agent)
-
-LynnReal provides two video models and a local creation workspace. Omni 2 generates video with sound from text and reference media and supports pose control, mesh rendering, and video editing. Hand uses hand motion and camera trajectories to control interactions. Drama Platform brings Omni 2 into a browser canvas that keeps media, storyboards, and generated clips in one project.
-
-**Omni 2 supports 1080p streaming clips up to 15 seconds** for text-to-video (T2V), single-image TI2V, mixed references, body and hand pose, and mesh rendering. [15-second 1080p sampling commands](lynnreal-omni/README.md#15-second-1080p-streaming)
-
-| What you want to do | Project | Start here |
-| --- | --- | --- |
-| Generate video with sound, control a shot with an image, motion guide, or untextured mesh, or edit an existing clip | **LynnReal-Omni 2** | [Model guide](lynnreal-omni/README.md) · [Inference options](lynnreal-omni/docs/inference.md) |
-| Direct how hands grasp, place, or manipulate objects and control the camera | **LynnReal-Hand** | [Model guide](lynnreal-hand/README.md) · [Seven input and output examples](lynnreal-hand/examples/README.md) |
-| Import media and generate shots on a local canvas, or make a short film with the Agent and Blender | **Drama Platform** | [Local setup](drama-platform/README.md#local-setup) · [Creation and 3D rendering](drama-platform/README.md#creation-and-3d-rendering) |
-
-<a id="演示"></a>
-
-## Demo
-
-### LynnReal-Omni 2
-
-![Standard, Flash, and 1080p workflows for LynnReal-Omni 2](lynnreal-omni/docs/assets/readme-banner.svg)
+![LynnReal Omni 2 · Video and audio generation with Standard, Flash and 1080p workflows](lynnreal-omni/docs/assets/readme-banner.svg)
 
 [![Tunnel chase with the 3D whitebox on the left and the Base 8 render on the right](lynnreal-omni/comfyui/examples/demo/race_base8.webp)](lynnreal-omni/comfyui/examples/demo/race_base8_15s.mp4?raw=true)
 
-**Left · 3D whitebox**　|　**Right · Base 8 render**　·　[15-second race workflow](lynnreal-omni/comfyui/README.md#base-8--tunnel-chase)
+<p align="center">
+  <strong>Whitebox → Base 8</strong> · <a href="lynnreal-omni/comfyui/README.md#base-8--tunnel-chase">15 s workflow</a>
+</p>
 
 https://github.com/user-attachments/assets/c0742908-d1b8-4c47-9a5c-a5bfc47fdd4c
 
-[Download the 1080p original](lynnreal-omni/lynnreal-omni-2-demo.mp4) · 3 min 46 sec
+<p align="center"><a href="lynnreal-omni/lynnreal-omni-2-demo.mp4">Full demo</a> &nbsp;·&nbsp; 1080p &nbsp;·&nbsp; 3 min 46 sec</p>
 
-### LynnReal-Hand
+## Get started
+
+| Interface | What to try | Install |
+| --- | --- | --- |
+| **[Flash Lite MCP](lynnreal-omni/agent_mcp_lite/FLASH.md)** | Generate stereo video in 3 or 30 steps. [Deep-sea demo](lynnreal-omni/agent_mcp_lite/FLASH.md#deep-sea-reference-test) | [Copy prompt](lynnreal-omni/agent_mcp_lite/FLASH.md#copy-this-to-your-agent) · [Download](lynnreal-omni/agent_mcp_lite/release/LynnReal-Flash-Lite-MCP.zip?raw=true) |
+| **[Base 8 Lite MCP](lynnreal-omni/agent_mcp_lite/README.md)** | Use a first frame and a whitebox. [Race with sound](lynnreal-omni/agent_mcp_lite/release/race_mcp_4s.mp4?raw=true) | [Copy prompt](lynnreal-omni/agent_mcp_lite/README.md#copy-this-to-your-agent) · [Download](lynnreal-omni/agent_mcp_lite/release/LynnReal-Base8-Lite-MCP.zip?raw=true) |
+| **[ComfyUI](lynnreal-omni/comfyui/README.md)** | Adjust reference inputs in a node graph. [Flash 3 demo](lynnreal-omni/comfyui/examples/demo/deepsea_flash3_15s.mp4?raw=true) | [Copy prompt](lynnreal-omni/comfyui/README.md#copy-this-to-your-agent) · [Download](lynnreal-omni/comfyui/release/README.md) |
+| **[Drama Platform](drama-platform/README.md#local-setup)** | Plan shots, create short films and [render 3D scenes](drama-platform/README.md#creation-and-3d-rendering). | [Local setup](#generate-video-in-your-browser) |
+
+For full model performance, use the [standard inference scripts](lynnreal-omni/README.md#quick-start) with complete model bundles. [Inference options](lynnreal-omni/docs/inference.md)
+
+[Omni 2 guide](lynnreal-omni/README.md) · [15-second 1080p streaming](lynnreal-omni/README.md#15-second-1080p-streaming) · [Hand interactions](#lynnreal-hand) · [Setup and CLI](#quick-start) · [Results](#evaluation-and-reproduction)
+
+**Coming soon** · One-step 1080p Refiner.
+
+## LynnReal-Hand
 
 ![Hand–object interaction examples from LynnReal-Hand](lynnreal-hand/assets/teaser-v2.jpg)
 
@@ -65,7 +45,7 @@ Each example includes the first frame, prompt, hand-motion video, camera poses, 
 | Pet interaction | [Inputs](lynnreal-hand/examples/05/example.json) | [Video](lynnreal-hand/examples/05/base.mp4) | [Video](lynnreal-hand/examples/05/fast.mp4) |
 | Clay modeling | [Inputs](lynnreal-hand/examples/06/example.json) | [Video](lynnreal-hand/examples/06/base.mp4) | [Video](lynnreal-hand/examples/06/fast.mp4) |
 
-[Full demo](lynnreal-hand/assets/demo.mp4) · [All seven examples](lynnreal-hand/examples/README.md)
+[Model guide](lynnreal-hand/README.md) · [Full demo](lynnreal-hand/assets/demo.mp4) · [All seven examples](lynnreal-hand/examples/README.md)
 
 <a id="模型与权重"></a>
 
@@ -98,9 +78,9 @@ Hand uses an initial image and text to set the scene and takes hand motion and c
 
 HandiVid v1 provides H3-pre-encoded training data for hand–object interaction. Its shards include aligned video, hand conditioning, first frames, and camera data, with examples for loading them. [Download the dataset](https://huggingface.co/datasets/shaohao011/handivid) · [H3 data format](https://huggingface.co/datasets/shaohao011/handivid/blob/main/v1/h3/README.md)
 
-<a id="快速开始"></a>
+<a id="快速开始"></a><a id="quick-start"></a>
 
-## Quick start
+## Local setup and CLI
 
 ### Generate video in your browser
 
