@@ -28,7 +28,7 @@
 >
 > Generate video in 8 steps from text, a first frame, reference images or a whitebox. The included 4-second tunnel chase runs without opening ComfyUI.
 >
-> **[Download the starter](agent_mcp_lite/release/LynnReal-Base8-Lite-MCP.zip?raw=true)** · [Copy the install prompt](agent_mcp_lite/README.md#copy-this-to-your-agent) · [Watch the 15-second racing demo](comfyui/examples/demo/race_base8_15s.mp4?raw=true)
+> **[Download the starter](agent_mcp_lite/release/LynnReal-Base8-Lite-MCP.zip?raw=true)** · [Copy the install prompt](agent_mcp_lite/README.md#copy-this-to-your-agent) · [Watch the 4-second MCP result](agent_mcp_lite/release/race_mcp_4s.mp4?raw=true)
 >
 > When using the **native single-GPU launchers**, keep all components of a
 > bundle together. The 8-step adapter and 1080p regeneration bundle use the sibling

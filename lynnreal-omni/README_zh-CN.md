@@ -28,7 +28,7 @@
 >
 > 用一句话启动 8 步生成，无需打开 ComfyUI。支持文生视频、首帧、图片参考和白模渲染。安装包自带 4 秒隧道追车示例。
 >
-> **[下载安装包](agent_mcp_lite/release/LynnReal-Base8-Lite-MCP.zip?raw=true)** · [复制安装提示词](agent_mcp_lite/README_zh-CN.md#复制给你的-agent) · [观看 15 秒赛车演示](comfyui/examples/demo/race_base8_15s.mp4?raw=true)
+> **[下载安装包](agent_mcp_lite/release/LynnReal-Base8-Lite-MCP.zip?raw=true)** · [复制安装提示词](agent_mcp_lite/README_zh-CN.md#复制给你的-agent) · [查看 MCP 实测成片 · 4 秒](agent_mcp_lite/release/race_mcp_4s.mp4?raw=true)
 >
 > **[ComfyUI 原生工作流](comfyui/README_zh-CN.md)** · [Base 8 步 · 超强白模参考，超强画质](comfyui/examples/demo/race_base8_15s.mp4?raw=true) · [Flash 3 步 · 超快速度，精细画质](comfyui/examples/demo/deepsea_flash3_15s.mp4?raw=true) · [下载安装包](comfyui/release/README.md) · 单步 1080p Refiner 即将上线。
 > [复制 ComfyUI 安装提示词](comfyui/README_zh-CN.md#复制给你的-agent)
