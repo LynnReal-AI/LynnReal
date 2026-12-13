@@ -39,6 +39,10 @@ LynnReal 提供两种视频模型和一个本地创作工作台。Omni 2 可以�
 
 ![LynnReal-Omni 2 的 Standard、Flash 和 1080p 工作流](lynnreal-omni/docs/assets/readme-banner.svg)
 
+[![左侧为 3D 白模，右侧为 Base 8 渲染的隧道追车](lynnreal-omni/comfyui/examples/demo/race_base8.webp)](lynnreal-omni/comfyui/examples/demo/race_base8_15s.mp4?raw=true)
+
+**左侧 · 3D 白模**　｜　**右侧 · Base 8 渲染**　·　[15 秒赛车工作流](lynnreal-omni/comfyui/README_zh-CN.md#base-8--隧道追车)
+
 https://github.com/user-attachments/assets/c0742908-d1b8-4c47-9a5c-a5bfc47fdd4c
 
 [下载 1080p 原片](lynnreal-omni/lynnreal-omni-2-demo.mp4) · 3 分 46 秒

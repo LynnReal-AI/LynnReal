@@ -41,6 +41,10 @@ LynnReal provides two video models and a local creation workspace. Omni 2 genera
 
 ![Standard, Flash, and 1080p workflows for LynnReal-Omni 2](lynnreal-omni/docs/assets/readme-banner.svg)
 
+[![Tunnel chase with the 3D whitebox on the left and the Base 8 render on the right](lynnreal-omni/comfyui/examples/demo/race_base8.webp)](lynnreal-omni/comfyui/examples/demo/race_base8_15s.mp4?raw=true)
+
+**Left · 3D whitebox**　|　**Right · Base 8 render**　·　[15-second race workflow](lynnreal-omni/comfyui/README.md#base-8--tunnel-chase)
+
 https://github.com/user-attachments/assets/c0742908-d1b8-4c47-9a5c-a5bfc47fdd4c
 
 [Download the 1080p original](lynnreal-omni/lynnreal-omni-2-demo.mp4) · 3 min 46 sec
