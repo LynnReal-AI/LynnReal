@@ -1,7 +1,12 @@
 <h1 align="center">LynnReal</h1>
 
+<p align="center"><strong>Controllable audiovisual generation, world interaction, and local video creation</strong></p>
+
+LynnReal is an open-source project for multimodal video generation and interaction. It includes the [LynnReal-Omni 2](lynnreal-omni/README.md) and [LynnReal-Hand](lynnreal-hand/README.md) model families, plus [Drama Platform](drama-platform/README.md) for local filmmaking.
+
+**LynnReal-Omni 2** generates up to 15 seconds of 1080p video and audio together. It supports multimodal references, [pose control](lynnreal-omni/README.md#tasks), whitebox rendering, [streaming generation](lynnreal-omni/README.md#streaming-generation), and video editing. Flash generates high-quality video with sound in just **3 inference steps**.
+
 <p align="center">
-  <a href="lynnreal-omni/README.md"><strong>LynnReal-Omni 2</strong></a> creates video with sound. <a href="lynnreal-omni/README.md#tasks"><strong>LynnReal Pose</strong></a> guides body and hand motion.<br>
   Run Omni locally with <a href="#get-started">MCP</a> or <a href="lynnreal-omni/comfyui/README.md">ComfyUI</a>. Ask your agent to follow <a href="AGENTS.md"><strong>AGENTS.md</strong></a> for installation.
 </p>
 

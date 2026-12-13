@@ -1,7 +1,12 @@
 <h1 align="center">LynnReal</h1>
 
+<p align="center"><strong>可控音视频生成、世界交互与本地创作</strong></p>
+
+LynnReal 是一个开源多模态视频生成与交互项目，包含 [LynnReal-Omni 2](lynnreal-omni/README_zh-CN.md) 和 [LynnReal-Hand](lynnreal-hand/README_zh-CN.md) 两大模型系列，以及本地影视创作平台 [Drama Platform](drama-platform/README_zh-CN.md)。
+
+**LynnReal-Omni 2** 支持最长 15 秒的 1080p 音视频联合生成，覆盖多模态参考、[姿态控制](lynnreal-omni/README_zh-CN.md#任务)、白模渲染、[流式生成](lynnreal-omni/README_zh-CN.md#连续生成)与视频编辑。Flash 版本仅需 **3 步推理**即可生成高质量有声视频。
+
 <p align="center">
-  <a href="lynnreal-omni/README_zh-CN.md"><strong>LynnReal-Omni 2</strong></a> 生成和编辑有声视频，<a href="lynnreal-omni/README_zh-CN.md#任务"><strong>LynnReal Pose</strong></a> 控制身体和手部动作。<br>
   Omni 支持本地 <a href="#开始使用">MCP</a> 和 <a href="lynnreal-omni/comfyui/README_zh-CN.md">ComfyUI</a>。让 Agent 按 <a href="AGENTS.md"><strong>AGENTS.md</strong></a> 安装。
 </p>
 
