@@ -1,0 +1,223 @@
+{
+  "301": {
+    "class_type": "LynnRealOmni2LiteLoader",
+    "inputs": {
+      "unet_name": "omni2_base8_lite.safetensors"
+    }
+  },
+  "128": {
+    "class_type": "CLIPLoader",
+    "inputs": {
+      "clip_name": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+      "type": "minimax",
+      "device": "default"
+    }
+  },
+  "302": {
+    "class_type": "LynnRealOmni2LightVAE",
+    "inputs": {
+      "vae_name": "lynnreal_omni_light_vae_fp16.safetensors"
+    }
+  },
+  "310": {
+    "class_type": "LoadVideo",
+    "inputs": {
+      "file": "race_whitebox_15s.mp4"
+    }
+  },
+  "137": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "race_first.png"
+    }
+  },
+  "311": {
+    "class_type": "LynnRealOmni2StructureFrames",
+    "inputs": {
+      "width": 1024,
+      "height": 576,
+      "seconds": 15.0,
+      "video": [
+        "310",
+        0
+      ]
+    }
+  },
+  "312": {
+    "class_type": "VAEEncode",
+    "inputs": {
+      "pixels": [
+        "311",
+        0
+      ],
+      "vae": [
+        "302",
+        0
+      ]
+    }
+  },
+  "138": {
+    "class_type": "PrimitiveStringMultiline",
+    "inputs": {
+      "value": "subject_definitions:\n<Picture 1> is the first frame of [Shot 1] and the photographic look of the entire night race.\n<Video 1> is the whitebox guide for the moving camera, framing, road layout, vehicle trajectories and timing.\n<Subject 1> is the gunmetal wide-body supercar from <Picture 1> in the role of the foreground winged car in <Video 1>. It has a black fixed rear wing on two uprights, dark rear glass, a continuous horizontal red LED bar with vertical ends, electric cyan rim rings, a black diffuser and two central exhaust tips.\n\nsummary:\n[keyframe completion + reference generation] Start exactly on <Picture 1>. In one uninterrupted ground-level rear chase shot, follow <Subject 1> along the path in <Video 1> as it rockets out of a tunnel, threads between two rivals, overtakes the green-trimmed rival and enters the next tunnel.\n\nretention_analysis:\n<Picture 1> ([Shot 1] first frame): fully_preserved - opening composition, car design, wet surfaces, deep blue-black shadows and warm highlights.\n<Video 1> (camera, composition and movement): fully_preserved - follow the wing and rear of the same car, preserving relative speed, changes in distance and the timing of each pass.\n<Video 1> (surface appearance): partially_preserved - retain the road and building volumes, rendering them as a real illuminated metropolis at night.\n<Subject 1> (appears in [Shot 1]): fully_preserved - maintain its silhouette, width, wheel lighting, taillight geometry, wing and metal finish.\n\ndetailed_description:\nLive-action luxury automotive cinematography on an ARRI Alexa 35 with a 24 mm lens at T2.8 and a 360-degree shutter. An ACES film curve holds detail in dark teal shadows against amber pools of light, with fine 35 mm grain, slight edge fringing and restrained horizontal flare.\n[Shot 1] Open on <Picture 1> inside a long arched tunnel. The camera skims the wet asphalt just behind and slightly to the left of <Subject 1>. Its rear three-quarter view fills the lower right. A charcoal-red racer streaks ahead on the left, a gold coupe is ahead to the right and a smaller car recedes toward the glowing exit. The framing follows <Video 1> continuously. The camera matches the gunmetal car's speed, keeping the wing and metalwork sharp as lane stripes rush outward below the lens. Small road vibrations and slight focus breathing give the tracking rig weight. Cold 6500 K lights rake the roof, wing and rear deck at forty-five degrees. Each lamp draws a hard moving glint. The walls sit a stop under, the red LED runs two stops hot with a pink-white core, and reflected red fills the rear recess and streams down the wet road. The engine growl reverberates off concrete.\nJust before two seconds, the bright tunnel mouth expands past the edges of frame. White backlight outlines the car through thin mist. The sound opens up as the chase spills onto an elevated city freeway between towers. Sodium lamps paint amber pools across the asphalt. Neon windows and green overhead signs sweep backward in streaks. The hero car shifts toward the middle of the frame, closing rapidly on two rivals. From three to four seconds it drives straight through their narrowing gap. The right-hand car flashes out past the right edge first, then the dark racer sweeps down the left edge in a long streak. Two quick rushes of air ride over the rising engine.\nAt four seconds the lane opens. The camera eases back slightly, still low behind the broad wing. A rival with a green accent stripe appears ahead on the right. From seven to ten seconds <Subject 1> closes on its left, draws level and pulls clear. The rival slips rapidly behind the right edge as the engine climbs through another gear. The rear of the same gunmetal car stays in view.\nTowers thin out, overhead gantries whip past and a second round tunnel grows ahead. Approaching 380 km/h, the car surges toward the warm arch of lamps. Near fourteen seconds the arch fills the frame. The tracking camera follows the car inside. A brief white-hot bloom swallows the silhouette, then the exposure falls swiftly to black at fifteen seconds as tunnel resonance returns.\n\noverall_soundscape:\nOne continuous acceleration, resonant in the tunnel, then open-air tire hiss on wet asphalt and brief Doppler sweeps from passing cars. No speech.\n\nnon_diegetic_music:\nNone.\n"
+    }
+  },
+  "313": {
+    "class_type": "LynnRealOmni2FirstFrameStructure",
+    "inputs": {
+      "structure": [
+        "312",
+        0
+      ],
+      "clip": [
+        "128",
+        0
+      ],
+      "prompt": [
+        "138",
+        0
+      ],
+      "output_frames": [
+        "311",
+        1
+      ],
+      "first_frame": [
+        "137",
+        0
+      ],
+      "vae": [
+        "302",
+        0
+      ],
+      "model": [
+        "301",
+        0
+      ]
+    }
+  },
+  "207": {
+    "class_type": "MiniMaxH3SigmaShift",
+    "inputs": {
+      "shift_video": 12.0,
+      "shift_audio": 3.0,
+      "model": [
+        "313",
+        2
+      ]
+    }
+  },
+  "129": {
+    "class_type": "LynnRealOmni2StructureNoise",
+    "inputs": {
+      "noise_seed": 20261209
+    }
+  },
+  "126": {
+    "class_type": "BasicGuider",
+    "inputs": {
+      "model": [
+        "207",
+        0
+      ],
+      "conditioning": [
+        "313",
+        0
+      ]
+    }
+  },
+  "123": {
+    "class_type": "KSamplerSelect",
+    "inputs": {
+      "sampler_name": "euler"
+    }
+  },
+  "124": {
+    "class_type": "BasicScheduler",
+    "inputs": {
+      "scheduler": "simple",
+      "steps": 8,
+      "denoise": 1.0,
+      "model": [
+        "207",
+        0
+      ]
+    }
+  },
+  "125": {
+    "class_type": "SamplerCustomAdvanced",
+    "inputs": {
+      "noise": [
+        "129",
+        0
+      ],
+      "guider": [
+        "126",
+        0
+      ],
+      "sampler": [
+        "123",
+        0
+      ],
+      "sigmas": [
+        "124",
+        0
+      ],
+      "latent_image": [
+        "313",
+        1
+      ]
+    }
+  },
+  "122": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": [
+        "125",
+        0
+      ],
+      "vae": [
+        "302",
+        0
+      ]
+    }
+  },
+  "314": {
+    "class_type": "ImageFromBatch",
+    "inputs": {
+      "batch_index": 0,
+      "length": [
+        "311",
+        1
+      ],
+      "image": [
+        "122",
+        0
+      ]
+    }
+  },
+  "130": {
+    "class_type": "CreateVideo",
+    "inputs": {
+      "fps": 24,
+      "bit_depth": 8,
+      "color_space": "sRGB",
+      "codec": "none",
+      "images": [
+        "314",
+        0
+      ]
+    }
+  },
+  "92": {
+    "class_type": "SaveVideo",
+    "inputs": {
+      "filename_prefix": "video/Omni2/race_15s",
+      "format": "auto",
+      "format.codec": "auto",
+      "video": [
+        "130",
+        0
+      ]
+    }
+  }
+}

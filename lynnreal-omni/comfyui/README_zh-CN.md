@@ -1,40 +1,74 @@
-# Omni 2 Flash 3 · 只需 3 步，生成超高画质有声视频
+# Omni 2 · ComfyUI 原生工作流
 
-[English](README.md) · **简体中文**　|　[下载节点和工作流](release/Omni2_Flash_ComfyUI.zip?raw=true) · [直接下载权重](WEIGHTS.md) · [观看 15 秒原片](examples/demo/deepsea_flash3_15s.mp4?raw=true)
+[English](README.md) · **简体中文**　|　[权重与路径](WEIGHTS.md) · [全部下载](release/README.md) · [15 秒赛车原片](examples/demo/race_base8_15s.mp4?raw=true)
 
-**首选 Flash 3。** 在 ComfyUI 里用 3 步完成 H3 架构的音视频联合推理。给出甲兽与平台、直升机两张图，再用文字安排镜头。从甲壳上的水光到直升机穿过烟尘，画面与立体声一次生成。
+| 选择版本 | 适合你的镜头 | 节点、素材和工作流 | 仅工作流 |
+|---|---|---|---|
+| **Base 8 步生成** | **超强白模参考，超强画质** · 首帧 + 白模，4 秒隧道追车 | [Base 8 安装包](release/Omni2_Base8_ComfyUI.zip?raw=true) | [赛车 JSON](release/Omni2_base8_race_workflow.zip?raw=true) |
+| **Flash 3 步生成** | **超快速度，精细画质** · 双图参考，立体声同步生成 | [Flash 安装包](release/Omni2_Flash_ComfyUI.zip?raw=true) | [甲兽 JSON](release/Omni2_flash3_lite_workflow.zip?raw=true) |
 
 ## 复制给你的 Agent
 
 ```text
-请按 https://github.com/LynnReal-AI/LynnReal/blob/main/lynnreal-omni/comfyui/AGENTS.md 安装 Flash 3，下载权重并跑通 5 秒示例。
+请按 https://github.com/LynnReal-AI/LynnReal/blob/main/lynnreal-omni/comfyui/AGENTS.md 安装 ComfyUI 工作流。先让我选 Base 8 或 Flash 3，再检测显卡、下载对应权重并跑通短片。
 ```
+
+## Base 8 · 隧道追车
+
+[![隧道追车 · 点击查看完整 15 秒 MP4](examples/demo/race_base8.webp)](examples/demo/race_base8_15s.mp4?raw=true)
+
+**[15 秒原片](examples/demo/race_base8_15s.mp4?raw=true)** · 1024 × 576 · 24 fps · 360 帧 · 无声 · [展示片提示词](prompts/race_15s.txt)
+
+从冷白灯带下的隧道冲上城市高架，枪灰车身、尾翼和贯穿式尾灯来自[首帧图](examples/input/race_first.png)。[白模视频](examples/input/race_whitebox.mp4?raw=true)提供道路结构、构图和车辆运动。白模只经过视频 VAE，Qwen 只接收首帧图和文字。首帧图也经 VAE 编码，用于外观参考和首帧定位。
+
+- **默认 4 秒**　打开 [赛车工作流](workflows/omni2_base8_race_4s.json)，首帧图、白模和[提示词](prompts/race_4s.txt)已连接。保留 8 步、Euler、simple、偏移 12/3 和种子 20261209，点击**运行**即可输出 96 帧。
+- **完整 15 秒**　保留同一张首帧图，另将 [`race_whitebox_15s.mp4`](https://huggingface.co/stdstu123/LynnReal-Omni-2-Base-8-ComfyUI/resolve/main/examples/input/race_whitebox_15s.mp4)（HF ❤0、下载 0，最近更新 7 分钟前） 保存到 `ComfyUI/input/`，打开 [15 秒工作流](workflows/omni2_base8_race_15s.json)。展示片使用单独对齐的 15 秒白模。
+
+### Base 8 · RTX 4090 单卡实测
+
+同一份 4 秒赛车工作流，48 GB 档比 24 GiB 限额档快 **1 分 24 秒**，两次解码后的 96 帧逐帧一致。下表另列 15 秒展示片和早期 12 秒试片。
+
+| 显存档位 | 片长 | 提交到保存 | 8 步采样 | 进程显存峰值 |
+|---|---:|---:|---:|---:|
+| **24 GiB¹** | 4 s | 9m 22s | 6m 10s | 21.15 GiB |
+| **48 GB** | 4 s | 7m 58s | 6m 06s | 42.71 GiB |
+| **24 GiB¹** | **15 s** | **33m 59s** | 30m 24s | **19.34 GiB** |
+| **48 GB** | 12 s | 24m 51s | 22m 20s | 43.57 GiB |
+
+[下载实测数据、峰值出现时间与帧哈希 · CSV](release/base8_race_4090.csv)
+
+¹ 测试使用 48 GB 版 RTX 4090。24 GiB 档向 ComfyUI 报告 24 GiB，限制 PyTorch 最多分配 22 GiB。48 GB 档使用显卡实际容量。NVML 每 0.1 秒采样一次生成进程的显存。12 秒试片使用早期提示词。
+
+**全程未使用额外加速插件或推理引擎。** 节点使用内置的 AdaLN 查表、Light VAE、显存自适应分块和 PyTorch 全注意力。欢迎社区尝试 [Tela](https://github.com/sfumato-ai/tela)（★1920，最近更新 34 分钟前） 等加速技术，用同一份 4 秒工作流分享耗时、峰值显存和画面对比。
+
+## Flash 3 · 只需 3 步，生成超高画质有声视频
+
+两张图分别提供甲兽与平台、直升机。用文字安排镜头，只需 3 步完成 H3 架构的音视频联合推理。
 
 [![深海甲兽 · 点击播放带声音的 15 秒原片](examples/demo/flash3.gif)](examples/demo/deepsea_flash3_15s.mp4?raw=true)
 
-**深海甲兽** · Flash 3 实际输出片段 · [完整 MP4](examples/demo/deepsea_flash3_15s.mp4?raw=true) · 1792 × 768 · 24 fps · 15 秒 · 双声道 · [提示词原文](prompts/deepsea.txt)
+[深海甲兽 · 15 秒原片](examples/demo/deepsea_flash3_15s.mp4?raw=true) · 1792 × 768 · 24 fps · 双声道 · [提示词原文](prompts/deepsea.txt)
+
+Flash 安装包同时提供 [Flash 30 工作流](release/Omni2_flash30_lite_workflow.zip?raw=true)。切换时选择对应的扩散权重，其他文件共用。
 
 > [!IMPORTANT]
 > **重磅预告｜单步 1080p Refiner 即将上线。** 一步细化首采视频，输出 1080p。
 
-## 选择工作流
-
-| 推荐顺序 | 下载工作流 JSON | 采样 | 扩散模型单文件 |
-|---|---|---:|---:|
-| 1 · **Flash 3** | [双图参考](release/Omni2_flash3_lite_workflow.zip?raw=true) | 3 步 | 20.00 GiB |
-| 2 · **Flash 30** | [双图参考](release/Omni2_flash30_lite_workflow.zip?raw=true) | 30 步 | 23.78 GiB |
-
-两版共用参考图、提示词、Qwen 编码器和音视频 VAE。Flash 采用 W8A8 主干投影、BF16 低秩分支和固定时间步 AdaLN 查表。Lite 单文件包含主干和配套投影。切换版本时用对应的工作流和权重。
-
-如果这个工作流对你有帮助，欢迎在[项目首页](../../)点亮 **Star**。
-
 ## 安装和路径
 
-1. 下载并解压[安装包](release/Omni2_Flash_ComfyUI.zip?raw=true)，将包内的 `custom_nodes`、`input`、`user` 合并到 ComfyUI 根目录。包中已放好两张示例图和两套工作流。
-2. 按[权重清单](WEIGHTS.md)准备 Flash 3 扩散模型和三个共用文件。已装过 1.0 的用户可复用同名编码器、Light VAE 和音频 VAE。
-3. 重启 ComfyUI，打开工作流面板中的 `omni2_flash3_lite_reference`，点击**运行**。也可以直接拖入[工作流 JSON](workflows/omni2_flash3_lite_reference.json)。输出位于 `output/video/Omni2`。
+1. 解压所选安装包，将 `custom_nodes`、`input`、`user` 合并到 ComfyUI 根目录。保留已有工作流。
+2. 按[权重清单](WEIGHTS.md)下载对应扩散模型、Qwen 和 Light VAE。Base 8 已集成 8 步蒸馏权重。Flash 另需音频 VAE。
+3. 重启 ComfyUI，在工作流面板打开 `omni2_base8_race_4s` 或 `omni2_flash3_lite_reference`，点击**运行**。输出位于 `output/video/Omni2`。
 
-### 换成你的镜头
+**安装时先看显存。** 解压后，在 ComfyUI 根目录用运行它的 Python 执行下面的命令，查看每张可见显卡的总显存和空闲显存。
+
+```bash
+python custom_nodes/ComfyUI-LynnReal-Omni2-Native/check_gpu.py
+```
+
+先用默认显存管理。超过 24 GiB 时，节点根据实际余量放大投影分块，空间充足时一次计算全部查询。24 GiB 及以下每次最多处理 8192 行查询。两种路径都保留全部键值。Agent 可加 `--json` 读取检测结果。
+
+### Flash · 换成你的镜头
 
 | Picture 1 · 甲兽与平台 | Picture 2 · 直升机 |
 |---|---|
@@ -42,7 +76,7 @@
 
 替换两张图片，按图号修改提示词，用文字描述运镜。要先试短片，将 **Duration · seconds** 改成 5。示例种子为 777。保留对应步数、Euler、simple、denoise 1.0、视频偏移 12 与音频偏移 3。
 
-### 4090 实测
+### Flash · 4090 实测
 
 单张 48 GB 版 RTX 4090，1792 × 768，双图参考。全程从提交算到保存，进程峰值由 NVML 约每 0.1 秒采样。
 
@@ -55,11 +89,15 @@
 
 四次运行均限制 PyTorch 分配量为 22 GiB。Flash 3 两条及 Flash 30 的 5 秒样例向工作流报告 24 GiB 总量。Flash 30 的 15 秒样例设置 26 GiB 显存预留，使用去重前的查表文件，展开后的向量与发布版逐值一致。缓存和卸载状态会影响总耗时与峰值。
 
-测试环境为 Linux、Python 3.12、PyTorch 2.7.1 + CUDA 12.6，主程序版本 0.35.0（`29dcf48d`）。24 GiB 显存配置可用 `--disable-dynamic-vram --disable-cuda-malloc --reserve-vram 2`，并设置 `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True`。预留足够系统内存用于模型卸载。
+测试环境为 Linux、Python 3.12、PyTorch 2.7.1 + CUDA 12.6，主程序版本 0.35.0（`29dcf48d`）。24 GiB 显卡遇到显存不足时可临时加上 `--disable-dynamic-vram --disable-cuda-malloc --reserve-vram 2`，并设置 `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True`。预留足够系统内存用于模型卸载。
 
 [API 工作流](workflows/api) · [白模渲染、原生脚本桥接与 1080p 二采](BRIDGE_zh-CN.md) · [全部下载](release/README.md)
 
 ## TODO
 
-- [ ] Base 8 · 8 步蒸馏版原生工作流
+- [x] Base 8 · 首帧与白模参考生成
 - [ ] Base 30 · 30 步原生工作流
+
+喜欢这个工作流，欢迎在[项目首页](../../)点亮 **Star**。
+
+*GitHub / HF · 2026-12-13 14:56 UTC+8 快照 · snapshot*

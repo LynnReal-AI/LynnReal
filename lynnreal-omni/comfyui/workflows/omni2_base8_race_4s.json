@@ -1,0 +1,1410 @@
+{
+  "last_node_id": 314,
+  "last_link_id": 25,
+  "nodes": [
+    {
+      "id": 301,
+      "type": "LynnRealOmni2LiteLoader",
+      "title": "Base 8 · Lite + distillation",
+      "pos": [
+        40,
+        120
+      ],
+      "size": [
+        470,
+        95
+      ],
+      "order": 0,
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "unet_name",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "unet_name"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            10
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LynnRealOmni2LiteLoader"
+      },
+      "widgets_values": [
+        "omni2_base8_lite.safetensors"
+      ],
+      "widgets_values_named": {
+        "unet_name": "omni2_base8_lite.safetensors"
+      },
+      "color": "#294667",
+      "bgcolor": "#222933"
+    },
+    {
+      "id": 128,
+      "type": "CLIPLoader",
+      "title": "Qwen3-VL · first image + text",
+      "pos": [
+        40,
+        360
+      ],
+      "size": [
+        470,
+        145
+      ],
+      "order": 1,
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "clip_name",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "clip_name"
+          }
+        },
+        {
+          "name": "type",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "type"
+          }
+        },
+        {
+          "name": "device",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "device"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "CLIP",
+          "type": "CLIP",
+          "links": [
+            5
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "CLIPLoader"
+      },
+      "widgets_values": [
+        "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+        "minimax",
+        "default"
+      ],
+      "widgets_values_named": {
+        "clip_name": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+        "type": "minimax",
+        "device": "default"
+      },
+      "color": "#294667",
+      "bgcolor": "#222933"
+    },
+    {
+      "id": 302,
+      "type": "LynnRealOmni2LightVAE",
+      "title": "Light Video VAE · 26 blocks",
+      "pos": [
+        40,
+        645
+      ],
+      "size": [
+        470,
+        100
+      ],
+      "order": 2,
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "vae_name",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "vae_name"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "VAE",
+          "type": "VAE",
+          "links": [
+            3,
+            9,
+            21
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LynnRealOmni2LightVAE"
+      },
+      "widgets_values": [
+        "lynnreal_omni_light_vae_fp16.safetensors"
+      ],
+      "widgets_values_named": {
+        "vae_name": "lynnreal_omni_light_vae_fp16.safetensors"
+      },
+      "color": "#294667",
+      "bgcolor": "#222933"
+    },
+    {
+      "id": 310,
+      "type": "LoadVideo",
+      "title": "Structure · 赛车白模",
+      "pos": [
+        625,
+        140
+      ],
+      "size": [
+        450,
+        365
+      ],
+      "order": 3,
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "file",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "file"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "VIDEO",
+          "type": "VIDEO",
+          "links": [
+            1
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadVideo"
+      },
+      "widgets_values": [
+        "race_whitebox.mp4"
+      ],
+      "widgets_values_named": {
+        "file": "race_whitebox.mp4"
+      },
+      "color": "#275454",
+      "bgcolor": "#222933"
+    },
+    {
+      "id": 137,
+      "type": "LoadImage",
+      "title": "First frame · 外观与首帧",
+      "pos": [
+        1110,
+        140
+      ],
+      "size": [
+        390,
+        355
+      ],
+      "order": 4,
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "image"
+          }
+        },
+        {
+          "name": "upload",
+          "type": "IMAGEUPLOAD",
+          "link": null,
+          "widget": {
+            "name": "upload"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            8
+          ]
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "race_first.png",
+        "image"
+      ],
+      "widgets_values_named": {
+        "image": "race_first.png",
+        "upload": "image"
+      },
+      "color": "#275454",
+      "bgcolor": "#222933"
+    },
+    {
+      "id": 311,
+      "type": "LynnRealOmni2StructureFrames",
+      "title": "Whitebox · align to 24 fps",
+      "pos": [
+        625,
+        630
+      ],
+      "size": [
+        450,
+        162
+      ],
+      "order": 5,
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "link": 1
+        },
+        {
+          "name": "width",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "width"
+          }
+        },
+        {
+          "name": "height",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "height"
+          }
+        },
+        {
+          "name": "seconds",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "seconds"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "pixels",
+          "type": "IMAGE",
+          "links": [
+            2
+          ]
+        },
+        {
+          "name": "output_frames",
+          "type": "INT",
+          "links": [
+            7,
+            23
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LynnRealOmni2StructureFrames"
+      },
+      "widgets_values": [
+        1024,
+        576,
+        4.0
+      ],
+      "widgets_values_named": {
+        "width": 1024,
+        "height": 576,
+        "seconds": 4.0
+      },
+      "color": "#275454",
+      "bgcolor": "#222933"
+    },
+    {
+      "id": 312,
+      "type": "VAEEncode",
+      "title": "VAE Encode · structure only",
+      "pos": [
+        675,
+        850
+      ],
+      "size": [
+        350,
+        90
+      ],
+      "order": 6,
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "pixels",
+          "type": "IMAGE",
+          "link": 2
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 3
+        }
+      ],
+      "outputs": [
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            4
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VAEEncode"
+      },
+      "widgets_values": [],
+      "widgets_values_named": {},
+      "color": "#275454",
+      "bgcolor": "#222933"
+    },
+    {
+      "id": 138,
+      "type": "PrimitiveStringMultiline",
+      "title": "Prompt · 隧道追车 4s",
+      "pos": [
+        625,
+        1010
+      ],
+      "size": [
+        875,
+        390
+      ],
+      "order": 7,
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "value",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "value"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "links": [
+            6
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PrimitiveStringMultiline"
+      },
+      "widgets_values": [
+        "subject_definitions:\n<Picture 1> is the first frame of [Shot 1] and the photographic look of the entire night race.\n<Video 1> is the whitebox guide for the moving camera, framing, road layout, vehicle trajectories and timing.\n<Subject 1> is the gunmetal wide-body supercar from <Picture 1> following the winged car in <Video 1>. It has a black fixed rear wing on two uprights, dark rear glass, a continuous horizontal red LED bar with vertical ends, electric cyan rim rings, a black diffuser and two central exhaust tips.\n\nsummary:\n[keyframe completion + reference generation] Start exactly on <Picture 1>. In one uninterrupted ground-level rear chase shot, follow <Subject 1> along the path in <Video 1> as it rockets out of a tunnel and threads between two rivals.\n\nretention_analysis:\n<Picture 1> ([Shot 1] first frame): fully_preserved - opening composition, car design, wet surfaces, deep blue-black shadows and warm highlights.\n<Video 1> (camera, composition and movement): fully_preserved - follow the wing and rear of the same car, preserving relative speed, changes in distance and the timing of each pass.\n<Video 1> (surface appearance): partially_preserved - retain the road and building volumes, rendering them as a real illuminated metropolis at night.\n<Subject 1> (appears in [Shot 1]): fully_preserved - maintain its silhouette, width, wheel lighting, taillight geometry, wing and metal finish.\n\ndetailed_description:\nLive-action luxury automotive cinematography on an ARRI Alexa 35 with a 24 mm lens at T2.8 and a 360-degree shutter. An ACES film curve holds detail in dark teal shadows against amber pools of light, with fine 35 mm grain, slight edge fringing and restrained horizontal flare.\n[Shot 1] Open on <Picture 1> inside a long arched tunnel. The camera skims the wet asphalt just behind and slightly to the left of <Subject 1>. Its rear three-quarter view fills the lower right. A charcoal-red racer streaks ahead on the left, a gold coupe is ahead to the right and a smaller car recedes toward the glowing exit. The framing follows <Video 1> continuously. The camera matches the gunmetal car's speed, keeping the wing and metalwork sharp as lane stripes rush outward below the lens. Small road vibrations and slight focus breathing give the tracking rig weight. Cold 6500 K lights rake the roof, wing and rear deck at forty-five degrees. Each lamp draws a hard moving glint. The walls sit a stop under, the red LED runs two stops hot with a pink-white core, and reflected red fills the rear recess and streams down the wet road. The engine growl reverberates off concrete.\nJust before two seconds, the bright tunnel mouth expands past the edges of frame. White backlight outlines the car through thin mist. The sound opens up as the chase spills onto an elevated city freeway between towers. Sodium lamps paint amber pools across the asphalt. Neon windows and green overhead signs sweep backward in streaks. The hero car shifts toward the middle of the frame, closing rapidly on two rivals. From three to four seconds it drives straight through their narrowing gap. The right-hand car flashes out past the right edge first, then the dark racer sweeps down the left edge in a long streak. Two quick rushes of air ride over the rising engine. The four-second shot ends in motion with the rear of the gunmetal car clear against the open road.\n\noverall_soundscape:\nOne continuous acceleration, resonant in the tunnel, then open-air tire hiss on wet asphalt and brief Doppler sweeps from passing cars. No speech.\n\nnon_diegetic_music:\nNone.\n"
+      ],
+      "widgets_values_named": {
+        "value": "subject_definitions:\n<Picture 1> is the first frame of [Shot 1] and the photographic look of the entire night race.\n<Video 1> is the whitebox guide for the moving camera, framing, road layout, vehicle trajectories and timing.\n<Subject 1> is the gunmetal wide-body supercar from <Picture 1> following the winged car in <Video 1>. It has a black fixed rear wing on two uprights, dark rear glass, a continuous horizontal red LED bar with vertical ends, electric cyan rim rings, a black diffuser and two central exhaust tips.\n\nsummary:\n[keyframe completion + reference generation] Start exactly on <Picture 1>. In one uninterrupted ground-level rear chase shot, follow <Subject 1> along the path in <Video 1> as it rockets out of a tunnel and threads between two rivals.\n\nretention_analysis:\n<Picture 1> ([Shot 1] first frame): fully_preserved - opening composition, car design, wet surfaces, deep blue-black shadows and warm highlights.\n<Video 1> (camera, composition and movement): fully_preserved - follow the wing and rear of the same car, preserving relative speed, changes in distance and the timing of each pass.\n<Video 1> (surface appearance): partially_preserved - retain the road and building volumes, rendering them as a real illuminated metropolis at night.\n<Subject 1> (appears in [Shot 1]): fully_preserved - maintain its silhouette, width, wheel lighting, taillight geometry, wing and metal finish.\n\ndetailed_description:\nLive-action luxury automotive cinematography on an ARRI Alexa 35 with a 24 mm lens at T2.8 and a 360-degree shutter. An ACES film curve holds detail in dark teal shadows against amber pools of light, with fine 35 mm grain, slight edge fringing and restrained horizontal flare.\n[Shot 1] Open on <Picture 1> inside a long arched tunnel. The camera skims the wet asphalt just behind and slightly to the left of <Subject 1>. Its rear three-quarter view fills the lower right. A charcoal-red racer streaks ahead on the left, a gold coupe is ahead to the right and a smaller car recedes toward the glowing exit. The framing follows <Video 1> continuously. The camera matches the gunmetal car's speed, keeping the wing and metalwork sharp as lane stripes rush outward below the lens. Small road vibrations and slight focus breathing give the tracking rig weight. Cold 6500 K lights rake the roof, wing and rear deck at forty-five degrees. Each lamp draws a hard moving glint. The walls sit a stop under, the red LED runs two stops hot with a pink-white core, and reflected red fills the rear recess and streams down the wet road. The engine growl reverberates off concrete.\nJust before two seconds, the bright tunnel mouth expands past the edges of frame. White backlight outlines the car through thin mist. The sound opens up as the chase spills onto an elevated city freeway between towers. Sodium lamps paint amber pools across the asphalt. Neon windows and green overhead signs sweep backward in streaks. The hero car shifts toward the middle of the frame, closing rapidly on two rivals. From three to four seconds it drives straight through their narrowing gap. The right-hand car flashes out past the right edge first, then the dark racer sweeps down the left edge in a long streak. Two quick rushes of air ride over the rising engine. The four-second shot ends in motion with the rear of the gunmetal car clear against the open road.\n\noverall_soundscape:\nOne continuous acceleration, resonant in the tunnel, then open-air tire hiss on wet asphalt and brief Doppler sweeps from passing cars. No speech.\n\nnon_diegetic_music:\nNone.\n"
+      },
+      "color": "#275454",
+      "bgcolor": "#222933"
+    },
+    {
+      "id": 313,
+      "type": "LynnRealOmni2FirstFrameStructure",
+      "title": "Base 8 · First frame + whitebox",
+      "pos": [
+        1125,
+        645
+      ],
+      "size": [
+        375,
+        240
+      ],
+      "order": 8,
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "structure",
+          "type": "LATENT",
+          "link": 4
+        },
+        {
+          "name": "clip",
+          "type": "CLIP",
+          "link": 5
+        },
+        {
+          "name": "prompt",
+          "type": "STRING",
+          "link": 6
+        },
+        {
+          "name": "output_frames",
+          "type": "INT",
+          "link": 7
+        },
+        {
+          "name": "first_frame",
+          "type": "IMAGE",
+          "link": 8
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 9
+        },
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 10
+        }
+      ],
+      "outputs": [
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "links": [
+            13
+          ]
+        },
+        {
+          "name": "empty_av",
+          "type": "LATENT",
+          "links": [
+            19
+          ]
+        },
+        {
+          "name": "render_model",
+          "type": "MODEL",
+          "links": [
+            11
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LynnRealOmni2FirstFrameStructure"
+      },
+      "widgets_values": [],
+      "widgets_values_named": {},
+      "color": "#275454",
+      "bgcolor": "#222933"
+    },
+    {
+      "id": 207,
+      "type": "MiniMaxH3SigmaShift",
+      "title": "H3 · video / audio shift",
+      "pos": [
+        1600,
+        120
+      ],
+      "size": [
+        330,
+        120
+      ],
+      "order": 9,
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 11
+        },
+        {
+          "name": "shift_video",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "shift_video"
+          }
+        },
+        {
+          "name": "shift_audio",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "shift_audio"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            12,
+            14
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "MiniMaxH3SigmaShift"
+      },
+      "widgets_values": [
+        12.0,
+        3.0
+      ],
+      "widgets_values_named": {
+        "shift_video": 12.0,
+        "shift_audio": 3.0
+      },
+      "color": "#51416c",
+      "bgcolor": "#222933"
+    },
+    {
+      "id": 129,
+      "type": "LynnRealOmni2StructureNoise",
+      "title": "Whitebox · packed noise",
+      "pos": [
+        1600,
+        340
+      ],
+      "size": [
+        330,
+        105
+      ],
+      "order": 10,
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "noise_seed",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "noise_seed"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "NOISE",
+          "type": "NOISE",
+          "links": [
+            15
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LynnRealOmni2StructureNoise"
+      },
+      "widgets_values": [
+        20261209,
+        "fixed"
+      ],
+      "widgets_values_named": {
+        "noise_seed": 20261209,
+        "control_after_generate": "fixed"
+      },
+      "color": "#51416c",
+      "bgcolor": "#222933"
+    },
+    {
+      "id": 126,
+      "type": "BasicGuider",
+      "title": "Basic Guider",
+      "pos": [
+        1600,
+        550
+      ],
+      "size": [
+        330,
+        85
+      ],
+      "order": 11,
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 12
+        },
+        {
+          "name": "conditioning",
+          "type": "CONDITIONING",
+          "link": 13
+        }
+      ],
+      "outputs": [
+        {
+          "name": "GUIDER",
+          "type": "GUIDER",
+          "links": [
+            16
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "BasicGuider"
+      },
+      "widgets_values": [],
+      "widgets_values_named": {},
+      "color": "#51416c",
+      "bgcolor": "#222933"
+    },
+    {
+      "id": 123,
+      "type": "KSamplerSelect",
+      "title": "KSampler Select",
+      "pos": [
+        1600,
+        750
+      ],
+      "size": [
+        330,
+        75
+      ],
+      "order": 12,
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "sampler_name",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "sampler_name"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "SAMPLER",
+          "type": "SAMPLER",
+          "links": [
+            17
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "KSamplerSelect"
+      },
+      "widgets_values": [
+        "euler"
+      ],
+      "widgets_values_named": {
+        "sampler_name": "euler"
+      },
+      "color": "#51416c",
+      "bgcolor": "#222933"
+    },
+    {
+      "id": 124,
+      "type": "BasicScheduler",
+      "title": "Basic Scheduler · 8 steps",
+      "pos": [
+        1600,
+        960
+      ],
+      "size": [
+        330,
+        155
+      ],
+      "order": 13,
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 14
+        },
+        {
+          "name": "scheduler",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "scheduler"
+          }
+        },
+        {
+          "name": "steps",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "steps"
+          }
+        },
+        {
+          "name": "denoise",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "denoise"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "SIGMAS",
+          "type": "SIGMAS",
+          "links": [
+            18
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "BasicScheduler"
+      },
+      "widgets_values": [
+        "simple",
+        8,
+        1.0
+      ],
+      "widgets_values_named": {
+        "scheduler": "simple",
+        "steps": 8,
+        "denoise": 1.0
+      },
+      "color": "#51416c",
+      "bgcolor": "#222933"
+    },
+    {
+      "id": 125,
+      "type": "SamplerCustomAdvanced",
+      "title": "Sampler Custom Advanced",
+      "pos": [
+        2020,
+        505
+      ],
+      "size": [
+        365,
+        175
+      ],
+      "order": 14,
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "noise",
+          "type": "NOISE",
+          "link": 15
+        },
+        {
+          "name": "guider",
+          "type": "GUIDER",
+          "link": 16
+        },
+        {
+          "name": "sampler",
+          "type": "SAMPLER",
+          "link": 17
+        },
+        {
+          "name": "sigmas",
+          "type": "SIGMAS",
+          "link": 18
+        },
+        {
+          "name": "latent_image",
+          "type": "LATENT",
+          "link": 19
+        }
+      ],
+      "outputs": [
+        {
+          "name": "output",
+          "type": "LATENT",
+          "links": [
+            20
+          ]
+        },
+        {
+          "name": "denoised_output",
+          "type": "LATENT",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SamplerCustomAdvanced"
+      },
+      "widgets_values": [],
+      "widgets_values_named": {},
+      "color": "#51416c",
+      "bgcolor": "#222933"
+    },
+    {
+      "id": 122,
+      "type": "VAEDecode",
+      "title": "VAE Decode · video",
+      "pos": [
+        2500,
+        315
+      ],
+      "size": [
+        305,
+        90
+      ],
+      "order": 15,
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "samples",
+          "type": "LATENT",
+          "link": 20
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 21
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            22
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VAEDecode"
+      },
+      "widgets_values": [],
+      "widgets_values_named": {},
+      "color": "#66462e",
+      "bgcolor": "#222933"
+    },
+    {
+      "id": 314,
+      "type": "ImageFromBatch",
+      "title": "Trim to requested frames",
+      "pos": [
+        2500,
+        605
+      ],
+      "size": [
+        305,
+        125
+      ],
+      "order": 16,
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 22
+        },
+        {
+          "name": "batch_index",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "batch_index"
+          }
+        },
+        {
+          "name": "length",
+          "type": "INT",
+          "link": 23,
+          "widget": {
+            "name": "length"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            24
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ImageFromBatch"
+      },
+      "widgets_values": [
+        0,
+        96
+      ],
+      "widgets_values_named": {
+        "batch_index": 0,
+        "length": 96
+      },
+      "color": "#66462e",
+      "bgcolor": "#222933"
+    },
+    {
+      "id": 130,
+      "type": "CreateVideo",
+      "title": "Create Video · silent",
+      "pos": [
+        2920,
+        315
+      ],
+      "size": [
+        465,
+        190
+      ],
+      "order": 17,
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 24
+        },
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "link": null
+        },
+        {
+          "name": "fps",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "fps"
+          }
+        },
+        {
+          "name": "bit_depth",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "bit_depth"
+          }
+        },
+        {
+          "name": "color_space",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "color_space"
+          }
+        },
+        {
+          "name": "codec",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "codec"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "VIDEO",
+          "type": "VIDEO",
+          "links": [
+            25
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "CreateVideo"
+      },
+      "widgets_values": [
+        24,
+        8,
+        "sRGB",
+        "none"
+      ],
+      "widgets_values_named": {
+        "fps": 24,
+        "bit_depth": 8,
+        "color_space": "sRGB",
+        "codec": "none"
+      },
+      "color": "#305441",
+      "bgcolor": "#222933"
+    },
+    {
+      "id": 92,
+      "type": "SaveVideo",
+      "title": "Save Video · Base 8 whitebox",
+      "pos": [
+        2920,
+        650
+      ],
+      "size": [
+        465,
+        415
+      ],
+      "order": 18,
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "link": 25
+        },
+        {
+          "name": "filename_prefix",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "filename_prefix"
+          }
+        },
+        {
+          "name": "format",
+          "type": "COMFY_DYNAMICCOMBO_V3",
+          "link": null,
+          "widget": {
+            "name": "format"
+          }
+        },
+        {
+          "name": "format.codec",
+          "type": "COMFY_DYNAMICCOMBO_V3",
+          "link": null,
+          "widget": {
+            "name": "format.codec"
+          }
+        },
+        {
+          "name": "codec",
+          "type": "COMFY_DYNAMICCOMBO_V3",
+          "link": null,
+          "widget": {
+            "name": "codec"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SaveVideo"
+      },
+      "widgets_values": [
+        "video/Omni2/race_4s",
+        "auto",
+        "auto",
+        "auto"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "video/Omni2/race_4s",
+        "format": "auto",
+        "format.codec": "auto",
+        "codec": "auto"
+      },
+      "color": "#305441",
+      "bgcolor": "#222933"
+    }
+  ],
+  "links": [
+    [
+      1,
+      310,
+      0,
+      311,
+      0,
+      "VIDEO"
+    ],
+    [
+      2,
+      311,
+      0,
+      312,
+      0,
+      "IMAGE"
+    ],
+    [
+      3,
+      302,
+      0,
+      312,
+      1,
+      "VAE"
+    ],
+    [
+      4,
+      312,
+      0,
+      313,
+      0,
+      "LATENT"
+    ],
+    [
+      5,
+      128,
+      0,
+      313,
+      1,
+      "CLIP"
+    ],
+    [
+      6,
+      138,
+      0,
+      313,
+      2,
+      "STRING"
+    ],
+    [
+      7,
+      311,
+      1,
+      313,
+      3,
+      "INT"
+    ],
+    [
+      8,
+      137,
+      0,
+      313,
+      4,
+      "IMAGE"
+    ],
+    [
+      9,
+      302,
+      0,
+      313,
+      5,
+      "VAE"
+    ],
+    [
+      10,
+      301,
+      0,
+      313,
+      6,
+      "MODEL"
+    ],
+    [
+      11,
+      313,
+      2,
+      207,
+      0,
+      "MODEL"
+    ],
+    [
+      12,
+      207,
+      0,
+      126,
+      0,
+      "MODEL"
+    ],
+    [
+      13,
+      313,
+      0,
+      126,
+      1,
+      "CONDITIONING"
+    ],
+    [
+      14,
+      207,
+      0,
+      124,
+      0,
+      "MODEL"
+    ],
+    [
+      15,
+      129,
+      0,
+      125,
+      0,
+      "NOISE"
+    ],
+    [
+      16,
+      126,
+      0,
+      125,
+      1,
+      "GUIDER"
+    ],
+    [
+      17,
+      123,
+      0,
+      125,
+      2,
+      "SAMPLER"
+    ],
+    [
+      18,
+      124,
+      0,
+      125,
+      3,
+      "SIGMAS"
+    ],
+    [
+      19,
+      313,
+      1,
+      125,
+      4,
+      "LATENT"
+    ],
+    [
+      20,
+      125,
+      0,
+      122,
+      0,
+      "LATENT"
+    ],
+    [
+      21,
+      302,
+      0,
+      122,
+      1,
+      "VAE"
+    ],
+    [
+      22,
+      122,
+      0,
+      314,
+      0,
+      "IMAGE"
+    ],
+    [
+      23,
+      311,
+      1,
+      314,
+      2,
+      "INT"
+    ],
+    [
+      24,
+      314,
+      0,
+      130,
+      0,
+      "IMAGE"
+    ],
+    [
+      25,
+      130,
+      0,
+      92,
+      0,
+      "VIDEO"
+    ]
+  ],
+  "groups": [
+    {
+      "id": 1,
+      "title": "01   Models",
+      "bounding": [
+        10,
+        10,
+        530,
+        820
+      ],
+      "color": "#294667",
+      "font_size": 26,
+      "flags": {}
+    },
+    {
+      "id": 2,
+      "title": "02   First frame   +   VAE whitebox",
+      "bounding": [
+        585,
+        10,
+        955,
+        1440
+      ],
+      "color": "#275454",
+      "font_size": 26,
+      "flags": {}
+    },
+    {
+      "id": 3,
+      "title": "03   Base 8   /   Sampling",
+      "bounding": [
+        1565,
+        10,
+        855,
+        1180
+      ],
+      "color": "#51416c",
+      "font_size": 26,
+      "flags": {}
+    },
+    {
+      "id": 4,
+      "title": "04   Decode",
+      "bounding": [
+        2460,
+        190,
+        385,
+        625
+      ],
+      "color": "#66462e",
+      "font_size": 26,
+      "flags": {}
+    },
+    {
+      "id": 5,
+      "title": "05   Output",
+      "bounding": [
+        2880,
+        190,
+        550,
+        940
+      ],
+      "color": "#305441",
+      "font_size": 26,
+      "flags": {}
+    }
+  ],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.4,
+      "offset": [
+        50,
+        55
+      ]
+    }
+  },
+  "version": 0.4
+}

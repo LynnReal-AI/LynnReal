@@ -12,7 +12,7 @@
   <a href="#papers-and-citations">Papers and citations</a>
 </p>
 
-**[ComfyUI · Start with Flash 3](lynnreal-omni/comfyui/README.md)** · Generate H3-based video and stereo audio in just 3 steps. [Watch the 15-second output](lynnreal-omni/comfyui/examples/demo/deepsea_flash3_15s.mp4?raw=true) · [Get workflows](lynnreal-omni/comfyui/release/README.md) · One-step 1080p Refiner coming soon.
+**[Native ComfyUI workflows](lynnreal-omni/comfyui/README.md)** · [Base 8 · High-fidelity whitebox rendering](lynnreal-omni/comfyui/examples/demo/race_base8_15s.mp4?raw=true) · [Flash 3 · Fast, detailed video with stereo sound](lynnreal-omni/comfyui/examples/demo/deepsea_flash3_15s.mp4?raw=true) · [Get the starters](lynnreal-omni/comfyui/release/README.md) · One-step 1080p Refiner coming soon.
 
 [Copy the agent install prompt](lynnreal-omni/comfyui/README.md#copy-this-to-your-agent)
 

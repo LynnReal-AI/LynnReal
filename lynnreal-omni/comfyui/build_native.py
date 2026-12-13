@@ -21,15 +21,12 @@ RECIPES = {"flash3": ("Flash 3",3), "flash30": ("Flash 30",30),
            "base": ("Base 30",30), "base8": ("Base 8 · LoRA",8)}
 
 
-def build(variant, lite=False):
-    label, steps = RECIPES[variant]
-    if lite:
-        label += " Lite"
+def graph_builder(ports):
     nodes, links, api = {}, [], {}
     colors = ["#294667","#275454","#51416c","#66462e","#305441"]
 
     def add(i, area, title, x, y, w, h, *values):
-        kind, ins, outs = PORTS[i]
+        kind, ins, outs = ports[i]
         inputs = [dict(name=k, type=t, link=None, **({"widget":{"name":k}} if widget else {}))
                   for k,t,widget in ins]
         outputs = [dict(name=k, type=t, links=[]) for k,t in outs]
@@ -52,6 +49,14 @@ def build(variant, lite=False):
         out["links"].append(link)
         api[str(dst)]["inputs"][name] = [str(src),slot]
 
+    return nodes, links, api, colors, add, wire
+
+
+def build(variant, lite=False):
+    label, steps = RECIPES[variant]
+    if lite:
+        label += " Lite"
+    nodes, links, api, colors, add, wire = graph_builder(PORTS)
     if lite:
         add(301,0,"Diffusion Model · "+label,40,120,500,95,"omni2_"+variant+"_lite.safetensors")
     else:

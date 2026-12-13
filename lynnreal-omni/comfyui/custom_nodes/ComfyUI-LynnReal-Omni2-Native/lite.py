@@ -12,7 +12,7 @@ import comfy.ldm.minimax.vae as h3vae
 import folder_paths
 from safetensors import safe_open
 
-from .streaming import streamed_block
+from .streaming import GIB, streamed_block
 
 
 class Clock:
@@ -87,6 +87,12 @@ def load_lite(path):
         state, model_options={"dtype":torch.bfloat16}, metadata=meta, disable_dynamic=True)
     if patcher is None:
         raise RuntimeError("This ComfyUI build needs MiniMax H3 support")
+    # H3 estimates memory from the flattened AV latent. Flash's compressed
+    # blocks and bounded projections need less workspace than the stock model.
+    device = patcher.load_device
+    if (meta["variant"].startswith("flash") and device.type == "cuda"
+            and comfy.model_management.get_total_memory(device) >= 39 * GIB):
+        patcher.model.memory_usage_factor = min(patcher.model.memory_usage_factor, 0.08)
     core = patcher.model.diffusion_model
     if not core.use_adaln_curves or len(tables)!=len(core.blocks)+1:
         raise ValueError("Unexpected H3 modulation layout")
@@ -97,11 +103,11 @@ def load_lite(path):
     for i, block in enumerate(core.blocks):
         prefix = f"blocks.{i}."
         lane = {name[len(prefix):]: pairs.pop(name) for name in list(pairs) if name.startswith(prefix)}
-        patcher.add_object_patch("diffusion_model."+prefix+"forward", streamed_block(block,lane))
+        patcher.add_object_patch("diffusion_model."+prefix+"forward", streamed_block(block,lane,trace=i == 0))
     for name, branch in pairs.items():
         layer = core.get_submodule(name)
         patcher.add_object_patch("diffusion_model."+name+".forward", projected(layer.forward, branch))
-    logging.info("Omni 2 Lite %s · %d modulation rows · chunked dense attention",meta["variant"],clock.length)
+    logging.info("Omni 2 Lite %s · %d modulation rows · adaptive dense attention",meta["variant"],clock.length)
     return patcher
 
 

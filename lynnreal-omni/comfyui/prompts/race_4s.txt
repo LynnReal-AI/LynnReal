@@ -1,0 +1,24 @@
+subject_definitions:
+<Picture 1> is the first frame of [Shot 1] and the photographic look of the entire night race.
+<Video 1> is the whitebox guide for the moving camera, framing, road layout, vehicle trajectories and timing.
+<Subject 1> is the gunmetal wide-body supercar from <Picture 1> following the winged car in <Video 1>. It has a black fixed rear wing on two uprights, dark rear glass, a continuous horizontal red LED bar with vertical ends, electric cyan rim rings, a black diffuser and two central exhaust tips.
+
+summary:
+[keyframe completion + reference generation] Start exactly on <Picture 1>. In one uninterrupted ground-level rear chase shot, follow <Subject 1> along the path in <Video 1> as it rockets out of a tunnel and threads between two rivals.
+
+retention_analysis:
+<Picture 1> ([Shot 1] first frame): fully_preserved - opening composition, car design, wet surfaces, deep blue-black shadows and warm highlights.
+<Video 1> (camera, composition and movement): fully_preserved - follow the wing and rear of the same car, preserving relative speed, changes in distance and the timing of each pass.
+<Video 1> (surface appearance): partially_preserved - retain the road and building volumes, rendering them as a real illuminated metropolis at night.
+<Subject 1> (appears in [Shot 1]): fully_preserved - maintain its silhouette, width, wheel lighting, taillight geometry, wing and metal finish.
+
+detailed_description:
+Live-action luxury automotive cinematography on an ARRI Alexa 35 with a 24 mm lens at T2.8 and a 360-degree shutter. An ACES film curve holds detail in dark teal shadows against amber pools of light, with fine 35 mm grain, slight edge fringing and restrained horizontal flare.
+[Shot 1] Open on <Picture 1> inside a long arched tunnel. The camera skims the wet asphalt just behind and slightly to the left of <Subject 1>. Its rear three-quarter view fills the lower right. A charcoal-red racer streaks ahead on the left, a gold coupe is ahead to the right and a smaller car recedes toward the glowing exit. The framing follows <Video 1> continuously. The camera matches the gunmetal car's speed, keeping the wing and metalwork sharp as lane stripes rush outward below the lens. Small road vibrations and slight focus breathing give the tracking rig weight. Cold 6500 K lights rake the roof, wing and rear deck at forty-five degrees. Each lamp draws a hard moving glint. The walls sit a stop under, the red LED runs two stops hot with a pink-white core, and reflected red fills the rear recess and streams down the wet road. The engine growl reverberates off concrete.
+Just before two seconds, the bright tunnel mouth expands past the edges of frame. White backlight outlines the car through thin mist. The sound opens up as the chase spills onto an elevated city freeway between towers. Sodium lamps paint amber pools across the asphalt. Neon windows and green overhead signs sweep backward in streaks. The hero car shifts toward the middle of the frame, closing rapidly on two rivals. From three to four seconds it drives straight through their narrowing gap. The right-hand car flashes out past the right edge first, then the dark racer sweeps down the left edge in a long streak. Two quick rushes of air ride over the rising engine. The four-second shot ends in motion with the rear of the gunmetal car clear against the open road.
+
+overall_soundscape:
+One continuous acceleration, resonant in the tunnel, then open-air tire hiss on wet asphalt and brief Doppler sweeps from passing cars. No speech.
+
+non_diegetic_music:
+None.

@@ -1,5 +1,6 @@
 """Bound temporary activations without pruning attention keys or changing the FFN."""
 from contextlib import contextmanager
+import logging
 
 import torch
 import torch.nn.functional as F
@@ -9,6 +10,36 @@ from comfy.ldm.minimax.model import _mod_scale_shift, _mod_gate
 from comfy.quant_ops import ck
 
 ROWS = 8192
+GIB = 1 << 30
+
+
+def full_query_budget(total, available, output_bytes):
+    # Reserve room for the attention output, kernel workspace and the next
+    # projection. A 24 GiB card always stays on the bounded path.
+    return total > 24 * GIB and available >= 2 * output_bytes + 3 * GIB
+
+
+def dense_attention(q, k, v):
+    if q.is_cuda:
+        from torch.nn.attention import SDPBackend, sdpa_kernel
+        with sdpa_kernel([SDPBackend.FLASH_ATTENTION, SDPBackend.EFFICIENT_ATTENTION]):
+            return F.scaled_dot_product_attention(q, k, v)
+    return F.scaled_dot_product_attention(q, k, v)
+
+
+def attention_output(q, k, v):
+    if not q.is_cuda or q.shape[2] <= ROWS:
+        return None
+    total = mm.get_total_memory(q.device)
+    if total <= 24 * GIB:
+        return None
+    free = mm.get_free_memory(q.device) - mm.extra_reserved_memory()
+    if full_query_budget(total, free, q.numel() * q.element_size()):
+        try:
+            return dense_attention(q, k, v)
+        except torch.cuda.OutOfMemoryError:
+            logging.info("Omni 2: retrying attention with tiled queries")
+    return None
 
 
 @contextmanager
@@ -33,9 +64,24 @@ def staged(layer, x, branches):
         yield apply
 
 
-def windows(segments, length):
-    for first in range(0, length, ROWS):
-        stop = min(first + ROWS, length)
+def projection_rows(total, available, length, hidden, width, element_size):
+    """Size projection and SwiGLU tiles independently of the attention backend."""
+    if total <= 24 * GIB:
+        return ROWS
+    # Leave room for the persistent QKV buffer, cast weights and workspaces.
+    room = available - 3 * length * hidden * element_size - 3 * GIB
+    # Include both branches of the low-rank update and the gated intermediate.
+    per_row = (3 * width + 4 * hidden) * element_size
+    limit = min(room // per_row, (2**31 - 1) // width)
+    size = ROWS
+    while size < length and size * 2 <= limit:
+        size *= 2
+    return size
+
+
+def windows(segments, length, rows):
+    for first in range(0, length, rows):
+        stop = min(first + rows, length)
         local = []
         for a,b,idx in segments:
             lo, hi = max(a,first), min(b,stop)
@@ -46,7 +92,7 @@ def windows(segments, length):
         yield slice(first,stop), local
 
 
-def streamed_block(block, pairs):
+def streamed_block(block, pairs, trace=False):
     """Pack QKV in tiles. Read all keys/values for each query tile, then update the residual."""
     attn = block.attn
 
@@ -54,9 +100,16 @@ def streamed_block(block, pairs):
         if attention is not None:
             raise ValueError("Use the full workflow for external attention replacements")
         sa, ca, ga, sm, cm, gm = block.adaln_proj(t_emb)
-        spans = list(windows(mod_segments,len(x)))
+        rows = ROWS
+        if x.is_cuda and len(x) > ROWS:
+            total = mm.get_total_memory(x.device)
+            if total > 24 * GIB:
+                free = mm.get_free_memory(x.device) - mm.extra_reserved_memory()
+                width = max(block.mlp.fc1.out_features, attn.qkv_proj.out_features)
+                rows = projection_rows(total, free, len(x), x.shape[1], width, x.element_size())
+        spans = list(windows(mod_segments,len(x),rows))
         h, d = attn.heads, attn.head_dim
-        qkv = x.new_empty((len(x),3,h,d))
+        qkv = x.new_empty((len(x),3,h,d)) if len(spans) > 1 else None
         qw = mm.cast_to(attn.q_norm.weight, device=x.device)
         kw = mm.cast_to(attn.k_norm.weight, device=x.device)
         with staged(attn.qkv_proj, x, pairs.get("attn.qkv_proj",())) as project:
@@ -66,22 +119,25 @@ def streamed_block(block, pairs):
                 q,k,_ = buf.unbind(1)
                 ck.rms_rope_split_half_(q[None], k[None], rope_freqs[:,span], qw, kw,
                                         epsilon=attn.q_norm.eps, rot_dim=rope_freqs.shape[-3]*2)
-                qkv[span].copy_(buf)
+                if qkv is None:
+                    qkv = buf
+                else:
+                    qkv[span].copy_(buf)
                 del buf,q,k,_,z
         del project
         # Avoid an S x S score matrix and a second full QKV allocation.
         q,k,v = [part.transpose(0,1)[None] for part in qkv.unbind(1)]
         with staged(attn.out_proj, x, pairs.get("attn.out_proj",())) as project:
-            for span, seg in spans:
-                if x.is_cuda:
-                    from torch.nn.attention import SDPBackend, sdpa_kernel
-                    with sdpa_kernel([SDPBackend.FLASH_ATTENTION, SDPBackend.EFFICIENT_ATTENTION]):
-                        o = F.scaled_dot_product_attention(q[:,:,span], k, v)
-                else:
-                    o = F.scaled_dot_product_attention(q[:,:,span], k, v)
+            full = attention_output(q, k, v)
+            if trace:
+                logging.info("Omni 2: %d tokens, query rows %d, projection rows %d", len(x),
+                             len(x) if full is not None else min(ROWS,len(x)), min(rows,len(x)))
+            outputs = windows(mod_segments,len(x),ROWS) if full is None and rows > ROWS else spans
+            for span, seg in outputs:
+                o = full[:,:,span] if full is not None else dense_attention(q[:,:,span],k,v)
                 _mod_gate(x[span], ga, project(o.transpose(1,2).reshape(-1,h*d)), seg)
                 del o
-        del q,k,v,qkv,project
+        del q,k,v,qkv,project,full
         with staged(block.mlp.fc1, x, pairs.get("mlp.fc1",())) as up, \
              staged(block.mlp.fc2, x, pairs.get("mlp.fc2",())) as down:
             for span, seg in spans:

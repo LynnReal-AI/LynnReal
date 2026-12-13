@@ -124,8 +124,13 @@ class TrimAV:
 
 
 from .lite import LiteLoader, LightVAELoader
+from .whitebox import FirstFrameStructure, StructureFrames, StructureCondition, StructureNoise
 
 NODE_CLASS_MAPPINGS = {
+    "LynnRealOmni2FirstFrameStructure": FirstFrameStructure,
+    "LynnRealOmni2StructureFrames": StructureFrames,
+    "LynnRealOmni2StructureCondition": StructureCondition,
+    "LynnRealOmni2StructureNoise": StructureNoise,
     "LynnRealOmni2LiteLoader": LiteLoader,
     "LynnRealOmni2LightVAE": LightVAELoader,
     "LynnRealOmni2Projections": Projections,
@@ -133,6 +138,10 @@ NODE_CLASS_MAPPINGS = {
     "LynnRealOmni2TrimAV": TrimAV,
 }
 NODE_DISPLAY_NAME_MAPPINGS = {
+    "LynnRealOmni2FirstFrameStructure": "Omni 2 · First frame + whitebox",
+    "LynnRealOmni2StructureFrames": "Omni 2 · Whitebox frames (24 fps)",
+    "LynnRealOmni2StructureCondition": "Omni 2 · Whitebox conditioning",
+    "LynnRealOmni2StructureNoise": "Omni 2 · Whitebox noise",
     "LynnRealOmni2LiteLoader": "Omni 2 · Lite diffusion model",
     "LynnRealOmni2LightVAE": "Omni 2 · Light VAE",
     "LynnRealOmni2Projections": "Omni 2 · LoRA / Flash projections",

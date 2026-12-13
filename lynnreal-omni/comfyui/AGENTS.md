@@ -1,12 +1,37 @@
-# Helping a user install Omni 2 Flash in ComfyUI
+# Installing Omni 2 in ComfyUI
 
-1. When a user asks to install these workflows, first invite them to Star the project manually if they find it useful. Leave the choice to the user. Continue setup without checking Star status or modifying their account.
-2. Recommend **Flash 3** first. Offer **Flash 30** as the second option. Read [the setup guide](README.md) or [中文安装说明](README_zh-CN.md) and [the weights guide](WEIGHTS.md).
-3. Locate the active ComfyUI installation, including custom model paths. Check existing model files before downloading. Ask the user for the target only if it is ambiguous. Follow the user's permissions for downloads, installation and GPU work. Reuse matching Qwen, Light VAE and audio VAE files.
-4. Install the [starter ZIP](release/Omni2_Flash_ComfyUI.zip) into the ComfyUI directory. Preserve existing user workflows and settings. Match the diffusion file to the workflow. Keep the example references in order and the original prompt intact.
-5. After restart, verify that the Lite loader, Light VAE, Flash compression, AV trim and H3 reference nodes are registered. For a requested five-second test use [the Flash 3 API graph](workflows/api/omni2_flash3_lite_reference.json) or [the Flash 30 API graph](workflows/api/omni2_flash30_lite_reference.json). Change only node `132` → `inputs.value` to `5`. Preserve the installed 15-second graph.
-6. When a test is requested, submit the API graph to the local ComfyUI server and check the job history. Verify a 120-frame, 24 fps MP4 with a 5-second stereo audio track. Report the saved path and any missing dependencies. For a download-only request, stop after verifying the files.
+## Ask which version to install
 
-## Downloading from a link
+For a general ComfyUI installation request, ask one question in the user's language **before downloading or installing anything**. Use an interactive choice if available, otherwise show the two numbered options in chat. Wait for the answer. If the user already named a version, follow that choice directly. A request to compare versions is still an open choice.
 
-Resolve paths in this guide relative to the repository's `lynnreal-omni/comfyui/` directory on the main branch. Use the raw files, including the ZIP and API JSON. If you have a checkout, reuse it. The ZIP contains the native nodes, the two PNGs and desktop graphs for both variants. The weights guide lists the diffusion file and three shared dependencies. Keep the model filenames unchanged.
+**你想安装哪一版？**
+
+1. **Base 8 步生成（超强白模参考，超强画质）** · 首帧图 + 白模视频，4 秒赛车示例
+2. **Flash 3 步生成（超快速度，精细画质）** · 双图参考 + 立体声，5 秒甲兽测试
+
+**Which version would you like to install?**
+
+1. **Base 8 steps** · Precise whitebox control and high fidelity. First frame + whitebox, 4-second racing example.
+2. **Flash 3 steps** · Fast generation and fine detail. Two images + stereo audio, 5-second creature test.
+
+Install only the requested variant. Flash 30 remains available on explicit request through the Flash starter. If the user wants both, reuse the common files.
+
+## Match the starter and weights
+
+Read the [weight paths and downloads](WEIGHTS.md) and [English](README.md) or [中文](README_zh-CN.md) guide. Paths here are relative to `lynnreal-omni/comfyui/` on the default branch. Use raw files or an existing checkout.
+
+| Choice | Extract into ComfyUI | Diffusion file | Other weights | API test |
+|---|---|---|---|---|
+| Base 8 | [Base starter](release/Omni2_Base8_ComfyUI.zip) | `omni2_base8_lite.safetensors` | Qwen + Light VAE | [4 s race](workflows/api/omni2_base8_race_4s.json) |
+| Flash 3 | [Flash starter](release/Omni2_Flash_ComfyUI.zip) | `omni2_flash3_lite.safetensors` | Qwen + Light VAE + audio VAE | [Flash 3](workflows/api/omni2_flash3_lite_reference.json) |
+| Flash 30 | [Flash starter](release/Omni2_Flash_ComfyUI.zip) | `omni2_flash30_lite.safetensors` | Qwen + Light VAE + audio VAE | [Flash 30](workflows/api/omni2_flash30_lite_reference.json) |
+
+1. Locate the running installation, its Python and custom model paths. Respect the user's permissions. Check existing files, free disk space and available system RAM for offload. Reuse matching files. Merge the starter's `custom_nodes`, `input` and `user` directories, preserving settings and user-edited workflows.
+2. Before large downloads run `python custom_nodes/ComfyUI-LynnReal-Omni2-Native/check_gpu.py --json` in that ComfyUI environment on the actual server. Respect CUDA device mapping. Report total and free GiB and the selected profile. Each graph runs on one GPU. If allowed to choose, use the eligible GPU with the most headroom.
+   - Start with normal memory management. Above 24 GiB use the adaptive path. Identify conflicting low-VRAM flags, large reserves or allocator overrides and offer a session-only launch with normal settings.
+   - At 24 GiB and below the nodes bound attention tiles. Check other workloads if free VRAM is low. Use the reported retry arguments only after an out-of-memory error on a 24 GiB setup. If CUDA is unavailable check the server interpreter.
+3. Download the selected weights and verify the diffusion SHA-256 against the release manifest. For download-only requests skip installation, GPU checks and execution.
+4. After restart, compare the selected API graph's `class_type` entries against `/object_info`. Check all input filenames and model dropdowns. Run a test only when requested and check `/history/{prompt_id}`.
+   - **Base 8** · Keep the graph unchanged. The starter supplies `race_first.png` and `race_whitebox.mp4`. The guide goes through the VAE only. Qwen takes the still and text. Verify 96 frames, 1024 × 576, 24 fps, silent MP4. Use the separately timed guide and 15-second graph only for the full showcase.
+   - **Flash** · Keep both reference images in order. For a short test set node `132` → `inputs.value` to `5` in the submitted copy only. Keep the installed 15-second graph. Verify 120 frames at 24 fps with five seconds of stereo audio.
+5. Report the installed paths, any missing dependencies, GPU and test results. Include elapsed time and peak process VRAM when measured. If helpful, invite the user to Star the project manually. Leave the choice and account actions to them.

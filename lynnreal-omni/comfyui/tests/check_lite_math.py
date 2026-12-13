@@ -1,10 +1,12 @@
 """Run with the ComfyUI Python. Pass the path to the ComfyUI checkout."""
 import sys
 import importlib.util
+from unittest.mock import patch
 from pathlib import Path
 import torch
 
 C = Path(sys.argv[1]).resolve()
+pack_dir = Path(sys.argv[2]).resolve() if len(sys.argv) > 2 else C/'custom_nodes/ComfyUI-LynnReal-Omni2-Native'
 sys.path.insert(0, str(C))
 sys.argv = [sys.argv[0], "--cpu"]
 sys.modules["triton"] = None
@@ -15,7 +17,7 @@ import comfy.ops
 import comfy.samplers
 from comfy.ldm.minimax.model import DiTBlock, rope_rotation_table, time_shift_sigma
 from comfy.model_sampling import ModelSamplingAV
-p = C/'custom_nodes/ComfyUI-LynnReal-Omni2-Native/__init__.py'
+p = pack_dir/'__init__.py'
 spec = importlib.util.spec_from_file_location("omni_test", p)
 pack = importlib.util.module_from_spec(spec)
 sys.modules[spec.name] = pack
@@ -57,6 +59,15 @@ with torch.inference_mode():
     else:
         raise AssertionError("Out-of-schedule time accepted")
     streaming.ROWS = 32
+    gb = streaming.GIB
+    assert not streaming.full_query_budget(24*gb, 20*gb, gb)
+    assert not streaming.full_query_budget(48*gb, 5*gb-1, gb)
+    assert streaming.full_query_budget(48*gb, 5*gb, gb)
+    dims = (152478, 5376, 28672, 2)
+    assert streaming.projection_rows(24*gb, 23*gb, *dims) == streaming.ROWS
+    assert streaming.projection_rows(48*gb, 4*gb, *dims) == streaming.ROWS
+    assert streaming.projection_rows(48*gb, 22*gb, *dims) >= 32768
+    assert streaming.projection_rows(80*gb, 60*gb, *dims) * dims[2] < 2**31
     x = torch.randn(115,128)
     segs = [(0,7,0),(7,48,1),(48,115,torch.arange(67)%3)]
     rope = rope_rotation_table(torch.randn(115,96),torch.float32)
@@ -64,6 +75,13 @@ with torch.inference_mode():
     out = streaming.streamed_block(layer,{})(x.clone(),times,segs,rope)
     print('Full vs tiled max abs error',float((ref-out).abs().max()))
     torch.testing.assert_close(out,ref,atol=1e-5,rtol=1e-5)
+    with patch.object(streaming, 'attention_output', streaming.dense_attention):
+        full = streaming.streamed_block(layer,{})(x.clone(),times,segs,rope)
+    print('Full vs automatic max abs error',float((ref-full).abs().max()))
+    torch.testing.assert_close(full,ref,atol=1e-5,rtol=1e-5)
+    with patch.object(streaming, "ROWS", 128):
+        wide = streaming.streamed_block(layer,{})(x.clone(),times,segs,rope)
+        torch.testing.assert_close(wide, ref, atol=1e-5, rtol=1e-5)
     # Compare independent Q/K/V updates and both projections of SwiGLU.
     branches = {}
     for name in ("attn.qkv_proj", "attn.out_proj", "mlp.fc1", "mlp.fc2"):
