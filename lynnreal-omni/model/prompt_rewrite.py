@@ -10,7 +10,7 @@ SHOT = re.compile(r"\[Shot\s+(\d+)\]", re.I)
 LABELS = {"image": "Picture", "video": "Video", "audio": "Audio"}
 
 
-def rewrite(prompt, task, refs, frames):
+def rewrite(prompt, task, refs, frames, *, whitebox_audio=False):
     """Keep authored H3 captions and preserve the wording of the user's scene."""
     if H3_FIELD.search(prompt):
         return prompt
@@ -51,9 +51,9 @@ def rewrite(prompt, task, refs, frames):
     scene = prompt if SHOT.search(prompt) else f"[Shot 1] {prompt}"
     sound = "Use the audio references and the sound directions in the scene." if counts["audio"] else (
         "Follow the scene's specified dialogue and sounds.")
-    if task.startswith("white-"):
-        sound = "N/A"
-    music = "N/A" if task.startswith("white-") else "Follow the scene's music direction, if specified."
+    music = "Follow the scene's music direction, if specified."
+    if task.startswith("white-") and not whitebox_audio:
+        sound = music = "N/A"
     return ("subject_definitions:\n" + "\n".join(definitions) + "\n\n"
             "summary:\nApply the requested scene and motion using the references.\n\n"
             "retention_analysis:\n" + "\n".join(retention) + "\n\n"

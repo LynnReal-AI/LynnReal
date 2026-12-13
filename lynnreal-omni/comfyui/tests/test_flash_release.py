@@ -35,6 +35,9 @@ class FlashRelease(TestCase):
                 self.assertEqual(api["136"]["inputs"]["vae"], ["302",0])
                 self.assertEqual(api["122"]["inputs"]["vae"], ["302",0])
                 self.assertEqual(api["138"]["inputs"]["value"].encode(), (ROOT/"prompts/deepsea.txt").read_bytes())
+                self.assertEqual(api["121"]["class_type"], "VAEDecodeAudio")
+                self.assertEqual(api["208"]["inputs"]["audio"], ["121",0])
+                self.assertEqual(api["130"]["inputs"]["audio"], ["208",1])
                 self.assertEqual(api["132"]["inputs"]["value"], 15)
                 self.assertEqual(api["129"]["inputs"]["noise_seed"], 777)
                 for i, pic in enumerate(("137", "139")):

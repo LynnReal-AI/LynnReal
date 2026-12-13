@@ -2,9 +2,9 @@
 
 [English guide](README.md) · [中文指南](README_zh-CN.md) · [Agent](AGENTS.md)
 
-Choose **one** diffusion file. Every workflow uses Qwen and Light VAE. Only Flash needs the audio VAE. The Base 8 Lite file includes its 8-step adapter and fixed-step AdaLN tables.
+Choose **one** diffusion file. Every workflow uses Qwen, Light VAE and the audio VAE for stereo output. The Base 8 Lite file includes its 8-step adapter and fixed-step AdaLN tables.
 
-选择一份扩散模型，再下载 Qwen 和 Light VAE。只有 Flash 需要音频 VAE。Base 8 Lite 已包含 8 步蒸馏分支与固定时间步 AdaLN 查表。
+选择一份扩散模型，再下载 Qwen、Light VAE 和音频 VAE。所有工作流默认输出立体声。Base 8 Lite 已包含 8 步蒸馏分支与固定时间步 AdaLN 查表。
 
 ## Diffusion model · 扩散模型
 
@@ -26,7 +26,7 @@ Save the files under `ComfyUI/models/`. 已有同名文件可直接复用。
 |---|---|
 | `text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors` | [Qwen3-VL NVFP4](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors)（HF ❤2,820、下载 33,470,645，最近更新 27 天前） |
 | `vae/lynnreal_omni_light_vae_fp16.safetensors` | [Light VAE · 26 layers](https://huggingface.co/stdstu123/LynnReal-Onmi-beta-0.1/resolve/main/comfyui/models/vae/lynnreal_omni_light_vae_fp16.safetensors)（HF ❤35、下载 261，最近更新 81 天前） |
-| `vae/minimax_h3_audio_vae_fp32.safetensors` | [Flash only · 音频 VAE](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_audio_vae_fp32.safetensors)（HF ❤2,820、下载 33,470,645，最近更新 27 天前） |
+| `vae/minimax_h3_audio_vae_fp32.safetensors` | [Stereo · 音频 VAE](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_audio_vae_fp32.safetensors)（HF ❤2,820、下载 33,470,645，最近更新 27 天前） |
 
 ## Flash · Optional conversion · 可选的原始权重转换
 

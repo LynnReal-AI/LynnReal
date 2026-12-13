@@ -6,7 +6,7 @@
 
 | Choose a version | Best for | Nodes, inputs and graphs | Graph only |
 |---|---|---|---|
-| **Base · 8 steps** | **Precise whitebox control and high fidelity** · First frame + whitebox, 4-second race | [Base 8 starter](release/Omni2_Base8_ComfyUI.zip?raw=true) | [Race JSON](release/Omni2_base8_race_workflow.zip?raw=true) |
+| **Base · 8 steps** | **Precise whitebox control and high fidelity** · First frame + whitebox, 4-second race with stereo sound | [Base 8 starter](release/Omni2_Base8_ComfyUI.zip?raw=true) | [Race JSON](release/Omni2_base8_race_workflow.zip?raw=true) |
 | **Flash · 3 steps** | **Fast generation and fine detail** · Two images and synchronized stereo sound | [Flash starter](release/Omni2_Flash_ComfyUI.zip?raw=true) | [Creature JSON](release/Omni2_flash3_lite_workflow.zip?raw=true) |
 
 ## Copy this to your agent
@@ -17,9 +17,13 @@ Follow https://github.com/LynnReal-AI/LynnReal/blob/main/lynnreal-omni/comfyui/A
 
 ## Base 8 · Tunnel chase
 
-[![Tunnel chase · Watch the full 15-second MP4](examples/demo/race_base8.webp)](examples/demo/race_base8_15s.mp4?raw=true)
+**Left · 3D whitebox**　|　**Right · Base 8 render**　·　15 seconds in sync
 
-**[Original 15-second MP4](examples/demo/race_base8_15s.mp4?raw=true)** · 1024 × 576 · 24 fps · 360 frames · Silent · [Showcase prompt](prompts/race_15s.txt)
+[![A tunnel chase shown side by side, with the whitebox on the left and Base 8 on the right](examples/demo/race_base8.webp)](examples/demo/race_base8_15s.mp4?raw=true)
+
+**[Original 15-second MP4](examples/demo/race_base8_15s.mp4?raw=true)** · 1024 × 576 · 24 fps · 360 frames · Original footage without audio · [Showcase prompt](prompts/race_15s.txt)
+
+**New renders include stereo sound by default.** [Listen to the 4-second MCP result](../agent_mcp_lite/release/race_mcp_4s.mp4?raw=true). To export a silent video, disconnect the audio input on **Create Video**.
 
 The gunmetal paint, fixed wing and red light bar come from the [first frame](examples/input/race_first.png). The [whitebox video](examples/input/race_whitebox.mp4?raw=true) guides the road layout, framing and movement as the car leaves the tunnel. Only the video VAE encodes the whitebox. Qwen sees the still image and text. The VAE also encodes the still for appearance and first-frame placement.
 
@@ -28,7 +32,7 @@ The gunmetal paint, fixed wing and red light bar come from the [first frame](exa
 
 ### Base 8 · Single RTX 4090
 
-With the same 4-second graph the 48 GB run finished **1m 24s sooner**. All 96 decoded frames matched exactly. The longer runs cover the 15-second showcase and an earlier 12-second test.
+These measurements predate audio decoding. With the same 4-second graph the 48 GB run finished **1m 24s sooner**. All 96 decoded frames matched exactly. The longer runs cover the 15-second showcase and an earlier 12-second test.
 
 | Memory profile | Clip | Submit to save | 8-step sampling | Peak process VRAM |
 |---|---:|---:|---:|---:|
@@ -59,7 +63,7 @@ The Flash starter also includes the [Flash 30 graph](release/Omni2_flash30_lite_
 ## Installation
 
 1. Extract the chosen starter into ComfyUI. Merge `custom_nodes`, `input` and `user`, preserving your existing workflows.
-2. Install the matching [diffusion file, Qwen and Light VAE](WEIGHTS.md). Base 8 includes its distilled adapter. Flash also needs the audio VAE.
+2. Install the matching [diffusion file, Qwen, Light VAE and audio VAE](WEIGHTS.md). Base 8 includes its distilled adapter.
 3. Restart ComfyUI. Open `omni2_base8_race_4s` or `omni2_flash3_lite_reference` in the workflow panel. Click **Run** and look in `output/video/Omni2`.
 
 **Check your GPU at install time.** Use the ComfyUI Python interpreter in its root directory. The check reports total and free VRAM for each visible GPU.
@@ -93,7 +97,7 @@ All runs capped PyTorch allocations at 22 GiB. Both Flash 3 clips and the 5-seco
 
 Tested with Linux, Python 3.12, PyTorch 2.7.1 + CUDA 12.6 and host version 0.35.0 (`29dcf48d`). If you run out of memory on a 24 GiB card, retry with `--disable-dynamic-vram --disable-cuda-malloc --reserve-vram 2` with `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True`. Allow system RAM for model offloading.
 
-[API graphs](workflows/api) · [Whitebox, native script bridge and 1080p second pass](BRIDGE.md) · [All downloads](release/README.md)
+[API graphs](workflows/api) · [All downloads](release/README.md)
 
 ## TODO
 

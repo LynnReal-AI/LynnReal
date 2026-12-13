@@ -16,16 +16,21 @@ class RaceWorkflow(TestCase):
             ui = json.loads((ROOT/"workflows"/name).read_text())
             api = json.loads((ROOT/"workflows/api"/name).read_text())
             nodes = {n["id"]:n for n in ui["nodes"]}
-            self.assertEqual(len(nodes),19)
-            self.assertEqual(len(ui["links"]),25)
+            self.assertEqual(len(nodes),22)
+            self.assertEqual(len(ui["links"]),30)
             inputs = {int(k):v["inputs"] for k,v in api.items()}
-            self.assertEqual(inputs[311]["seconds"],seconds)
+            self.assertEqual(inputs[311]["seconds"],["132",0])
+            self.assertEqual(inputs[132]["value"],seconds)
             self.assertEqual(inputs[137]["image"],"race_first.png")
             self.assertEqual(inputs[310]["file"],"race_whitebox_15s.mp4" if seconds==15 else "race_whitebox.mp4")
             self.assertEqual(inputs[313],dict(clip=["128",0],prompt=["138",0],structure=["312",0],
                              output_frames=["311",1],model=["301",0],first_frame=["137",0],vae=["302",0]))
             self.assertEqual(inputs[207]["model"],["313",2])
-            self.assertEqual(inputs[314]["length"],["311",1])
+            self.assertEqual(inputs[120]["vae_name"], "minimax_h3_audio_vae_fp32.safetensors")
+            self.assertEqual(inputs[121], dict(samples=["125",0], vae=["120",0]))
+            self.assertEqual(inputs[208], dict(images=["122",0], audio=["121",0], seconds=["132",0]))
+            self.assertEqual(inputs[130]["images"], ["208",0])
+            self.assertEqual(inputs[130]["audio"], ["208",1])
             self.assertEqual(inputs[124]["steps"],8)
             self.assertEqual(inputs[130]["fps"],24)
             prompt = (ROOT/f"prompts/race_{seconds}s.txt").read_bytes()
@@ -49,7 +54,6 @@ class RaceWorkflow(TestCase):
         self.assertEqual(api["301"]["inputs"]["unet_name"], "omni2_base8_lite.safetensors")
         self.assertEqual(api["312"]["inputs"], {"pixels": ["311", 0], "vae": ["302", 0]})
         self.assertEqual(api["313"]["class_type"], "LynnRealOmni2FirstFrameStructure")
-        self.assertNotIn("audio", api["130"]["inputs"])
         nodes = (ROOT / "custom_nodes/ComfyUI-LynnReal-Omni2-Native").glob("*.py")
         files = {p.relative_to(ROOT).as_posix(): p for p in nodes}
         files["user/default/workflows/" + name] = ROOT / "workflows" / name
@@ -69,9 +73,14 @@ class RaceWorkflow(TestCase):
             self.skipTest("ffprobe not installed")
         data = subprocess.check_output([
             "ffprobe", "-v", "error", "-show_entries",
-            "stream=codec_type,width,height,nb_frames,r_frame_rate", "-of", "json",
+            "stream=codec_type,width,height,nb_frames,r_frame_rate:format_tags=workflow,prompt", "-of", "json",
             ROOT / "examples/demo/race_base8_15s.mp4",
         ])
-        self.assertEqual(json.loads(data)["streams"], [dict(
+        meta = json.loads(data)
+        name = "omni2_base8_race_15s.json"
+        for tag, folder in (("workflow", "workflows"), ("prompt", "workflows/api")):
+            graph = json.loads((ROOT / folder / name).read_text())
+            self.assertEqual(json.loads(meta["format"]["tags"][tag]), graph)
+        self.assertEqual(meta["streams"], [dict(
             codec_type="video", width=1024, height=576, nb_frames="360", r_frame_rate="24/1"
         )])

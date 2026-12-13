@@ -208,7 +208,7 @@ class LiteEngine:
             checkpoint(stage="decoding")
             images = nodes.VAEDecode().decode(vae, samples)[0]
             audio = None
-            if not r["whitebox"]:
+            if r.get("generate_audio", True):
                 decoder = self.get("audio", lambda: nodes.VAELoader().load_vae(AUDIO))
                 audio = VAEDecodeAudio.execute(decoder, samples)[0]
                 images, audio = self.pack.TrimAV().trim(images, audio, frames / 24)

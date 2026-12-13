@@ -60,6 +60,24 @@ class LiteTests(unittest.TestCase):
         self.assertEqual((req["task"], req["frames"]), ("white-with-image", 96))
         self.assertEqual(self.prompt, (path / "effective.txt").read_text(encoding="utf8"))
 
+    def test_stereo_defaults(self):
+        race.prepare_race(self.home)
+        opts = race.race_request(self.home)
+        for attrs in ({}, opts, {"whitebox": opts["whitebox"]}):
+            req = self.plan(**attrs, dry_run=True)
+            self.assertTrue(req["generate_audio"])
+            with patch.object(runner, "check", return_value=["audio_vae"]) as check:
+                with self.assertRaisesRegex(FileNotFoundError, "audio_vae"):
+                    runner.submit(self.config, self.prompt, req)
+                check.assert_called_once_with(self.cfg, silent=False)
+            mute = self.plan(**attrs, generate_audio=False, dry_run=True)
+            with patch.object(runner, "check", return_value=[]) as check:
+                self.assertFalse(runner.submit(self.config, self.prompt, mute)["generate_audio"])
+                check.assert_called_once_with(self.cfg, silent=True)
+        req = self.plan(whitebox=opts["whitebox"], rewrite=True)
+        self.assertNotIn("overall_soundscape:\nN/A", runner.effective("engine sounds", req))
+        self.assertEqual(runner.effective(self.prompt, req), self.prompt)
+
     def test_race_assets(self):
         race.prepare_race(self.home)
         race.prepare_race(self.home)
@@ -76,7 +94,8 @@ class LiteTests(unittest.TestCase):
         self.assertEqual(opts["prompt"], graph["138"]["inputs"]["value"])
         self.assertFalse(opts["rewrite"])
         self.assertEqual(opts["seed"], graph["129"]["inputs"]["noise_seed"])
-        for field in ("width", "height", "seconds"):
+        self.assertEqual(opts["seconds"], graph["132"]["inputs"]["value"])
+        for field in ("width", "height"):
             self.assertEqual(opts[field], graph["311"]["inputs"][field])
         self.assertEqual(Path(opts["whitebox"]).name, graph["310"]["inputs"]["file"])
         self.assertEqual(Path(opts["first_frame"]).name, graph["137"]["inputs"]["image"])
@@ -196,14 +215,15 @@ class LiteTests(unittest.TestCase):
             }
         ]
 
-        def verify():
+        def verify(**kwargs):
             with patch.object(
                 worker.subprocess, "check_output", return_value=json.dumps({"streams": streams})
             ):
-                return worker.verify(self.home, self.plan())
+                return worker.verify(self.home, self.plan(**kwargs))
 
         with self.assertRaises(RuntimeError):
             verify()
+        self.assertFalse(verify(generate_audio=False)["audio"])
         streams.append({"codec_type": "audio", "channels": 2, "duration": "2.0"})
         self.assertTrue(verify()["audio"])
         streams[0]["nb_frames"] = "47"

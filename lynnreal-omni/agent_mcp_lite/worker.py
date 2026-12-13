@@ -36,7 +36,7 @@ def verify(folder, req):
         or video["avg_frame_rate"] != "24/1"
         or video["width"] != req["width"]
         or video["height"] != req["height"]
-        or len(audio) != int(not req["whitebox"])
+        or len(audio) != int(req.get("generate_audio", True))
         or (
             audio
             and (

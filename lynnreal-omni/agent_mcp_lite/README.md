@@ -36,14 +36,13 @@ python3.12 agent_mcp_lite/install.py \
 |---|---|
 | `--download` | Download missing weights and check existing file sizes |
 | `--verify` | Also verify SHA-256 for existing files |
-| `--whitebox-only` | Skip the audio VAE when installing for silent whitebox rendering |
 | `--gpu 1` | Select a single GPU. Defaults to the first visible GPU |
 | `--idle-seconds -1` | Keep models resident indefinitely (default). Use `0` to exit after the queue drains or a positive number for an idle timeout in seconds |
 | `--home /data/lite` | Change the installation, configuration and jobs root |
 | `--input /data/media` | Set the allowed input directory |
 | `--mcp-python /data/mcp/bin/python` | Reuse a Python environment with MCP SDK v1 |
 
-**Upgrading an existing installation** · Unload the old worker and run the updated installer with your existing paths and `--idle-seconds -1`. Check for `idle_seconds: -1` in `base8_lite_info`. An existing configuration keeps its saved timeout until updated.
+**Upgrading an existing installation** · Unload the old worker and run the updated installer with your existing paths and `--download --idle-seconds -1` to pick up the audio VAE. Check for `idle_seconds: -1` in `base8_lite_info`. An existing configuration keeps its saved timeout until updated.
 
 ## Verify with the tunnel chase
 
@@ -54,9 +53,11 @@ The first command checks the MCP connection, weights and assets. The second rend
 ~/.lynnreal/base8-lite/mcp/bin/python agent_mcp_lite/smoke.py --render
 ```
 
-The installer copies [the first frame](../comfyui/examples/input/race_first.png), [the whitebox](../comfyui/examples/input/race_whitebox.mp4?raw=true) and [the original prompt](../comfyui/prompts/race_4s.txt) into `base8_lite_race/` inside the input directory. The test uses seed 20261209 and eight Euler steps. Expect a silent 1024 × 576 MP4 with 96 frames at 24 fps. The video VAE encodes the whitebox. Qwen receives the text and the still image.
+The installer copies [the first frame](../comfyui/examples/input/race_first.png), [the whitebox](../comfyui/examples/input/race_whitebox.mp4?raw=true) and [the original prompt](../comfyui/prompts/race_4s.txt) into `base8_lite_race/` inside the input directory. The test uses seed 20261209 and eight Euler steps. Expect a 1024 × 576 MP4 with 96 frames at 24 fps and four seconds of stereo sound. The video VAE encodes the whitebox. Qwen receives the text and the still image.
 
 ## Racing benchmark
+
+The cold and warm runs below used `generate_audio=false`. New jobs default to stereo.
 
 On one RTX 4090 48 GB, **the second 4-second clip took 7 min 36 s**, saving 123.25 seconds (21.3%) over the first run. The worker reused Base 8 Lite, Qwen and the Light VAE, encoded the inputs again and ran all eight sampling steps. Both MP4 files were byte-for-byte identical.
 
@@ -71,7 +72,7 @@ Total time runs from worker pickup through output validation. It includes input 
 - **Inference** · Base 8 Lite with compact AdaLN tables, NVFP4 Qwen and the 26-layer FP16 Light VAE. Seed `20261209`, eight Euler steps, `simple` scheduler, video and audio sigma shifts of 12 and 3 respectively. PyTorch attention with 2 GiB VRAM reserved.
 - **Environment** · Ubuntu 24.04, 10 vCPU quota, 100 GiB host RAM limit, NVIDIA driver 595.71.05, Python 3.12.14, PyTorch 2.7.1+cu126, ComfyUI core 0.35.0 (`f42b24efbe`), MCP SDK 1.27.2.
 
-**Reproduce the pair** · Start with the worker unloaded and run the `smoke.py --render` command above twice in succession. Check that both jobs share a `pid` and the second `status.json` shows `warm=true` with `diffusion`, `text` and `vae` in `reused`. Each row represents one run with the OS file cache left intact. The benchmark used a 600-second idle timeout with 1.7 seconds between jobs. The worker stayed loaded. New installations default to unlimited residency.
+**Compare cold and warm starts with stereo** · Start with the worker unloaded and run the `smoke.py --render` command above twice in succession. Check that both jobs share a `pid` and the second `status.json` shows `warm=true` with `diffusion`, `text` and `vae` in `reused`. Each row represents one run with the OS file cache left intact. The benchmark used a 600-second idle timeout with 1.7 seconds between jobs. The worker stayed loaded. New installations default to unlimited residency.
 
 ## Generate with MCP
 
@@ -82,8 +83,10 @@ Call `base8_lite_info` for available modes, GPU and input paths. Pass `prompt` t
 | Text to video | None | Stereo |
 | First frame | `first_frame` | Stereo |
 | Image reference | `image_refs` with 1–9 images | Stereo |
-| Whitebox | `whitebox` | Silent |
-| First frame and whitebox | `first_frame` and `whitebox` | Silent |
+| Whitebox | `whitebox` | Stereo |
+| First frame and whitebox | `first_frame` and `whitebox` | Stereo |
+
+All modes generate a new stereo track. Set `generate_audio=false` in `base8_lite_submit` to export a silent MP4.
 
 Use PNG, JPEG or WebP for stills and a purpose-built MP4, MOV or MKV for the whitebox. Describe camera movement in the prompt.
 

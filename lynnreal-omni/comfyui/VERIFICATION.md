@@ -1,4 +1,6 @@
-# GPU integration checks · 2026-12-09
+# Archived script bridge checks · 2026-12-09
+
+See the [current native workflows](README.md) for installation and benchmarks.
 
 The native-runtime bridge was exercised through real ComfyUI `/prompt`
 requests on H100 80 GB GPUs. Tests used ComfyUI commit

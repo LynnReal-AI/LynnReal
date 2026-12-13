@@ -36,7 +36,10 @@ def check(cfg, silent=False):
         p = Path(cfg["weights"]) / name
         if not p.is_file() or p.stat().st_size != item["size"]:
             missing.append(name)
-    for p in (Path(cfg["engine"]) / "comfy_extras/nodes_minimax_h3.py", Path(cfg["python"])):
+    for p in (
+        Path(cfg["engine"]) / "comfy_extras/nodes_minimax_h3.py",
+        Path(cfg["python"]),
+    ):
         if not p.is_file():
             missing.append(str(p))
     for exe in ("ffprobe", "ffmpeg"):
@@ -48,7 +51,11 @@ def check(cfg, silent=False):
 def asset(folder, name, kind):
     root = Path(folder).resolve(strict=True)
     p = (root / name).resolve(strict=True)
-    valid = (".png", ".jpg", ".jpeg", ".webp") if kind == "image" else (".mov", ".mp4", ".mkv")
+    valid = (
+        (".png", ".jpg", ".jpeg", ".webp")
+        if kind == "image"
+        else (".mov", ".mp4", ".mkv")
+    )
     if not p.is_relative_to(root) or not p.is_file() or p.suffix.lower() not in valid:
         raise ValueError(f"Expected {kind} inside {root}")
     data = subprocess.check_output(
@@ -72,16 +79,34 @@ def asset(folder, name, kind):
 
 
 def plan(
-    cfg, prompt, seconds, width, height, seed, first_frame, whitebox, image_refs, dry_run, rewrite
+    cfg,
+    prompt,
+    seconds,
+    width,
+    height,
+    seed,
+    first_frame,
+    whitebox,
+    image_refs,
+    dry_run,
+    rewrite,
+    generate_audio=True,
 ):
     if not prompt.strip() or len(prompt) > 32000:
         raise ValueError("Provide a non-empty prompt up to 32000 characters")
     if not 1 <= seconds <= 15 or not 0 <= seed < 2**63:
         raise ValueError("Use 1–15 seconds and a nonnegative 63-bit seed")
-    if min(width, height) < 32 or width % 32 or height % 32 or width * height > 1344 * 768:
+    if (
+        min(width, height) < 32
+        or width % 32
+        or height % 32
+        or width * height > 1344 * 768
+    ):
         raise ValueError("Use multiples of 32 up to 1344 × 768 pixels")
     if len(image_refs) > 9 or (image_refs and (whitebox or first_frame)):
-        raise ValueError("Use up to nine images separately from first frame and whitebox")
+        raise ValueError(
+            "Use up to nine images separately from first frame and whitebox"
+        )
     first = asset(cfg["input"], first_frame, "image") if first_frame else ""
     structure = asset(cfg["input"], whitebox, "video") if whitebox else ""
     images = [asset(cfg["input"], p, "image") for p in image_refs]
@@ -100,6 +125,7 @@ def plan(
         "image_refs": images,
         "dry_run": dry_run,
         "rewrite": rewrite,
+        "generate_audio": generate_audio,
     }
 
 
@@ -117,7 +143,9 @@ def effective(prompt, req):
     ]
     if req["whitebox"]:
         refs.append(SimpleNamespace(kind="structure", media="video"))
-    return rewrite(prompt, req["task"], refs, req["frames"])
+    return rewrite(
+        prompt, req["task"], refs, req["frames"], whitebox_audio=req["generate_audio"]
+    )
 
 
 def job_folder(cfg, job_id):
@@ -144,7 +172,10 @@ def active(cfg):
 
 def start(cfg, config):
     home = Path(cfg["home"])
-    with (home / "engine.lock").open("a") as lock, (home / "engine.log").open("ab") as log:
+    with (
+        (home / "engine.lock").open("a") as lock,
+        (home / "engine.log").open("ab") as log,
+    ):
         try:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
@@ -162,7 +193,13 @@ def start(cfg, config):
             PYTHONDONTWRITEBYTECODE="1",
         )
         subprocess.Popen(
-            [cfg["python"], "-u", str(HERE / "worker.py"), str(config), str(lock.fileno())],
+            [
+                cfg["python"],
+                "-u",
+                str(HERE / "worker.py"),
+                str(config),
+                str(lock.fileno()),
+            ],
             start_new_session=True,
             cwd=home,
             env=env,
@@ -175,7 +212,7 @@ def start(cfg, config):
 
 def submit(config, prompt, req):
     cfg = read(config)
-    missing = check(cfg, bool(req["whitebox"]))
+    missing = check(cfg, silent=not req["generate_audio"])
     if missing:
         raise FileNotFoundError("Missing or incomplete: " + ", ".join(missing))
     text = effective(prompt, req)
@@ -190,6 +227,7 @@ def submit(config, prompt, req):
         "state": "validated" if req["dry_run"] else "queued",
         "frames": req["frames"],
         "steps": 8,
+        "generate_audio": req["generate_audio"],
         "dry_run": req["dry_run"],
         "submitted": time.time(),
     }
@@ -216,7 +254,9 @@ def status(cfg, job_id, wait=0):
             if not active(cfg):
                 s = read(p)
                 if s["state"] not in DONE:
-                    s.update(state="interrupted", error="Worker exited. Check engine.log.")
+                    s.update(
+                        state="interrupted", error="Worker exited. Check engine.log."
+                    )
                     write(p, s)
                 return s
         if time.monotonic() >= end:

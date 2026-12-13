@@ -1,6 +1,6 @@
 {
-  "last_node_id": 314,
-  "last_link_id": 25,
+  "last_node_id": 313,
+  "last_link_id": 30,
   "nodes": [
     {
       "id": 301,
@@ -32,7 +32,7 @@
           "name": "MODEL",
           "type": "MODEL",
           "links": [
-            10
+            11
           ]
         }
       ],
@@ -94,7 +94,7 @@
           "name": "CLIP",
           "type": "CLIP",
           "links": [
-            5
+            6
           ]
         }
       ],
@@ -144,9 +144,9 @@
           "name": "VAE",
           "type": "VAE",
           "links": [
-            3,
-            9,
-            21
+            4,
+            10,
+            22
           ]
         }
       ],
@@ -163,6 +163,99 @@
       "bgcolor": "#222933"
     },
     {
+      "id": 120,
+      "type": "VAELoader",
+      "title": "Audio VAE · stereo",
+      "pos": [
+        40,
+        855
+      ],
+      "size": [
+        470,
+        100
+      ],
+      "order": 3,
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "vae_name",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "vae_name"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "VAE",
+          "type": "VAE",
+          "links": [
+            24
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VAELoader"
+      },
+      "widgets_values": [
+        "minimax_h3_audio_vae_fp32.safetensors"
+      ],
+      "widgets_values_named": {
+        "vae_name": "minimax_h3_audio_vae_fp32.safetensors"
+      },
+      "color": "#294667",
+      "bgcolor": "#222933"
+    },
+    {
+      "id": 132,
+      "type": "PrimitiveFloat",
+      "title": "Duration · seconds at 24 fps",
+      "pos": [
+        40,
+        1080
+      ],
+      "size": [
+        470,
+        80
+      ],
+      "order": 4,
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "value",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "value"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "FLOAT",
+          "type": "FLOAT",
+          "links": [
+            2,
+            27
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PrimitiveFloat"
+      },
+      "widgets_values": [
+        4.0
+      ],
+      "widgets_values_named": {
+        "value": 4.0
+      },
+      "color": "#294667",
+      "bgcolor": "#222933"
+    },
+    {
       "id": 310,
       "type": "LoadVideo",
       "title": "Structure · 赛车白模",
@@ -174,7 +267,7 @@
         450,
         365
       ],
-      "order": 3,
+      "order": 5,
       "flags": {},
       "mode": 0,
       "inputs": [
@@ -220,7 +313,7 @@
         390,
         355
       ],
-      "order": 4,
+      "order": 6,
       "flags": {},
       "mode": 0,
       "inputs": [
@@ -246,7 +339,7 @@
           "name": "IMAGE",
           "type": "IMAGE",
           "links": [
-            8
+            9
           ]
         },
         {
@@ -281,7 +374,7 @@
         450,
         162
       ],
-      "order": 5,
+      "order": 7,
       "flags": {},
       "mode": 0,
       "inputs": [
@@ -309,7 +402,7 @@
         {
           "name": "seconds",
           "type": "FLOAT",
-          "link": null,
+          "link": 2,
           "widget": {
             "name": "seconds"
           }
@@ -320,15 +413,14 @@
           "name": "pixels",
           "type": "IMAGE",
           "links": [
-            2
+            3
           ]
         },
         {
           "name": "output_frames",
           "type": "INT",
           "links": [
-            7,
-            23
+            8
           ]
         }
       ],
@@ -360,19 +452,19 @@
         350,
         90
       ],
-      "order": 6,
+      "order": 8,
       "flags": {},
       "mode": 0,
       "inputs": [
         {
           "name": "pixels",
           "type": "IMAGE",
-          "link": 2
+          "link": 3
         },
         {
           "name": "vae",
           "type": "VAE",
-          "link": 3
+          "link": 4
         }
       ],
       "outputs": [
@@ -380,7 +472,7 @@
           "name": "LATENT",
           "type": "LATENT",
           "links": [
-            4
+            5
           ]
         }
       ],
@@ -404,7 +496,7 @@
         875,
         390
       ],
-      "order": 7,
+      "order": 9,
       "flags": {},
       "mode": 0,
       "inputs": [
@@ -422,7 +514,7 @@
           "name": "STRING",
           "type": "STRING",
           "links": [
-            6
+            7
           ]
         }
       ],
@@ -450,44 +542,44 @@
         375,
         240
       ],
-      "order": 8,
+      "order": 10,
       "flags": {},
       "mode": 0,
       "inputs": [
         {
           "name": "structure",
           "type": "LATENT",
-          "link": 4
+          "link": 5
         },
         {
           "name": "clip",
           "type": "CLIP",
-          "link": 5
+          "link": 6
         },
         {
           "name": "prompt",
           "type": "STRING",
-          "link": 6
+          "link": 7
         },
         {
           "name": "output_frames",
           "type": "INT",
-          "link": 7
+          "link": 8
         },
         {
           "name": "first_frame",
           "type": "IMAGE",
-          "link": 8
+          "link": 9
         },
         {
           "name": "vae",
           "type": "VAE",
-          "link": 9
+          "link": 10
         },
         {
           "name": "model",
           "type": "MODEL",
-          "link": 10
+          "link": 11
         }
       ],
       "outputs": [
@@ -495,21 +587,21 @@
           "name": "positive",
           "type": "CONDITIONING",
           "links": [
-            13
+            14
           ]
         },
         {
           "name": "empty_av",
           "type": "LATENT",
           "links": [
-            19
+            20
           ]
         },
         {
           "name": "render_model",
           "type": "MODEL",
           "links": [
-            11
+            12
           ]
         }
       ],
@@ -533,14 +625,14 @@
         330,
         120
       ],
-      "order": 9,
+      "order": 11,
       "flags": {},
       "mode": 0,
       "inputs": [
         {
           "name": "model",
           "type": "MODEL",
-          "link": 11
+          "link": 12
         },
         {
           "name": "shift_video",
@@ -564,8 +656,8 @@
           "name": "MODEL",
           "type": "MODEL",
           "links": [
-            12,
-            14
+            13,
+            15
           ]
         }
       ],
@@ -595,7 +687,7 @@
         330,
         105
       ],
-      "order": 10,
+      "order": 12,
       "flags": {},
       "mode": 0,
       "inputs": [
@@ -613,7 +705,7 @@
           "name": "NOISE",
           "type": "NOISE",
           "links": [
-            15
+            16
           ]
         }
       ],
@@ -643,19 +735,19 @@
         330,
         85
       ],
-      "order": 11,
+      "order": 13,
       "flags": {},
       "mode": 0,
       "inputs": [
         {
           "name": "model",
           "type": "MODEL",
-          "link": 12
+          "link": 13
         },
         {
           "name": "conditioning",
           "type": "CONDITIONING",
-          "link": 13
+          "link": 14
         }
       ],
       "outputs": [
@@ -663,7 +755,7 @@
           "name": "GUIDER",
           "type": "GUIDER",
           "links": [
-            16
+            17
           ]
         }
       ],
@@ -687,7 +779,7 @@
         330,
         75
       ],
-      "order": 12,
+      "order": 14,
       "flags": {},
       "mode": 0,
       "inputs": [
@@ -705,7 +797,7 @@
           "name": "SAMPLER",
           "type": "SAMPLER",
           "links": [
-            17
+            18
           ]
         }
       ],
@@ -733,14 +825,14 @@
         330,
         155
       ],
-      "order": 13,
+      "order": 15,
       "flags": {},
       "mode": 0,
       "inputs": [
         {
           "name": "model",
           "type": "MODEL",
-          "link": 14
+          "link": 15
         },
         {
           "name": "scheduler",
@@ -772,7 +864,7 @@
           "name": "SIGMAS",
           "type": "SIGMAS",
           "links": [
-            18
+            19
           ]
         }
       ],
@@ -804,34 +896,34 @@
         365,
         175
       ],
-      "order": 14,
+      "order": 16,
       "flags": {},
       "mode": 0,
       "inputs": [
         {
           "name": "noise",
           "type": "NOISE",
-          "link": 15
+          "link": 16
         },
         {
           "name": "guider",
           "type": "GUIDER",
-          "link": 16
+          "link": 17
         },
         {
           "name": "sampler",
           "type": "SAMPLER",
-          "link": 17
+          "link": 18
         },
         {
           "name": "sigmas",
           "type": "SIGMAS",
-          "link": 18
+          "link": 19
         },
         {
           "name": "latent_image",
           "type": "LATENT",
-          "link": 19
+          "link": 20
         }
       ],
       "outputs": [
@@ -839,7 +931,8 @@
           "name": "output",
           "type": "LATENT",
           "links": [
-            20
+            21,
+            23
           ]
         },
         {
@@ -862,25 +955,25 @@
       "title": "VAE Decode · video",
       "pos": [
         2500,
-        315
+        260
       ],
       "size": [
         305,
         90
       ],
-      "order": 15,
+      "order": 17,
       "flags": {},
       "mode": 0,
       "inputs": [
         {
           "name": "samples",
           "type": "LATENT",
-          "link": 20
+          "link": 21
         },
         {
           "name": "vae",
           "type": "VAE",
-          "link": 21
+          "link": 22
         }
       ],
       "outputs": [
@@ -888,7 +981,7 @@
           "name": "IMAGE",
           "type": "IMAGE",
           "links": [
-            22
+            25
           ]
         }
       ],
@@ -901,41 +994,79 @@
       "bgcolor": "#222933"
     },
     {
-      "id": 314,
-      "type": "ImageFromBatch",
-      "title": "Trim to requested frames",
+      "id": 121,
+      "type": "VAEDecodeAudio",
+      "title": "VAE Decode · audio",
       "pos": [
         2500,
-        605
+        510
       ],
       "size": [
         305,
-        125
+        90
       ],
-      "order": 16,
+      "order": 18,
       "flags": {},
       "mode": 0,
       "inputs": [
         {
-          "name": "image",
+          "name": "samples",
+          "type": "LATENT",
+          "link": 23
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 24
+        }
+      ],
+      "outputs": [
+        {
+          "name": "AUDIO",
+          "type": "AUDIO",
+          "links": [
+            26
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VAEDecodeAudio"
+      },
+      "widgets_values": [],
+      "widgets_values_named": {},
+      "color": "#66462e",
+      "bgcolor": "#222933"
+    },
+    {
+      "id": 208,
+      "type": "LynnRealOmni2TrimAV",
+      "title": "Trim video + audio · 24 fps",
+      "pos": [
+        2500,
+        780
+      ],
+      "size": [
+        305,
+        110
+      ],
+      "order": 19,
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
           "type": "IMAGE",
-          "link": 22
+          "link": 25
         },
         {
-          "name": "batch_index",
-          "type": "INT",
-          "link": null,
-          "widget": {
-            "name": "batch_index"
-          }
+          "name": "audio",
+          "type": "AUDIO",
+          "link": 26
         },
         {
-          "name": "length",
-          "type": "INT",
-          "link": 23,
-          "widget": {
-            "name": "length"
-          }
+          "name": "seconds",
+          "type": "FLOAT",
+          "link": 27
         }
       ],
       "outputs": [
@@ -943,28 +1074,29 @@
           "name": "IMAGE",
           "type": "IMAGE",
           "links": [
-            24
+            28
+          ]
+        },
+        {
+          "name": "AUDIO",
+          "type": "AUDIO",
+          "links": [
+            29
           ]
         }
       ],
       "properties": {
-        "Node name for S&R": "ImageFromBatch"
+        "Node name for S&R": "LynnRealOmni2TrimAV"
       },
-      "widgets_values": [
-        0,
-        96
-      ],
-      "widgets_values_named": {
-        "batch_index": 0,
-        "length": 96
-      },
+      "widgets_values": [],
+      "widgets_values_named": {},
       "color": "#66462e",
       "bgcolor": "#222933"
     },
     {
       "id": 130,
       "type": "CreateVideo",
-      "title": "Create Video · silent",
+      "title": "Create Video · stereo",
       "pos": [
         2920,
         315
@@ -973,19 +1105,19 @@
         465,
         190
       ],
-      "order": 17,
+      "order": 20,
       "flags": {},
       "mode": 0,
       "inputs": [
         {
           "name": "images",
           "type": "IMAGE",
-          "link": 24
+          "link": 28
         },
         {
           "name": "audio",
           "type": "AUDIO",
-          "link": null
+          "link": 29
         },
         {
           "name": "fps",
@@ -1025,7 +1157,7 @@
           "name": "VIDEO",
           "type": "VIDEO",
           "links": [
-            25
+            30
           ]
         }
       ],
@@ -1059,14 +1191,14 @@
         465,
         415
       ],
-      "order": 18,
+      "order": 21,
       "flags": {},
       "mode": 0,
       "inputs": [
         {
           "name": "video",
           "type": "VIDEO",
-          "link": 25
+          "link": 30
         },
         {
           "name": "filename_prefix",
@@ -1138,6 +1270,14 @@
     ],
     [
       2,
+      132,
+      0,
+      311,
+      3,
+      "FLOAT"
+    ],
+    [
+      3,
       311,
       0,
       312,
@@ -1145,7 +1285,7 @@
       "IMAGE"
     ],
     [
-      3,
+      4,
       302,
       0,
       312,
@@ -1153,7 +1293,7 @@
       "VAE"
     ],
     [
-      4,
+      5,
       312,
       0,
       313,
@@ -1161,7 +1301,7 @@
       "LATENT"
     ],
     [
-      5,
+      6,
       128,
       0,
       313,
@@ -1169,7 +1309,7 @@
       "CLIP"
     ],
     [
-      6,
+      7,
       138,
       0,
       313,
@@ -1177,7 +1317,7 @@
       "STRING"
     ],
     [
-      7,
+      8,
       311,
       1,
       313,
@@ -1185,7 +1325,7 @@
       "INT"
     ],
     [
-      8,
+      9,
       137,
       0,
       313,
@@ -1193,7 +1333,7 @@
       "IMAGE"
     ],
     [
-      9,
+      10,
       302,
       0,
       313,
@@ -1201,7 +1341,7 @@
       "VAE"
     ],
     [
-      10,
+      11,
       301,
       0,
       313,
@@ -1209,7 +1349,7 @@
       "MODEL"
     ],
     [
-      11,
+      12,
       313,
       2,
       207,
@@ -1217,7 +1357,7 @@
       "MODEL"
     ],
     [
-      12,
+      13,
       207,
       0,
       126,
@@ -1225,7 +1365,7 @@
       "MODEL"
     ],
     [
-      13,
+      14,
       313,
       0,
       126,
@@ -1233,7 +1373,7 @@
       "CONDITIONING"
     ],
     [
-      14,
+      15,
       207,
       0,
       124,
@@ -1241,7 +1381,7 @@
       "MODEL"
     ],
     [
-      15,
+      16,
       129,
       0,
       125,
@@ -1249,7 +1389,7 @@
       "NOISE"
     ],
     [
-      16,
+      17,
       126,
       0,
       125,
@@ -1257,7 +1397,7 @@
       "GUIDER"
     ],
     [
-      17,
+      18,
       123,
       0,
       125,
@@ -1265,7 +1405,7 @@
       "SAMPLER"
     ],
     [
-      18,
+      19,
       124,
       0,
       125,
@@ -1273,7 +1413,7 @@
       "SIGMAS"
     ],
     [
-      19,
+      20,
       313,
       1,
       125,
@@ -1281,7 +1421,7 @@
       "LATENT"
     ],
     [
-      20,
+      21,
       125,
       0,
       122,
@@ -1289,7 +1429,7 @@
       "LATENT"
     ],
     [
-      21,
+      22,
       302,
       0,
       122,
@@ -1297,31 +1437,63 @@
       "VAE"
     ],
     [
-      22,
+      23,
+      125,
+      0,
+      121,
+      0,
+      "LATENT"
+    ],
+    [
+      24,
+      120,
+      0,
+      121,
+      1,
+      "VAE"
+    ],
+    [
+      25,
       122,
       0,
-      314,
+      208,
       0,
       "IMAGE"
     ],
     [
-      23,
-      311,
+      26,
+      121,
+      0,
+      208,
       1,
-      314,
-      2,
-      "INT"
+      "AUDIO"
     ],
     [
-      24,
-      314,
+      27,
+      132,
+      0,
+      208,
+      2,
+      "FLOAT"
+    ],
+    [
+      28,
+      208,
       0,
       130,
       0,
       "IMAGE"
     ],
     [
-      25,
+      29,
+      208,
+      1,
+      130,
+      1,
+      "AUDIO"
+    ],
+    [
+      30,
       130,
       0,
       92,
@@ -1332,12 +1504,12 @@
   "groups": [
     {
       "id": 1,
-      "title": "01   Models",
+      "title": "01   Models & duration",
       "bounding": [
         10,
         10,
         530,
-        820
+        1230
       ],
       "color": "#294667",
       "font_size": 26,
@@ -1374,9 +1546,9 @@
       "title": "04   Decode",
       "bounding": [
         2460,
-        190,
+        130,
         385,
-        625
+        850
       ],
       "color": "#66462e",
       "font_size": 26,

@@ -38,9 +38,7 @@ def base8_lite_info() -> dict[str, Any]:
         resident = runner.active(cfg)
     missing = runner.check(cfg)
     audio_missing = any("audio_vae" in name for name in missing)
-    modes = ["white-with-image", "white-without-image"]
-    if not audio_missing:
-        modes = ["t2v", "ti2v", "ref-image"] + modes
+    modes = ["t2v", "ti2v", "ref-image", "white-with-image", "white-without-image"]
     return {
         "gpu": gpu,
         "input": cfg["input"],
@@ -49,6 +47,8 @@ def base8_lite_info() -> dict[str, Any]:
         "idle_seconds": cfg.get("idle_seconds", runner.DEFAULT_IDLE_SECONDS),
         "missing": missing,
         "modes": modes,
+        "audio_available": not audio_missing,
+        "audio_default": True,
         "seconds": [1, 15],
         "fps": 24,
         "steps": 8,
@@ -67,11 +67,13 @@ def base8_lite_submit(
     image_refs: list[str] | None = None,
     dry_run: bool = False,
     rewrite: bool = False,
+    generate_audio: bool = True,
 ) -> dict[str, Any]:
     """Queue an 8-step video and return job_id. Call base8_lite_status to get the result.
     Use text alone, first_frame, image_refs, or a purpose-built whitebox with optional
-    first_frame. Paths are in the configured input folder. Whitebox is VAE-only and
-    silent. Use text for camera moves. Use 1-15 s, multiples of 32 up to 1344x768 pixels.
+    first_frame. Paths are in the configured input folder. Whitebox is VAE-only.
+    All modes generate stereo by default. Set generate_audio=false for silent video.
+    Use text for camera moves. Use 1-15 s, multiples of 32 up to 1344x768 pixels.
     dry_run validates assets and model inventory without rendering. Preserve prompts by default.
     """
     req = runner.plan(
@@ -86,6 +88,7 @@ def base8_lite_submit(
         image_refs or [],
         dry_run,
         rewrite,
+        generate_audio,
     )
     return runner.submit(config, prompt, req)
 

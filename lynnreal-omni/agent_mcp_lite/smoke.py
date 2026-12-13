@@ -12,9 +12,14 @@ from race import race_request
 
 
 async def test(home, render):
-    spec = json.loads((home / "mcp.json").read_text())["mcpServers"]["lynnreal-base8-lite"]
+    spec = json.loads((home / "mcp.json").read_text())["mcpServers"][
+        "lynnreal-base8-lite"
+    ]
     server = StdioServerParameters(**spec)
-    async with stdio_client(server) as (reader, writer), ClientSession(reader, writer) as session:
+    async with (
+        stdio_client(server) as (reader, writer),
+        ClientSession(reader, writer) as session,
+    ):
         await session.initialize()
         names = {t.name for t in (await session.list_tools()).tools}
         assert {
@@ -33,12 +38,17 @@ async def test(home, render):
             return response.structuredContent or json.loads(response.content[0].text)
 
         info = await call("base8_lite_info")
-        if any("audio_vae" not in name for name in info["missing"]):
+        if info["missing"]:
             raise RuntimeError(str(info["missing"]))
         print("GPU", info["gpu"], flush=True)
         request = race_request(Path(info["input"]))
         job = await call("base8_lite_submit", **request, dry_run=not render)
-        if job["task"] != "white-with-image" or job["frames"] != 96 or job["steps"] != 8:
+        if (
+            not job["generate_audio"]
+            or job["task"] != "white-with-image"
+            or job["frames"] != 96
+            or job["steps"] != 8
+        ):
             raise RuntimeError(f"Unexpected racing job: {job}")
         print("job_id", job["job_id"], flush=True)
         while job["state"] in ("queued", "running"):
@@ -55,7 +65,7 @@ async def test(home, render):
             raise SystemExit(1)
         if render and (
             job["completed_steps"] != 8
-            or job["audio"]
+            or not job["audio"]
             or job["fps"] != 24
             or (job["width"], job["height"]) != (1024, 576)
         ):

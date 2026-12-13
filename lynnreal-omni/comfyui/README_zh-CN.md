@@ -6,7 +6,7 @@
 
 | 选择版本 | 适合你的镜头 | 节点、素材和工作流 | 仅工作流 |
 |---|---|---|---|
-| **Base 8 步生成** | **超强白模参考，超强画质** · 首帧 + 白模，4 秒隧道追车 | [Base 8 安装包](release/Omni2_Base8_ComfyUI.zip?raw=true) | [赛车 JSON](release/Omni2_base8_race_workflow.zip?raw=true) |
+| **Base 8 步生成** | **超强白模参考，超强画质** · 首帧 + 白模，4 秒立体声隧道追车 | [Base 8 安装包](release/Omni2_Base8_ComfyUI.zip?raw=true) | [赛车 JSON](release/Omni2_base8_race_workflow.zip?raw=true) |
 | **Flash 3 步生成** | **超快速度，精细画质** · 双图参考，立体声同步生成 | [Flash 安装包](release/Omni2_Flash_ComfyUI.zip?raw=true) | [甲兽 JSON](release/Omni2_flash3_lite_workflow.zip?raw=true) |
 
 ## 复制给你的 Agent
@@ -17,9 +17,13 @@
 
 ## Base 8 · 隧道追车
 
-[![隧道追车 · 点击查看完整 15 秒 MP4](examples/demo/race_base8.webp)](examples/demo/race_base8_15s.mp4?raw=true)
+**左侧 · 3D 白模**　|　**右侧 · Base 8 渲染**　·　15 秒同步对比
 
-**[15 秒原片](examples/demo/race_base8_15s.mp4?raw=true)** · 1024 × 576 · 24 fps · 360 帧 · 无声 · [展示片提示词](prompts/race_15s.txt)
+[![隧道追车，左侧为白模，右侧为 Base 8 成片](examples/demo/race_base8.webp)](examples/demo/race_base8_15s.mp4?raw=true)
+
+**[15 秒原片](examples/demo/race_base8_15s.mp4?raw=true)** · 1024 × 576 · 24 fps · 360 帧 · 原片无声 · [展示片提示词](prompts/race_15s.txt)
+
+**新版工作流默认生成立体声。** [试听 4 秒 MCP 赛车成片](../agent_mcp_lite/release/race_mcp_4s.mp4?raw=true)。需要静音时，断开 **Create Video** 节点的音频输入。
 
 从冷白灯带下的隧道冲上城市高架，枪灰车身、尾翼和贯穿式尾灯来自[首帧图](examples/input/race_first.png)。[白模视频](examples/input/race_whitebox.mp4?raw=true)提供道路结构、构图和车辆运动。白模只经过视频 VAE，Qwen 只接收首帧图和文字。首帧图也经 VAE 编码，用于外观参考和首帧定位。
 
@@ -28,7 +32,7 @@
 
 ### Base 8 · RTX 4090 单卡实测
 
-同一份 4 秒赛车工作流，48 GB 档比 24 GiB 限额档快 **1 分 24 秒**，两次解码后的 96 帧逐帧一致。下表另列 15 秒展示片和早期 12 秒试片。
+下表数据采集时关闭了音频解码。同一份 4 秒赛车工作流，48 GB 档比 24 GiB 限额档快 **1 分 24 秒**，两次解码后的 96 帧逐帧一致。下表另列 15 秒展示片和早期 12 秒试片。
 
 | 显存档位 | 片长 | 提交到保存 | 8 步采样 | 进程显存峰值 |
 |---|---:|---:|---:|---:|
@@ -59,7 +63,7 @@ Flash 安装包同时提供 [Flash 30 工作流](release/Omni2_flash30_lite_work
 ## 安装和路径
 
 1. 解压所选安装包，将 `custom_nodes`、`input`、`user` 合并到 ComfyUI 根目录。保留已有工作流。
-2. 按[权重清单](WEIGHTS.md)下载对应扩散模型、Qwen 和 Light VAE。Base 8 已集成 8 步蒸馏权重。Flash 另需音频 VAE。
+2. 按[权重清单](WEIGHTS.md)下载对应扩散模型、Qwen、Light VAE 和音频 VAE。Base 8 已集成 8 步蒸馏权重。
 3. 重启 ComfyUI，在工作流面板打开 `omni2_base8_race_4s` 或 `omni2_flash3_lite_reference`，点击**运行**。输出位于 `output/video/Omni2`。
 
 **安装时先看显存。** 解压后，在 ComfyUI 根目录用运行它的 Python 执行下面的命令，查看每张可见显卡的总显存和空闲显存。
@@ -93,7 +97,7 @@ python custom_nodes/ComfyUI-LynnReal-Omni2-Native/check_gpu.py
 
 测试环境为 Linux、Python 3.12、PyTorch 2.7.1 + CUDA 12.6，主程序版本 0.35.0（`29dcf48d`）。24 GiB 显卡遇到显存不足时可临时加上 `--disable-dynamic-vram --disable-cuda-malloc --reserve-vram 2`，并设置 `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True`。预留足够系统内存用于模型卸载。
 
-[API 工作流](workflows/api) · [白模渲染、原生脚本桥接与 1080p 二采](BRIDGE_zh-CN.md) · [全部下载](release/README.md)
+[API 工作流](workflows/api) · [全部下载](release/README.md)
 
 ## TODO
 

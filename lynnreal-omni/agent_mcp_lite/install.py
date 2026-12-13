@@ -86,10 +86,9 @@ def prepare(home):
     return py
 
 
-def inventory(root, download, verify, silent):
+def inventory(root, download, verify):
     root.mkdir(parents=True, exist_ok=True)
     files = read(HERE / "weights.json")
-    files = {k: v for k, v in files.items() if not (silent and "audio_vae" in k)}
     needed = sum(v["size"] for k, v in files.items() if not (root / k).is_file())
     if download and shutil.disk_usage(root).free < needed:
         raise SystemExit(f"Downloads need {needed / 2**30:.2f} GiB of free space")
@@ -137,7 +136,8 @@ def main():
         "--download", action="store_true", help="Fetch missing weights (~60.36 GiB total)"
     )
     ap.add_argument("--verify", action="store_true", help="Also SHA-256 check existing weights")
-    ap.add_argument("--whitebox-only", action="store_true", help="Skip the audio VAE download")
+    # Older install commands used this flag. Whitebox now needs the audio VAE too.
+    ap.add_argument("--whitebox-only", action="store_true", help=argparse.SUPPRESS)
     ap.add_argument(
         "--idle-seconds",
         type=int,
@@ -223,11 +223,10 @@ print(torch.cuda.get_device_name(0), "free/total GiB", [round(v/2**30,2) for v i
         models,
         args.download,
         args.verify,
-        args.whitebox_only,
         env=env,
         cwd=HERE,
     )
-    missing = check(cfg, args.whitebox_only)
+    missing = check(cfg)
     if missing:
         raise SystemExit("Missing: " + ", ".join(missing))
     prepare_race(media)

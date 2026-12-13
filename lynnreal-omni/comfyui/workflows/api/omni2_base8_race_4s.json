@@ -19,6 +19,18 @@
       "vae_name": "lynnreal_omni_light_vae_fp16.safetensors"
     }
   },
+  "120": {
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "minimax_h3_audio_vae_fp32.safetensors"
+    }
+  },
+  "132": {
+    "class_type": "PrimitiveFloat",
+    "inputs": {
+      "value": 4.0
+    }
+  },
   "310": {
     "class_type": "LoadVideo",
     "inputs": {
@@ -36,7 +48,10 @@
     "inputs": {
       "width": 1024,
       "height": 576,
-      "seconds": 4.0,
+      "seconds": [
+        "132",
+        0
+      ],
       "video": [
         "310",
         0
@@ -181,16 +196,32 @@
       ]
     }
   },
-  "314": {
-    "class_type": "ImageFromBatch",
+  "121": {
+    "class_type": "VAEDecodeAudio",
     "inputs": {
-      "batch_index": 0,
-      "length": [
-        "311",
-        1
+      "samples": [
+        "125",
+        0
       ],
-      "image": [
+      "vae": [
+        "120",
+        0
+      ]
+    }
+  },
+  "208": {
+    "class_type": "LynnRealOmni2TrimAV",
+    "inputs": {
+      "images": [
         "122",
+        0
+      ],
+      "audio": [
+        "121",
+        0
+      ],
+      "seconds": [
+        "132",
         0
       ]
     }
@@ -203,8 +234,12 @@
       "color_space": "sRGB",
       "codec": "none",
       "images": [
-        "314",
+        "208",
         0
+      ],
+      "audio": [
+        "208",
+        1
       ]
     }
   },

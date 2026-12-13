@@ -48,18 +48,17 @@ python3.12 agent_mcp_lite/install.py \
 |---|---|
 | `--download` | 下载缺失的权重，已有文件先检查大小 |
 | `--verify` | 额外计算已有权重的 SHA-256 |
-| `--whitebox-only` | 只做白模时可跳过音频 VAE |
 | `--gpu 1` | 选择单张 GPU，默认使用第一张可见卡 |
 | `--idle-seconds -1` | 默认无限驻留。设为 `0` 时队列清空后立即退出，正数指定空闲退出秒数 |
 | `--home /data/lite` | 改变环境、配置、输入与任务的根目录 |
 | `--input /data/materials` | 指定允许读取的素材目录 |
 | `--mcp-python /data/mcp/bin/python` | 复用已装 MCP SDK v1 的环境 |
 
-**已有安装升级**　先卸载旧的工作进程，再用新版安装脚本、原安装路径和 `--idle-seconds -1` 更新配置。通过 `base8_lite_info` 确认 `idle_seconds` 为 `-1`。未更新的配置会沿用原来的超时值。
+**已有安装升级**　先卸载旧的工作进程，再用新版安装脚本、原安装路径和 `--download --idle-seconds -1` 补齐音频 VAE 并更新配置。通过 `base8_lite_info` 确认 `idle_seconds` 为 `-1`。未更新的配置会沿用原来的超时值。
 
 ## 检查和出片
 
-默认安装后，第一条命令检查标准 MCP 连接、权重目录和白模素材。第二条命令会在 GPU 上实际渲染 4 秒赛车示例。若安装时更改了 `--home`，检查时也要传入相同路径。复用 MCP 环境时使用该环境的 Python。
+默认安装后，第一条命令检查标准 MCP 连接、权重目录和白模素材。第二条命令在 GPU 上生成 4 秒赛车视频，校验 1024×576、24 fps、96 帧和 4 秒立体声。若安装时更改了 `--home`，检查时也要传入相同路径。复用 MCP 环境时使用该环境的 Python。
 
 ```bash
 ~/.lynnreal/base8-lite/mcp/bin/python agent_mcp_lite/smoke.py
@@ -67,6 +66,8 @@ python3.12 agent_mcp_lite/install.py \
 ```
 
 ## 赛车示例实测
+
+下表为关闭音频解码时的冷、热启动数据。新任务默认生成立体声。
 
 单张 RTX 4090 48 GB 连续生成两次。**第二次用时 7 分 36 秒**，比首次少 123.25 秒（21.3%）。后台进程复用了 Base 8 Lite、Qwen 和 Light VAE，重新编码输入并完整采样 8 步。两次输出的 MP4 逐字节一致。
 
@@ -81,7 +82,7 @@ python3.12 agent_mcp_lite/install.py \
 - **推理参数**　精简 AdaLN 的 Base 8 Lite、NVFP4 Qwen、26 层 FP16 Light VAE。种子 `20261209`，Euler 8 步，`simple` 调度，视频与音频的 sigma 偏移分别为 12 和 3。使用 PyTorch 注意力，预留 2 GiB 显存。
 - **测试环境**　Ubuntu 24.04，10 vCPU、100 GiB 主机内存配额，驱动 595.71.05，Python 3.12.14，PyTorch 2.7.1+cu126，ComfyUI 内核 0.35.0（`f42b24efbe`），MCP SDK 1.27.2。
 
-**复测方法**　从未加载模型的状态开始，连续执行上面的 `smoke.py --render` 两次。第二次任务的 `status.json` 应显示 `warm=true`，两次 `pid` 相同，`reused` 包含 `diffusion`、`text` 和 `vae`。本次冷、热各测一次，保留系统文件缓存。测试时空闲上限为 600 秒，两次间隔 1.7 秒，期间未卸载模型。新安装默认无限驻留。
+**对比有声版冷、热启动**　从未加载模型的状态开始，连续执行上面的 `smoke.py --render` 两次。第二次任务的 `status.json` 应显示 `warm=true`，两次 `pid` 相同，`reused` 包含 `diffusion`、`text` 和 `vae`。本次冷、热各测一次，保留系统文件缓存。测试时空闲上限为 600 秒，两次间隔 1.7 秒，期间未卸载模型。新安装默认无限驻留。
 
 ## Agent 调用
 
@@ -110,8 +111,10 @@ print(job.structuredContent["job_id"])
 | 文生视频 | 无 | 双声道 |
 | 首帧 | `first_frame` | 双声道 |
 | 图片参考 | `image_refs`，按顺序提供 1–9 张图 | 双声道 |
-| 白模 | `whitebox` | 静音 |
-| 首帧加白模 | `first_frame` 和 `whitebox` | 静音 |
+| 白模 | `whitebox` | 双声道 |
+| 首帧加白模 | `first_frame` 和 `whitebox` | 双声道 |
+
+所有模式默认生成新的立体声音轨。需要静音时，在 `base8_lite_submit` 中设置 `generate_audio=false`。
 
 素材路径以输入目录为基准。图片支持 PNG、JPEG、WebP，白模支持 MP4、MOV、MKV。白模使用专门制作的结构动画，经视频 VAE 编码。Qwen 接收文字和可选的静态首帧。用文字描述运镜。
 
