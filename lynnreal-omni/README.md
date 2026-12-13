@@ -24,11 +24,13 @@
 </p>
 
 > [!IMPORTANT]
-> **New · [Base 8 Lite MCP](agent_mcp_lite/README.md) for video generation from your agent**
+> **New · [Flash Lite MCP](agent_mcp_lite/FLASH.md) for stereo video generation from your agent**
 >
-> Generate video in 8 steps from text, a first frame, reference images or a whitebox. The included 4-second tunnel chase runs without opening ComfyUI.
+> **[Download Flash 3 / 30](agent_mcp_lite/release/LynnReal-Flash-Lite-MCP.zip?raw=true)** · [Copy the install prompt](agent_mcp_lite/FLASH.md#copy-this-to-your-agent) · Start with 3 steps from text, a first frame or multiple images. [Deep-sea reference test](agent_mcp_lite/FLASH.md#deep-sea-reference-test)
 >
-> **[Download the starter](agent_mcp_lite/release/LynnReal-Base8-Lite-MCP.zip?raw=true)** · [Copy the install prompt](agent_mcp_lite/README.md#copy-this-to-your-agent) · [Watch the 4-second MCP result](agent_mcp_lite/release/race_mcp_4s.mp4?raw=true)
+> **[Base 8 Lite MCP](agent_mcp_lite/README.md)** · Combine a first frame with a whitebox. [Download the starter](agent_mcp_lite/release/LynnReal-Base8-Lite-MCP.zip?raw=true) · [Copy the install prompt](agent_mcp_lite/README.md#copy-this-to-your-agent) · [Watch the 4-second race](agent_mcp_lite/release/race_mcp_4s.mp4?raw=true)
+>
+> For full model performance, use the [standard inference scripts](./README.md#quick-start) with the complete model bundles.
 >
 > When using the **native single-GPU launchers**, keep all components of a
 > bundle together. The 8-step adapter and 1080p regeneration bundle use the sibling

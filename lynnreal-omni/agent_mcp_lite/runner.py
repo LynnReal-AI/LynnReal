@@ -13,6 +13,8 @@ from contextlib import contextmanager
 from pathlib import Path
 from types import SimpleNamespace
 
+from variants import STEPS, variant, weights
+
 HERE = Path(__file__).resolve().parent
 DEFAULT_IDLE_SECONDS = -1
 DONE = {"validated", "completed", "cancelled", "failed", "interrupted"}
@@ -30,7 +32,7 @@ def write(path, data):
 
 def check(cfg, silent=False):
     missing = []
-    for name, item in read(HERE / "weights.json").items():
+    for name, item in weights(variant(cfg)).items():
         if silent and "audio_vae" in name:
             continue
         p = Path(cfg["weights"]) / name
@@ -51,11 +53,7 @@ def check(cfg, silent=False):
 def asset(folder, name, kind):
     root = Path(folder).resolve(strict=True)
     p = (root / name).resolve(strict=True)
-    valid = (
-        (".png", ".jpg", ".jpeg", ".webp")
-        if kind == "image"
-        else (".mov", ".mp4", ".mkv")
-    )
+    valid = (".png", ".jpg", ".jpeg", ".webp") if kind == "image" else (".mov", ".mp4", ".mkv")
     if not p.is_relative_to(root) or not p.is_file() or p.suffix.lower() not in valid:
         raise ValueError(f"Expected {kind} inside {root}")
     data = subprocess.check_output(
@@ -96,17 +94,14 @@ def plan(
         raise ValueError("Provide a non-empty prompt up to 32000 characters")
     if not 1 <= seconds <= 15 or not 0 <= seed < 2**63:
         raise ValueError("Use 1–15 seconds and a nonnegative 63-bit seed")
-    if (
-        min(width, height) < 32
-        or width % 32
-        or height % 32
-        or width * height > 1344 * 768
-    ):
-        raise ValueError("Use multiples of 32 up to 1344 × 768 pixels")
+    name = variant(cfg)
+    limit = 1344 * 768 if name == "base8" else 1792 * 768
+    if name != "base8" and whitebox:
+        raise ValueError("Choose Base 8 Lite for whitebox input")
+    if min(width, height) < 32 or width % 32 or height % 32 or width * height > limit:
+        raise ValueError(f"Use multiples of 32 and at most {limit} pixels")
     if len(image_refs) > 9 or (image_refs and (whitebox or first_frame)):
-        raise ValueError(
-            "Use up to nine images separately from first frame and whitebox"
-        )
+        raise ValueError("Use up to nine images separately from first frame and whitebox")
     first = asset(cfg["input"], first_frame, "image") if first_frame else ""
     structure = asset(cfg["input"], whitebox, "video") if whitebox else ""
     images = [asset(cfg["input"], p, "image") for p in image_refs]
@@ -143,9 +138,7 @@ def effective(prompt, req):
     ]
     if req["whitebox"]:
         refs.append(SimpleNamespace(kind="structure", media="video"))
-    return rewrite(
-        prompt, req["task"], refs, req["frames"], whitebox_audio=req["generate_audio"]
-    )
+    return rewrite(prompt, req["task"], refs, req["frames"], whitebox_audio=req["generate_audio"])
 
 
 def job_folder(cfg, job_id):
@@ -226,7 +219,8 @@ def submit(config, prompt, req):
         "task": req["task"],
         "state": "validated" if req["dry_run"] else "queued",
         "frames": req["frames"],
-        "steps": 8,
+        "variant": variant(cfg),
+        "steps": STEPS[variant(cfg)],
         "generate_audio": req["generate_audio"],
         "dry_run": req["dry_run"],
         "submitted": time.time(),
@@ -254,9 +248,7 @@ def status(cfg, job_id, wait=0):
             if not active(cfg):
                 s = read(p)
                 if s["state"] not in DONE:
-                    s.update(
-                        state="interrupted", error="Worker exited. Check engine.log."
-                    )
+                    s.update(state="interrupted", error="Worker exited. Check engine.log.")
                     write(p, s)
                 return s
         if time.monotonic() >= end:

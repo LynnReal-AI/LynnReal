@@ -1,3 +1,7 @@
+# Flash Lite MCP
+
+For Flash Lite MCP requests, follow the [Flash guide](lynnreal-omni/agent_mcp_lite/FLASH_AGENTS.md) from the `lynnreal-omni` directory. Choose Flash 3 by default and Flash 30 when requested. The two-image test uses the deep-sea example.
+
 # Base 8 Lite MCP
 
 For an explicit Base 8 Lite MCP request, use [the MCP guide](lynnreal-omni/agent_mcp_lite/AGENTS.md). Start from the `lynnreal-omni` directory. The included first-frame and whitebox test renders a 4-second tunnel chase. The ComfyUI workflow choices below apply to ComfyUI installation requests.

@@ -4,6 +4,8 @@
 
 让 Agent 直接生成视频。用一张枪灰色超跑的首帧确定车身与灯光，再用灰模动画控制车辆位置与超车时机。随包的 **4 秒隧道追车** 与项目的 Base 8 工作流使用相同的输入、原始 H3 提示词和随机种子。
 
+如需发挥模型的全部性能，请参考[普通推理脚本](../README_zh-CN.md#快速开始)，使用完整模型包。
+
 [![隧道追车首帧](../comfyui/examples/input/race_first.png)](../comfyui/prompts/race_4s.txt)
 
 ## 复制给你的 Agent

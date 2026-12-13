@@ -4,6 +4,8 @@
 
 Generate video directly from your agent. In the included **4-second tunnel chase**, a first frame sets the car's appearance and lighting. A whitebox animation guides its position and the timing of each pass. The inputs, H3 prompt and seed match the Base 8 racing workflow.
 
+For full model performance, use the [standard inference scripts](../README.md#quick-start) with the complete model bundles.
+
 [![Tunnel chase first frame](../comfyui/examples/input/race_first.png)](../comfyui/prompts/race_4s.txt)
 
 ## Copy this to your agent

@@ -1,4 +1,4 @@
-"""Install an isolated, local, headless Base 8 Lite MCP server."""
+"""Install an isolated, local, headless Omni 2 Lite MCP server."""
 
 import argparse
 import hashlib
@@ -13,10 +13,10 @@ import venv
 import zipfile
 from pathlib import Path
 
-from race import prepare_race
+from race import prepare_demo
 from runner import DEFAULT_IDLE_SECONDS, HERE, active, check, gate, read, write
+from variants import DEFAULT, STEPS, home_for, weights
 
-NAME = "lynnreal-base8-lite"
 REV = "f42b24efbeee194513fff465d84ad6913a2698d5"
 ARCHIVE_SHA = "3c095a52c55f6dceef139a1925eac33a6015e402156ffd1713130d16c9c127d2"
 
@@ -86,9 +86,9 @@ def prepare(home):
     return py
 
 
-def inventory(root, download, verify):
+def inventory(root, model_name, download, verify):
     root.mkdir(parents=True, exist_ok=True)
-    files = read(HERE / "weights.json")
+    files = weights(model_name)
     needed = sum(v["size"] for k, v in files.items() if not (root / k).is_file())
     if download and shutil.disk_usage(root).free < needed:
         raise SystemExit(f"Downloads need {needed / 2**30:.2f} GiB of free space")
@@ -123,7 +123,16 @@ def inventory(root, download, verify):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--home", type=Path, default=Path.home() / ".lynnreal/base8-lite")
+    ap.add_argument(
+        "--variant",
+        choices=[
+            n
+            for n in STEPS
+            if f"diffusion_models/omni2_{n}_lite.safetensors" in read(HERE / "weights.json")
+        ],
+        default=DEFAULT,
+    )
+    ap.add_argument("--home", type=Path)
     ap.add_argument("--engine", type=Path, help="Existing compatible engine source directory")
     ap.add_argument("--engine-python", type=Path, help="Existing compatible inference Python")
     ap.add_argument("--mcp-python", type=Path, help="Reuse an MCP SDK v1 Python")
@@ -133,7 +142,7 @@ def main():
     ap.add_argument("--input", type=Path)
     ap.add_argument("--gpu", default=None, help="Physical GPU index. Default: first visible GPU")
     ap.add_argument(
-        "--download", action="store_true", help="Fetch missing weights (~60.36 GiB total)"
+        "--download", action="store_true", help="Fetch missing weights for this variant"
     )
     ap.add_argument("--verify", action="store_true", help="Also SHA-256 check existing weights")
     # Older install commands used this flag. Whitebox now needs the audio VAE too.
@@ -164,21 +173,27 @@ def main():
         ap.error("Use Python 3.12 on Linux/WSL2 or provide --engine-python")
     if "libx264" not in subprocess.check_output(["ffmpeg", "-hide_banner", "-encoders"], text=True):
         ap.error("Install FFmpeg with libx264 support")
-    home = args.home.expanduser().resolve()
+    name = args.variant
+    server = f"lynnreal-{name}-lite"
+    home = (args.home or home_for(name)).expanduser().resolve()
+    if (home / "config.json").exists() and read(home / "config.json").get(
+        "variant", "base8"
+    ) != name:
+        ap.error("Choose a separate --home for each Lite variant")
     home.mkdir(mode=0o700, parents=True, exist_ok=True)
     if active({"home": home}):
-        ap.error("Call base8_lite_unload and wait for the worker to exit before reconfiguring")
+        ap.error(f"Call {name}_lite_unload and wait for the worker to exit before reconfiguring")
     core = args.engine.expanduser().resolve(strict=True) if args.engine else fetch_core(home)
+    default_models = home / "models" if name == "base8" or args.home else home.parent / "models"
     models = (
-        (args.models or (core / "models" if args.engine else home / "models"))
-        .expanduser()
-        .resolve()
+        (args.models or (core / "models" if args.engine else default_models)).expanduser().resolve()
     )
     media = (args.input or home / "input").expanduser().resolve()
-    if not args.download and not (models / next(iter(read(HERE / "weights.json")))).is_file():
+    if not args.download and not (models / next(iter(weights(name)))).is_file():
         ap.error("Pass --download for new weights or --models for a local Lite installation")
     py = python_at(args.engine_python) if args.engine_python else prepare(home)
     cfg = {
+        "variant": name,
         "python": str(py),
         "engine": str(core),
         "input": str(media),
@@ -219,8 +234,9 @@ print(torch.cuda.get_device_name(0), "free/total GiB", [round(v/2**30,2) for v i
     run(
         py,
         "-c",
-        "import sys; from pathlib import Path; from install import inventory; inventory(Path(sys.argv[1]), *[s=='True' for s in sys.argv[2:]])",
+        "import sys; from pathlib import Path; from install import inventory; inventory(Path(sys.argv[1]), sys.argv[2], *[s=='True' for s in sys.argv[3:]])",
         models,
+        name,
         args.download,
         args.verify,
         env=env,
@@ -229,19 +245,19 @@ print(torch.cuda.get_device_name(0), "free/total GiB", [round(v/2**30,2) for v i
     missing = check(cfg)
     if missing:
         raise SystemExit("Missing: " + ", ".join(missing))
-    prepare_race(media)
+    prepare_demo(media, name)
     config = home / "config.json"
     cmd = [str(mcp), str(HERE / "server.py"), "--config", str(config)]
     with gate(cfg):
         if active(cfg):
             ap.error("Worker started during installation. Unload before reconfiguring.")
         write(config, cfg)
-        write(home / "mcp.json", {"mcpServers": {NAME: {"command": cmd[0], "args": cmd[1:]}}})
+        write(home / "mcp.json", {"mcpServers": {server: {"command": cmd[0], "args": cmd[1:]}}})
     if args.codex:
-        run("codex", "mcp", "add", NAME, "--", *cmd)
+        run("codex", "mcp", "add", server, "--", *cmd)
     if args.idle_seconds == -1:
         print(
-            "Idle timeout disabled. Call base8_lite_unload to release the GPU after the queue drains."
+            f"Idle timeout disabled. Call {name}_lite_unload to release the GPU after the queue drains."
         )
     print("MCP config:", home / "mcp.json", "\nInput:", media, "\nOutput:", home / "jobs")
 

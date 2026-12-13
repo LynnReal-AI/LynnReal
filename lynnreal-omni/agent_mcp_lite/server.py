@@ -9,14 +9,12 @@ from typing import Any
 from mcp.server.fastmcp import FastMCP
 
 import runner
+from variants import STEPS, variant
 
-mcp = FastMCP("lynnreal-base8-lite")
 
-
-@mcp.tool()
-def base8_lite_info() -> dict[str, Any]:
-    """Check the Base 8 Lite installation, media root and selected GPU without loading weights.
-    idle_seconds=-1 keeps the worker until base8_lite_unload, 0 releases it after the queue drains.
+def lite_info() -> dict[str, Any]:
+    """Check the Lite installation, media root and selected GPU without loading weights.
+    idle_seconds=-1 keeps the worker until unloaded, 0 releases it after the queue drains.
     """
     cfg = runner.read(config)
     try:
@@ -39,7 +37,11 @@ def base8_lite_info() -> dict[str, Any]:
     missing = runner.check(cfg)
     audio_missing = any("audio_vae" in name for name in missing)
     modes = ["t2v", "ti2v", "ref-image", "white-with-image", "white-without-image"]
+    name = variant(cfg)
+    if name != "base8":
+        modes = modes[:3]
     return {
+        "variant": name,
         "gpu": gpu,
         "input": cfg["input"],
         "jobs": cfg["jobs"],
@@ -51,12 +53,11 @@ def base8_lite_info() -> dict[str, Any]:
         "audio_default": True,
         "seconds": [1, 15],
         "fps": 24,
-        "steps": 8,
+        "steps": STEPS[name],
     }
 
 
-@mcp.tool()
-def base8_lite_submit(
+def lite_submit(
     prompt: str,
     seconds: int = 4,
     width: int = 1024,
@@ -93,20 +94,17 @@ def base8_lite_submit(
     return runner.submit(config, prompt, req)
 
 
-@mcp.tool()
-async def base8_lite_status(job_id: str, wait_seconds: int = 0) -> dict[str, Any]:
+async def lite_status(job_id: str, wait_seconds: int = 0) -> dict[str, Any]:
     """Get state, progress and verified output paths. Optionally wait for up to 30 seconds."""
     return await asyncio.to_thread(runner.status, runner.read(config), job_id, wait_seconds)
 
 
-@mcp.tool()
-def base8_lite_cancel(job_id: str) -> dict[str, Any]:
-    """Request cancellation of one queued or running job. Check base8_lite_status for confirmation."""
+def lite_cancel(job_id: str) -> dict[str, Any]:
+    """Request cancellation of one queued or running job. Check lite_status for confirmation."""
     return runner.cancel(runner.read(config), job_id)
 
 
-@mcp.tool()
-def base8_lite_jobs() -> list[dict[str, Any]]:
+def lite_jobs() -> list[dict[str, Any]]:
     """Recover up to 10 recent job IDs, including jobs submitted before a reconnect."""
     cfg = runner.read(config)
     jobs = sorted(
@@ -115,14 +113,56 @@ def base8_lite_jobs() -> list[dict[str, Any]]:
     return [runner.status(cfg, p.parent.name) for p in jobs[:10]]
 
 
-@mcp.tool()
-def base8_lite_unload() -> dict[str, Any]:
+def lite_unload() -> dict[str, Any]:
     """Release the resident engine after all queued jobs finish. Does not cancel jobs."""
     return runner.release(runner.read(config))
+
+
+def flash_submit(
+    prompt: str,
+    seconds: int = 5,
+    width: int = 1792,
+    height: int = 768,
+    seed: int = 777,
+    first_frame: str = "",
+    image_refs: list[str] | None = None,
+    dry_run: bool = False,
+    rewrite: bool = False,
+    generate_audio: bool = True,
+) -> dict[str, Any]:
+    """Queue a Flash video and return job_id. Use text, first_frame, or 1-9 ordered image_refs
+    under the input folder. Use 1-15 seconds, multiples of 32 and up to 1792x768 pixels.
+    Default stereo and original prompt. Set dry_run=true to validate without rendering.
+    """
+    return lite_submit(
+        prompt,
+        seconds,
+        width,
+        height,
+        seed,
+        first_frame,
+        "",
+        image_refs,
+        dry_run,
+        rewrite,
+        generate_audio,
+    )
+
+
+def make_server(name):
+    mcp = FastMCP(f"lynnreal-{name}-lite")
+    for func in (lite_info, lite_status, lite_cancel, lite_jobs, lite_unload):
+        mcp.add_tool(func, name=f"{name}_{func.__name__}")
+    submit = lite_submit if name == "base8" else flash_submit
+    mcp.add_tool(
+        submit, name=f"{name}_lite_submit", description=f"{STEPS[name]} steps. {submit.__doc__}"
+    )
+    return mcp
 
 
 if __name__ == "__main__":
     cli = argparse.ArgumentParser()
     cli.add_argument("--config", type=Path, required=True)
     config = cli.parse_args().config.resolve(strict=True)
+    mcp = make_server(variant(runner.read(config)))
     mcp.run(transport="stdio")

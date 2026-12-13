@@ -7,9 +7,10 @@ import time
 import wave
 from pathlib import Path
 
+from variants import STEPS, variant
+
 ROOT = Path(__file__).resolve().parents[1]
 PACK = ROOT / "comfyui/custom_nodes/ComfyUI-LynnReal-Omni2-Native"
-DIT = "omni2_base8_lite.safetensors"
 QWEN = "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors"
 VAE = "lynnreal_omni_light_vae_fp16.safetensors"
 AUDIO = "minimax_h3_audio_vae_fp32.safetensors"
@@ -18,7 +19,7 @@ AUDIO = "minimax_h3_audio_vae_fp32.safetensors"
 def initialize(cfg):
     sys.path.insert(0, cfg["engine"])
     sys.argv = [
-        "base8-lite",
+        variant(cfg) + "-lite",
         "--base-directory",
         cfg["home"],
         "--disable-auto-launch",
@@ -105,6 +106,7 @@ def mux(folder, images, audio):
 
 class LiteEngine:
     def __init__(self, cfg):
+        self.variant = variant(cfg)
         self.pack = initialize(cfg)
         import torch
 
@@ -148,16 +150,21 @@ class LiteEngine:
         def image(name):
             return nodes.LoadImage().load_image(name)[0]
 
+        count_steps = STEPS[self.variant]
         steps = []
 
         def progress(value, total, *args, **kwargs):
-            if total == 8:
+            if total == count_steps:
                 steps.append(value)
                 checkpoint(stage="sampling", completed_steps=value)
 
         with torch.inference_mode():
             checkpoint(stage="loading")
-            model = self.get("diffusion", lambda: LiteLoader().load(DIT))
+            model = self.get(
+                "diffusion", lambda: LiteLoader().load(f"omni2_{self.variant}_lite.safetensors")
+            )
+            if self.variant.startswith("flash"):
+                model = self.pack.FlashCompression().apply(model, 2, 28, 2)[0]
             clip = self.get(
                 "text", lambda: nodes.CLIPLoader().load_clip(QWEN, "minimax", "default")
             )
@@ -191,7 +198,7 @@ class LiteEngine:
             shifted = h3.MiniMaxH3SigmaShift.execute(model, 12.0, 3.0)[0]
             guider = sampler.BasicGuider.execute(shifted, positive)[0]
             euler = sampler.KSamplerSelect.execute("euler")[0]
-            sigmas = sampler.BasicScheduler.execute(shifted, "simple", 8, 1.0)[0]
+            sigmas = sampler.BasicScheduler.execute(shifted, "simple", count_steps, 1.0)[0]
             checkpoint(stage="sampling", completed_steps=0)
             begin = time.monotonic()
             comfy.utils.set_progress_bar_global_hook(progress)
@@ -203,7 +210,7 @@ class LiteEngine:
             finally:
                 comfy.utils.set_progress_bar_global_hook(None)
             end = time.monotonic()
-            if steps != list(range(1, 9)):
+            if steps != list(range(1, count_steps + 1)):
                 raise RuntimeError(f"Unexpected sampler steps: {steps}")
             checkpoint(stage="decoding")
             images = nodes.VAEDecode().decode(vae, samples)[0]

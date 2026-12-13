@@ -8,13 +8,14 @@ from pathlib import Path
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
-from race import race_request
+from race import demo_request
+from variants import DEFAULT, STEPS, home_for
 
 
-async def test(home, render):
-    spec = json.loads((home / "mcp.json").read_text())["mcpServers"][
-        "lynnreal-base8-lite"
-    ]
+async def test(home, render, seconds=None, size=None, silent=False):
+    name = json.loads((home / "config.json").read_text()).get("variant", "base8")
+    prefix = name + "_lite_"
+    spec = json.loads((home / "mcp.json").read_text())["mcpServers"][f"lynnreal-{name}-lite"]
     server = StdioServerParameters(**spec)
     async with (
         stdio_client(server) as (reader, writer),
@@ -23,12 +24,12 @@ async def test(home, render):
         await session.initialize()
         names = {t.name for t in (await session.list_tools()).tools}
         assert {
-            "base8_lite_info",
-            "base8_lite_submit",
-            "base8_lite_status",
-            "base8_lite_cancel",
-            "base8_lite_jobs",
-            "base8_lite_unload",
+            prefix + "info",
+            prefix + "submit",
+            prefix + "status",
+            prefix + "cancel",
+            prefix + "jobs",
+            prefix + "unload",
         } <= names
 
         async def call(name, **args):
@@ -37,22 +38,30 @@ async def test(home, render):
                 raise RuntimeError(response.content[0].text)
             return response.structuredContent or json.loads(response.content[0].text)
 
-        info = await call("base8_lite_info")
+        info = await call(prefix + "info")
         if info["missing"]:
             raise RuntimeError(str(info["missing"]))
         print("GPU", info["gpu"], flush=True)
-        request = race_request(Path(info["input"]))
-        job = await call("base8_lite_submit", **request, dry_run=not render)
+        request = demo_request(Path(info["input"]), name)
+        if seconds is not None:
+            request["seconds"] = seconds
+        if size is not None:
+            request["width"], request["height"] = size
+        if silent:
+            request["generate_audio"] = False
+        assert info["variant"] == name and info["steps"] == STEPS[name] and info["audio_default"]
+        task = "white-with-image" if name == "base8" else "ref-image"
+        job = await call(prefix + "submit", **request, dry_run=not render)
         if (
-            not job["generate_audio"]
-            or job["task"] != "white-with-image"
-            or job["frames"] != 96
-            or job["steps"] != 8
+            job["generate_audio"] == silent
+            or job["task"] != task
+            or job["frames"] != request["seconds"] * 24
+            or job["steps"] != STEPS[name]
         ):
-            raise RuntimeError(f"Unexpected racing job: {job}")
+            raise RuntimeError(f"Unexpected demo job: {job}")
         print("job_id", job["job_id"], flush=True)
         while job["state"] in ("queued", "running"):
-            job = await call("base8_lite_status", job_id=job["job_id"], wait_seconds=20)
+            job = await call(prefix + "status", job_id=job["job_id"], wait_seconds=20)
             print(
                 job["state"],
                 job.get("stage"),
@@ -64,21 +73,33 @@ async def test(home, render):
         if job["state"] != ("completed" if render else "validated"):
             raise SystemExit(1)
         if render and (
-            job["completed_steps"] != 8
-            or not job["audio"]
+            job["completed_steps"] != STEPS[name]
+            or job["audio"] == silent
             or job["fps"] != 24
-            or (job["width"], job["height"]) != (1024, 576)
+            or (job["width"], job["height"]) != (request["width"], request["height"])
         ):
-            raise RuntimeError(f"Unexpected race output: {job}")
+            raise RuntimeError(f"Unexpected demo output: {job}")
 
 
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("--home", type=Path, default=Path.home() / ".lynnreal/base8-lite")
+    cli.add_argument("--variant", choices=STEPS, default=DEFAULT)
+    cli.add_argument("--home", type=Path)
+    cli.add_argument("--seconds", type=int)
+    cli.add_argument("--size", type=int, nargs=2, metavar=("WIDTH", "HEIGHT"))
+    cli.add_argument("--silent", action="store_true")
     cli.add_argument(
         "--render",
         action="store_true",
-        help="Render the 4 s race from a first frame and whitebox on GPU",
+        help="Render the included example on GPU",
     )
     options = cli.parse_args()
-    asyncio.run(test(options.home.expanduser(), options.render))
+    asyncio.run(
+        test(
+            (options.home or home_for(options.variant)).expanduser(),
+            options.render,
+            options.seconds,
+            options.size,
+            options.silent,
+        )
+    )

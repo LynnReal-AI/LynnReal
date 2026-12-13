@@ -13,11 +13,13 @@
 </p>
 
 > [!IMPORTANT]
-> **New · [Base 8 Lite MCP](lynnreal-omni/agent_mcp_lite/README.md) for video generation from your agent**
+> **New · [Flash Lite MCP](lynnreal-omni/agent_mcp_lite/FLASH.md) for stereo video generation from your agent**
 >
-> Generate video in 8 steps from text, a first frame, reference images or a whitebox. The included 4-second tunnel chase runs without opening ComfyUI.
+> **[Download Flash 3 / 30](lynnreal-omni/agent_mcp_lite/release/LynnReal-Flash-Lite-MCP.zip?raw=true)** · [Copy the install prompt](lynnreal-omni/agent_mcp_lite/FLASH.md#copy-this-to-your-agent) · Start with 3 steps from text, a first frame or multiple images. [Deep-sea reference test](lynnreal-omni/agent_mcp_lite/FLASH.md#deep-sea-reference-test)
 >
-> **[Download the starter](lynnreal-omni/agent_mcp_lite/release/LynnReal-Base8-Lite-MCP.zip?raw=true)** · [Copy the install prompt](lynnreal-omni/agent_mcp_lite/README.md#copy-this-to-your-agent) · [Watch the 4-second MCP result](lynnreal-omni/agent_mcp_lite/release/race_mcp_4s.mp4?raw=true)
+> **[Base 8 Lite MCP](lynnreal-omni/agent_mcp_lite/README.md)** · Combine a first frame with a whitebox. [Download the starter](lynnreal-omni/agent_mcp_lite/release/LynnReal-Base8-Lite-MCP.zip?raw=true) · [Copy the install prompt](lynnreal-omni/agent_mcp_lite/README.md#copy-this-to-your-agent) · [Watch the 4-second race](lynnreal-omni/agent_mcp_lite/release/race_mcp_4s.mp4?raw=true)
+>
+> For full model performance, use the [standard inference scripts](lynnreal-omni/README.md#quick-start) with the complete model bundles.
 
 **[Native ComfyUI workflows](lynnreal-omni/comfyui/README.md)** · [Base 8 · High-fidelity whitebox rendering](lynnreal-omni/comfyui/examples/demo/race_base8_15s.mp4?raw=true) · [Flash 3 · Fast, detailed video with stereo sound](lynnreal-omni/comfyui/examples/demo/deepsea_flash3_15s.mp4?raw=true) · [Get the starters](lynnreal-omni/comfyui/release/README.md) · One-step 1080p Refiner coming soon.
 

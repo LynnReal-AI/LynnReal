@@ -26,5 +26,19 @@
     "src": "comfyui/models/vae/lynnreal_omni_light_vae_fp16.safetensors",
     "size": 3864918736,
     "sha256": "a49f7b2d8e6cc0afec75719c868cdfda1504fdf4adda53400bc4eda2db401275"
+  },
+  "diffusion_models/omni2_flash3_lite.safetensors": {
+    "repo": "stdstu123/LynnReal-Omni-2-Flash-3-ComfyUI",
+    "revision": "b69e6a041570b65bf706f7cfce026eaed36163ca",
+    "src": "diffusion_models/omni2_flash3_lite.safetensors",
+    "size": 21470707760,
+    "sha256": "b8565cd5f2db4bf9cc701e631c59cdf40a4dbbf5bcee43c68dbb051183b38d43"
+  },
+  "diffusion_models/omni2_flash30_lite.safetensors": {
+    "repo": "stdstu123/LynnReal-Omni-2-Flash-30-ComfyUI",
+    "revision": "33f416abf7f1a6167bea4403a3e2295e9a80967c",
+    "src": "diffusion_models/omni2_flash30_lite.safetensors",
+    "size": 25530077648,
+    "sha256": "b78386cfc827e20eff5e715e25e6093d989888ef30f0a373b3d9d7196825d617"
   }
 }

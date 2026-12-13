@@ -2,7 +2,9 @@
 
 [English](README.md) · **简体中文**　|　[权重与路径](WEIGHTS.md) · [全部下载](release/README.md) · [15 秒赛车原片](examples/demo/race_base8_15s.mp4?raw=true)
 
-**新发布 · [Base 8 Lite MCP](../agent_mcp_lite/README_zh-CN.md)**　让 Agent 直接跑 4 秒隧道追车，复用现有 Lite 权重。[下载安装包](../agent_mcp_lite/release/LynnReal-Base8-Lite-MCP.zip?raw=true)
+**用 Agent 直接出片**　[Flash Lite MCP](../agent_mcp_lite/FLASH_zh-CN.md) 生成 3 步或 30 步双图参考视频。[Base 8 Lite MCP](../agent_mcp_lite/README_zh-CN.md) 支持首帧与白模渲染。
+
+如需发挥模型的全部性能，请参考[普通推理脚本](../README_zh-CN.md#快速开始)，使用完整模型包。
 
 | 选择版本 | 适合你的镜头 | 节点、素材和工作流 | 仅工作流 |
 |---|---|---|---|

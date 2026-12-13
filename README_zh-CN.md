@@ -13,11 +13,13 @@
 </p>
 
 > [!IMPORTANT]
-> **新发布 · [Base 8 Lite MCP](lynnreal-omni/agent_mcp_lite/README_zh-CN.md)　让 Agent 直接生成视频**
+> **新发布 · [Flash Lite MCP](lynnreal-omni/agent_mcp_lite/FLASH_zh-CN.md)　让 Agent 直接生成有声视频**
 >
-> 用一句话启动 8 步生成，无需打开 ComfyUI。支持文生视频、首帧、图片参考和白模渲染。安装包自带 4 秒隧道追车示例。
+> **[下载 Flash 3 / 30](lynnreal-omni/agent_mcp_lite/release/LynnReal-Flash-Lite-MCP.zip?raw=true)** · [复制安装提示词](lynnreal-omni/agent_mcp_lite/FLASH_zh-CN.md#复制给你的-agent) · 默认 3 步，支持文生视频、首帧和多图参考。[深海甲兽双图示例](lynnreal-omni/agent_mcp_lite/FLASH_zh-CN.md#深海甲兽双图参考)
 >
-> **[下载安装包](lynnreal-omni/agent_mcp_lite/release/LynnReal-Base8-Lite-MCP.zip?raw=true)** · [复制安装提示词](lynnreal-omni/agent_mcp_lite/README_zh-CN.md#复制给你的-agent) · [查看 MCP 实测成片 · 4 秒](lynnreal-omni/agent_mcp_lite/release/race_mcp_4s.mp4?raw=true)
+> **[Base 8 Lite MCP](lynnreal-omni/agent_mcp_lite/README_zh-CN.md)** · 首帧配合白模控制画面与运动。[下载安装包](lynnreal-omni/agent_mcp_lite/release/LynnReal-Base8-Lite-MCP.zip?raw=true) · [复制安装提示词](lynnreal-omni/agent_mcp_lite/README_zh-CN.md#复制给你的-agent) · [观看 4 秒赛车](lynnreal-omni/agent_mcp_lite/release/race_mcp_4s.mp4?raw=true)
+>
+> 如需发挥模型的全部性能，请参考[普通推理脚本](lynnreal-omni/README_zh-CN.md#快速开始)，使用完整模型包。
 
 **[ComfyUI 原生工作流](lynnreal-omni/comfyui/README_zh-CN.md)** · [Base 8 步 · 超强白模参考，超强画质](lynnreal-omni/comfyui/examples/demo/race_base8_15s.mp4?raw=true) · [Flash 3 步 · 超快速度，精细画质](lynnreal-omni/comfyui/examples/demo/deepsea_flash3_15s.mp4?raw=true) · [下载安装包](lynnreal-omni/comfyui/release/README.md) · 单步 1080p Refiner 即将上线。
 

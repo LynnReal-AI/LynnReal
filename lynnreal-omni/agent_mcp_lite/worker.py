@@ -12,6 +12,7 @@ from pathlib import Path
 
 from engine import LiteEngine
 from runner import DEFAULT_IDLE_SECONDS, gate, read, write
+from variants import variant
 
 
 def verify(folder, req):
@@ -119,7 +120,7 @@ def work(cfg, fd):
             write(
                 receipt,
                 dict(
-                    model="omni2_base8_lite",
+                    model=f"omni2_{variant(cfg)}_lite",
                     elapsed_s=duration,
                     pid=os.getpid(),
                     **(req | stats | result),

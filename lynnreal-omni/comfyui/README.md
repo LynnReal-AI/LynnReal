@@ -2,7 +2,9 @@
 
 **English** · [简体中文](README_zh-CN.md)　|　[Weights and paths](WEIGHTS.md) · [All downloads](release/README.md) · [15-second racing film](examples/demo/race_base8_15s.mp4?raw=true)
 
-**New · [Base 8 Lite MCP](../agent_mcp_lite/README.md)**　Run the 4-second tunnel chase from your agent with the same Lite weights. [Download the starter](../agent_mcp_lite/release/LynnReal-Base8-Lite-MCP.zip?raw=true)
+**Generate from your agent**　Use [Flash Lite MCP](../agent_mcp_lite/FLASH.md) for 3- or 30-step image references and [Base 8 Lite MCP](../agent_mcp_lite/README.md) for first-frame and whitebox rendering.
+
+For full model performance, use the [standard inference scripts](../README.md#quick-start) with the complete model bundles.
 
 | Choose a version | Best for | Nodes, inputs and graphs | Graph only |
 |---|---|---|---|
