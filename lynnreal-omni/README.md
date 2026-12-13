@@ -24,12 +24,18 @@
 </p>
 
 > [!IMPORTANT]
-> **Omni 2 runs through the native single-GPU launchers.** Keep all components of a
+> **New · [Base 8 Lite MCP](agent_mcp_lite/README.md) for video generation from your agent**
+>
+> Generate video in 8 steps from text, a first frame, reference images or a whitebox. The included 4-second tunnel chase runs without opening ComfyUI.
+>
+> **[Download the starter](agent_mcp_lite/release/LynnReal-Base8-Lite-MCP.zip?raw=true)** · [Copy the install prompt](agent_mcp_lite/README.md#copy-this-to-your-agent) · [Watch the 15-second racing demo](comfyui/examples/demo/race_base8_15s.mp4?raw=true)
+>
+> When using the **native single-GPU launchers**, keep all components of a
 > bundle together. The 8-step adapter and 1080p regeneration bundle use the sibling
 > Base directory. See [Models](#models) and [Runtime notes](#runtime-notes).
 >
 > **[Native ComfyUI workflows](comfyui/README.md)** · [Base 8 · High-fidelity whitebox rendering](comfyui/examples/demo/race_base8_15s.mp4?raw=true) · [Flash 3 · Fast, detailed video with stereo sound](comfyui/examples/demo/deepsea_flash3_15s.mp4?raw=true) · [Get the starters](comfyui/release/README.md) · One-step 1080p Refiner coming soon.
-> [Copy the agent install prompt](comfyui/README.md#copy-this-to-your-agent)
+> [Copy the ComfyUI install prompt](comfyui/README.md#copy-this-to-your-agent)
 
 **Stream up to 15 seconds at 1080p** with text-to-video (T2V), single-image TI2V, mixed references, body and hand pose, or mesh rendering. T2V, TI2V, and mixed streams include stereo audio. [15-second 1080p sampling](#15-second-1080p-streaming)
 

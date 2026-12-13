@@ -1,0 +1,244 @@
+"""Install an isolated, local, headless Base 8 Lite MCP server."""
+
+import argparse
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import urllib.request
+import venv
+import zipfile
+from pathlib import Path
+
+from race import prepare_race
+from runner import HERE, active, check, gate, read, write
+
+NAME = "lynnreal-base8-lite"
+REV = "f42b24efbeee194513fff465d84ad6913a2698d5"
+ARCHIVE_SHA = "3c095a52c55f6dceef139a1925eac33a6015e402156ffd1713130d16c9c127d2"
+
+
+def run(*cmd, **kwargs):
+    subprocess.run([str(x) for x in cmd], check=True, **kwargs)
+
+
+def python_at(path):
+    # Resolving a venv symlink would silently select the base Python instead.
+    path = path.expanduser().absolute()
+    if not path.is_file() or not os.access(path, os.X_OK):
+        raise SystemExit(f"Python not found: {path}")
+    return path
+
+
+def isolate(folder):
+    py = folder / "bin/python"
+    if not py.exists():
+        venv.EnvBuilder(with_pip=True).create(folder)
+    return python_at(py)
+
+
+def sha(path):
+    with path.open("rb") as f:
+        return hashlib.file_digest(f, "sha256").hexdigest()
+
+
+def fetch_core(home):
+    target = home / ("engine-" + REV[:10])
+    if not target.exists():
+        with tempfile.TemporaryDirectory(dir=home) as tmp:
+            z = Path(tmp) / "core.zip"
+            urllib.request.urlretrieve(
+                f"https://codeload.github.com/Comfy-Org/ComfyUI/zip/{REV}", z
+            )
+            if sha(z) != ARCHIVE_SHA:
+                raise SystemExit("Engine archive checksum mismatch")
+            with zipfile.ZipFile(z) as data:
+                data.extractall(tmp)
+            (Path(tmp) / ("ComfyUI-" + REV)).rename(target)
+    return target
+
+
+def prepare(home):
+    if sys.version_info[:2] != (3, 12) or sys.platform != "linux":
+        raise SystemExit(
+            "Use Python 3.12 on Linux/WSL2, or --engine-python for an existing installation"
+        )
+    py = isolate(home / "runtime")
+    track = home / "runtime" / "base8_lite.sha256"
+    spec = HERE / "runtime.txt"
+    if not track.exists() or track.read_text() != sha(spec):
+        run(
+            py,
+            "-m",
+            "pip",
+            "install",
+            "--index-url",
+            "https://download.pytorch.org/whl/cu126",
+            "torch==2.7.1",
+            "torchvision==0.22.1",
+            "torchaudio==2.7.1",
+        )
+        run(py, "-m", "pip", "install", "-r", spec)
+        track.write_text(sha(spec))
+    return py
+
+
+def inventory(root, download, verify, silent):
+    root.mkdir(parents=True, exist_ok=True)
+    files = read(HERE / "weights.json")
+    files = {k: v for k, v in files.items() if not (silent and "audio_vae" in k)}
+    needed = sum(v["size"] for k, v in files.items() if not (root / k).is_file())
+    if download and shutil.disk_usage(root).free < needed:
+        raise SystemExit(f"Downloads need {needed / 2**30:.2f} GiB of free space")
+    for name, meta in files.items():
+        path = root / name
+        fetched = False
+        if not path.is_file() and download:
+            from huggingface_hub import hf_hub_download
+
+            path.parent.mkdir(parents=True, exist_ok=True)
+            print("Downloading", name, flush=True)
+            # Stage under the final filesystem, avoiding a second 42 GiB cache copy.
+            src = Path(
+                hf_hub_download(
+                    repo_id=meta["repo"],
+                    filename=meta["src"],
+                    revision=meta["revision"],
+                    local_dir=root / ".downloads",
+                )
+            )
+            if src.stat().st_size != meta["size"] or sha(src) != meta["sha256"]:
+                raise SystemExit(f"Download checksum mismatch: {src}")
+            src.replace(path)
+            fetched = True
+        if not path.is_file():
+            raise SystemExit(f"Missing {path}. Pass --download or --models /path/to/models")
+        if path.stat().st_size != meta["size"] or (
+            verify and not fetched and sha(path) != meta["sha256"]
+        ):
+            raise SystemExit(f"Check the existing file at {path}. It was left unchanged.")
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--home", type=Path, default=Path.home() / ".lynnreal/base8-lite")
+    ap.add_argument("--engine", type=Path, help="Existing compatible engine source directory")
+    ap.add_argument("--engine-python", type=Path, help="Existing compatible inference Python")
+    ap.add_argument("--mcp-python", type=Path, help="Reuse an MCP SDK v1 Python")
+    ap.add_argument(
+        "--models", type=Path, help="Directory containing diffusion_models, text_encoders and vae"
+    )
+    ap.add_argument("--input", type=Path)
+    ap.add_argument("--gpu", default=None, help="Physical GPU index. Default: first visible GPU")
+    ap.add_argument(
+        "--download", action="store_true", help="Fetch missing weights (~60.36 GiB total)"
+    )
+    ap.add_argument("--verify", action="store_true", help="Also SHA-256 check existing weights")
+    ap.add_argument("--whitebox-only", action="store_true", help="Skip the audio VAE download")
+    ap.add_argument(
+        "--idle-seconds", type=int, default=600, help="Set 0 to release as soon as queue drains"
+    )
+    ap.add_argument("--codex", action="store_true")
+    args = ap.parse_args()
+    if os.name != "posix":
+        ap.error("Use Linux/WSL2 on your GPU machine")
+    if args.idle_seconds < 0:
+        ap.error("Use a nonnegative idle timeout")
+    gpu = (
+        args.gpu
+        if args.gpu is not None
+        else os.environ.get("CUDA_VISIBLE_DEVICES", "0").split(",")[0]
+    )
+    if not gpu.isdecimal() and not gpu.startswith(("GPU-", "MIG-")):
+        ap.error("Select one visible NVIDIA GPU")
+    for exe in ["ffmpeg", "ffprobe"] + (["codex"] if args.codex else []):
+        if not shutil.which(exe):
+            ap.error(f"Install {exe} in this environment first")
+    if not args.engine_python and (sys.platform != "linux" or sys.version_info[:2] != (3, 12)):
+        ap.error("Use Python 3.12 on Linux/WSL2 or provide --engine-python")
+    if "libx264" not in subprocess.check_output(["ffmpeg", "-hide_banner", "-encoders"], text=True):
+        ap.error("Install FFmpeg with libx264 support")
+    home = args.home.expanduser().resolve()
+    home.mkdir(mode=0o700, parents=True, exist_ok=True)
+    if active({"home": home}):
+        ap.error("Call base8_lite_unload and wait for the worker to exit before reconfiguring")
+    core = args.engine.expanduser().resolve(strict=True) if args.engine else fetch_core(home)
+    models = (
+        (args.models or (core / "models" if args.engine else home / "models"))
+        .expanduser()
+        .resolve()
+    )
+    media = (args.input or home / "input").expanduser().resolve()
+    if not args.download and not (models / next(iter(read(HERE / "weights.json")))).is_file():
+        ap.error("Pass --download for new weights or --models for a local Lite installation")
+    py = python_at(args.engine_python) if args.engine_python else prepare(home)
+    cfg = {
+        "python": str(py),
+        "engine": str(core),
+        "input": str(media),
+        "weights": str(models),
+        "home": str(home),
+        "gpu": gpu,
+        "jobs": str(home / "jobs"),
+        "idle_seconds": args.idle_seconds,
+    }
+    for folder in (media, home / "jobs"):
+        folder.mkdir(mode=0o700, parents=True, exist_ok=True)
+    env = {
+        k: v for k, v in os.environ.items() if k not in ("PYTHONHOME", "PYTHONPATH", "VIRTUAL_ENV")
+    }
+    env["CUDA_VISIBLE_DEVICES"] = gpu
+    run(
+        py,
+        "-c",
+        """import json,sys
+from engine import LiteEngine
+engine=LiteEngine(json.loads(sys.argv[1]))
+import torch
+from comfy_extras.nodes_minimax_h3 import MiniMaxH3ImageToVideo, MiniMaxH3ReferenceToVideo
+from comfy_extras.nodes_video import InputImpl
+from comfy_extras.nodes_audio import VAEDecodeAudio
+from comfy_extras.nodes_custom_sampler import SamplerCustomAdvanced
+if not torch.cuda.is_available(): raise RuntimeError("CUDA unavailable")
+print(torch.cuda.get_device_name(0), "free/total GiB", [round(v/2**30,2) for v in torch.cuda.mem_get_info()])
+""",
+        json.dumps(cfg),
+        env=env,
+        cwd=HERE,
+    )
+    mcp = python_at(args.mcp_python) if args.mcp_python else isolate(home / "mcp")
+    if not args.mcp_python:
+        run(mcp, "-m", "pip", "install", "-r", HERE / "requirements.txt")
+    run(mcp, "-c", "from mcp.server.fastmcp import FastMCP")
+    run(
+        py,
+        "-c",
+        "import sys; from pathlib import Path; from install import inventory; inventory(Path(sys.argv[1]), *[s=='True' for s in sys.argv[2:]])",
+        models,
+        args.download,
+        args.verify,
+        args.whitebox_only,
+        env=env,
+        cwd=HERE,
+    )
+    missing = check(cfg, args.whitebox_only)
+    if missing:
+        raise SystemExit("Missing: " + ", ".join(missing))
+    prepare_race(media)
+    config = home / "config.json"
+    cmd = [str(mcp), str(HERE / "server.py"), "--config", str(config)]
+    with gate(cfg):
+        if active(cfg):
+            ap.error("Worker started during installation. Unload before reconfiguring.")
+        write(config, cfg)
+        write(home / "mcp.json", {"mcpServers": {NAME: {"command": cmd[0], "args": cmd[1:]}}})
+    if args.codex:
+        run("codex", "mcp", "add", NAME, "--", *cmd)
+    print("MCP config:", home / "mcp.json", "\nInput:", media, "\nOutput:", home / "jobs")
+
+
+if __name__ == "__main__":
+    main()

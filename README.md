@@ -12,9 +12,16 @@
   <a href="#papers-and-citations">Papers and citations</a>
 </p>
 
+> [!IMPORTANT]
+> **New · [Base 8 Lite MCP](lynnreal-omni/agent_mcp_lite/README.md) for video generation from your agent**
+>
+> Generate video in 8 steps from text, a first frame, reference images or a whitebox. The included 4-second tunnel chase runs without opening ComfyUI.
+>
+> **[Download the starter](lynnreal-omni/agent_mcp_lite/release/LynnReal-Base8-Lite-MCP.zip?raw=true)** · [Copy the install prompt](lynnreal-omni/agent_mcp_lite/README.md#copy-this-to-your-agent) · [Watch the 15-second racing demo](lynnreal-omni/comfyui/examples/demo/race_base8_15s.mp4?raw=true)
+
 **[Native ComfyUI workflows](lynnreal-omni/comfyui/README.md)** · [Base 8 · High-fidelity whitebox rendering](lynnreal-omni/comfyui/examples/demo/race_base8_15s.mp4?raw=true) · [Flash 3 · Fast, detailed video with stereo sound](lynnreal-omni/comfyui/examples/demo/deepsea_flash3_15s.mp4?raw=true) · [Get the starters](lynnreal-omni/comfyui/release/README.md) · One-step 1080p Refiner coming soon.
 
-[Copy the agent install prompt](lynnreal-omni/comfyui/README.md#copy-this-to-your-agent)
+[Copy the ComfyUI install prompt](lynnreal-omni/comfyui/README.md#copy-this-to-your-agent)
 
 LynnReal provides two video models and a local creation workspace. Omni 2 generates video with sound from text and reference media and supports pose control, mesh rendering, and video editing. Hand uses hand motion and camera trajectories to control interactions. Drama Platform brings Omni 2 into a browser canvas that keeps media, storyboards, and generated clips in one project.
 

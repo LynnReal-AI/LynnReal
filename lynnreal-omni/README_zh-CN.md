@@ -4,10 +4,6 @@
 
 [English](README.md) · **简体中文**
 
-> [!IMPORTANT]
-> **[ComfyUI 原生工作流](comfyui/README_zh-CN.md)** · [Base 8 步 · 超强白模参考，超强画质](comfyui/examples/demo/race_base8_15s.mp4?raw=true) · [Flash 3 步 · 超快速度，精细画质](comfyui/examples/demo/deepsea_flash3_15s.mp4?raw=true) · [下载安装包](comfyui/release/README.md) · 单步 1080p Refiner 即将上线。
-> [复制 Agent 安装提示词](comfyui/README_zh-CN.md#复制给你的-agent)
-
 <p align="center">
   <strong>有声视频生成、多模态控制与视频编辑</strong>
 </p>
@@ -28,7 +24,16 @@
 </p>
 
 > [!IMPORTANT]
-> **Omni 2 使用原生单 GPU 启动脚本运行。** 请保留模型包的完整组件。八步适配器和 1080p 再生成包依赖同级的 Base 目录。详见[模型](#模型)和[运行说明](#运行说明)。
+> **新发布 · [Base 8 Lite MCP](agent_mcp_lite/README_zh-CN.md)　让 Agent 直接生成视频**
+>
+> 用一句话启动 8 步生成，无需打开 ComfyUI。支持文生视频、首帧、图片参考和白模渲染。安装包自带 4 秒隧道追车示例。
+>
+> **[下载安装包](agent_mcp_lite/release/LynnReal-Base8-Lite-MCP.zip?raw=true)** · [复制安装提示词](agent_mcp_lite/README_zh-CN.md#复制给你的-agent) · [观看 15 秒赛车演示](comfyui/examples/demo/race_base8_15s.mp4?raw=true)
+>
+> **[ComfyUI 原生工作流](comfyui/README_zh-CN.md)** · [Base 8 步 · 超强白模参考，超强画质](comfyui/examples/demo/race_base8_15s.mp4?raw=true) · [Flash 3 步 · 超快速度，精细画质](comfyui/examples/demo/deepsea_flash3_15s.mp4?raw=true) · [下载安装包](comfyui/release/README.md) · 单步 1080p Refiner 即将上线。
+> [复制 ComfyUI 安装提示词](comfyui/README_zh-CN.md#复制给你的-agent)
+>
+> **使用原生单 GPU 启动脚本时**，请保留模型包的完整组件。八步适配器和 1080p 再生成包依赖同级的 Base 目录。详见[模型](#模型)和[运行说明](#运行说明)。
 
 **连续生成支持 1080p、最长 15 秒。** 适用模式包括文生视频（T2V）、单图 TI2V、混合参考、身体和手部姿态控制，以及白模渲染。T2V、TI2V 和混合参考可生成随视频连续的立体声音轨。 [15 秒 1080p 采样](#15-秒-1080p-连续生成)
 

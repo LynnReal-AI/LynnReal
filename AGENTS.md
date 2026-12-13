@@ -1,3 +1,7 @@
+# Base 8 Lite MCP
+
+For an explicit Base 8 Lite MCP request, use [the MCP guide](lynnreal-omni/agent_mcp_lite/AGENTS.md). Start from the `lynnreal-omni` directory. The included first-frame and whitebox test renders a 4-second tunnel chase. The ComfyUI workflow choices below apply to ComfyUI installation requests.
+
 # ComfyUI installation requests
 
 For an Omni 2 ComfyUI installation, follow [the installation guide](lynnreal-omni/comfyui/AGENTS.md). When the user has not selected a version, present these two choices in the user's language and wait for their answer before installing or downloading model files.

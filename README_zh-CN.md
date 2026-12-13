@@ -12,9 +12,16 @@
   <a href="#论文与引用">论文与引用</a>
 </p>
 
+> [!IMPORTANT]
+> **新发布 · [Base 8 Lite MCP](lynnreal-omni/agent_mcp_lite/README_zh-CN.md)　让 Agent 直接生成视频**
+>
+> 用一句话启动 8 步生成，无需打开 ComfyUI。支持文生视频、首帧、图片参考和白模渲染。安装包自带 4 秒隧道追车示例。
+>
+> **[下载安装包](lynnreal-omni/agent_mcp_lite/release/LynnReal-Base8-Lite-MCP.zip?raw=true)** · [复制安装提示词](lynnreal-omni/agent_mcp_lite/README_zh-CN.md#复制给你的-agent) · [观看 15 秒赛车演示](lynnreal-omni/comfyui/examples/demo/race_base8_15s.mp4?raw=true)
+
 **[ComfyUI 原生工作流](lynnreal-omni/comfyui/README_zh-CN.md)** · [Base 8 步 · 超强白模参考，超强画质](lynnreal-omni/comfyui/examples/demo/race_base8_15s.mp4?raw=true) · [Flash 3 步 · 超快速度，精细画质](lynnreal-omni/comfyui/examples/demo/deepsea_flash3_15s.mp4?raw=true) · [下载安装包](lynnreal-omni/comfyui/release/README.md) · 单步 1080p Refiner 即将上线。
 
-[复制 Agent 安装提示词](lynnreal-omni/comfyui/README_zh-CN.md#复制给你的-agent)
+[复制 ComfyUI 安装提示词](lynnreal-omni/comfyui/README_zh-CN.md#复制给你的-agent)
 
 LynnReal 提供两种视频模型和一个本地创作工作台。Omni 2 可以用文本和参考素材生成有声视频，也能按姿态、白模或编辑指令控制画面。Hand 用手部动作与相机轨迹控制交互过程。Drama Platform 把 Omni 2 接入浏览器画布，让素材、分镜和生成结果保存在同一项目里。
 

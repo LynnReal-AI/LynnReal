@@ -2,6 +2,10 @@
 
 ## Omni 2
 
+- **2026-12-13** · Released [Base 8 Lite MCP](agent_mcp_lite/README.md) with
+  six agent tools, resident model reuse and a four-second racing example
+  using a first frame and a whitebox.
+
 - Added Standard Base, Standard 8-step distillation, Flash, Flash 3-step distillation,
   and 1080p regeneration bundles with native sampling launchers.
 - Added single-pass streaming for T2V, single-image TI2V, mixed, pose, and mesh rendering.

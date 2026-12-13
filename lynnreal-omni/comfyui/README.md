@@ -2,6 +2,8 @@
 
 **English** · [简体中文](README_zh-CN.md)　|　[Weights and paths](WEIGHTS.md) · [All downloads](release/README.md) · [15-second racing film](examples/demo/race_base8_15s.mp4?raw=true)
 
+**New · [Base 8 Lite MCP](../agent_mcp_lite/README.md)**　Run the 4-second tunnel chase from your agent with the same Lite weights. [Download the starter](../agent_mcp_lite/release/LynnReal-Base8-Lite-MCP.zip?raw=true)
+
 | Choose a version | Best for | Nodes, inputs and graphs | Graph only |
 |---|---|---|---|
 | **Base · 8 steps** | **Precise whitebox control and high fidelity** · First frame + whitebox, 4-second race | [Base 8 starter](release/Omni2_Base8_ComfyUI.zip?raw=true) | [Race JSON](release/Omni2_base8_race_workflow.zip?raw=true) |

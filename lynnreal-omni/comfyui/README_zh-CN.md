@@ -2,6 +2,8 @@
 
 [English](README.md) · **简体中文**　|　[权重与路径](WEIGHTS.md) · [全部下载](release/README.md) · [15 秒赛车原片](examples/demo/race_base8_15s.mp4?raw=true)
 
+**新发布 · [Base 8 Lite MCP](../agent_mcp_lite/README_zh-CN.md)**　让 Agent 直接跑 4 秒隧道追车，复用现有 Lite 权重。[下载安装包](../agent_mcp_lite/release/LynnReal-Base8-Lite-MCP.zip?raw=true)
+
 | 选择版本 | 适合你的镜头 | 节点、素材和工作流 | 仅工作流 |
 |---|---|---|---|
 | **Base 8 步生成** | **超强白模参考，超强画质** · 首帧 + 白模，4 秒隧道追车 | [Base 8 安装包](release/Omni2_Base8_ComfyUI.zip?raw=true) | [赛车 JSON](release/Omni2_base8_race_workflow.zip?raw=true) |
