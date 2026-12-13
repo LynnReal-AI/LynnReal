@@ -15,7 +15,9 @@ mcp = FastMCP("lynnreal-base8-lite")
 
 @mcp.tool()
 def base8_lite_info() -> dict[str, Any]:
-    """Check the Base 8 Lite installation, media root and selected GPU without loading weights."""
+    """Check the Base 8 Lite installation, media root and selected GPU without loading weights.
+    idle_seconds=-1 keeps the worker until base8_lite_unload, 0 releases it after the queue drains.
+    """
     cfg = runner.read(config)
     try:
         gpu = subprocess.check_output(
@@ -44,7 +46,7 @@ def base8_lite_info() -> dict[str, Any]:
         "input": cfg["input"],
         "jobs": cfg["jobs"],
         "resident": resident,
-        "idle_seconds": cfg["idle_seconds"],
+        "idle_seconds": cfg.get("idle_seconds", runner.DEFAULT_IDLE_SECONDS),
         "missing": missing,
         "modes": modes,
         "seconds": [1, 15],

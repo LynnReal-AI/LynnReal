@@ -14,6 +14,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 HERE = Path(__file__).resolve().parent
+DEFAULT_IDLE_SECONDS = -1
 DONE = {"validated", "completed", "cancelled", "failed", "interrupted"}
 
 
@@ -196,6 +197,7 @@ def submit(config, prompt, req):
         write(folder / "status.json", state)
         if not req["dry_run"]:
             try:
+                (Path(cfg["home"]) / "queue.ready").touch()
                 start(cfg, config)
             except OSError as exc:
                 state.update(state="failed", error=str(exc))

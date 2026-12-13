@@ -12,7 +12,7 @@ Generate video directly from your agent. In the included **4-second tunnel chase
 Install Base 8 Lite MCP from https://raw.githubusercontent.com/LynnReal-AI/LynnReal/main/lynnreal-omni/agent_mcp_lite/release/LynnReal-Base8-Lite-MCP.zip for Codex. Reuse existing weights, download any missing files and run the included 4-second racing whitebox test. Return the MP4 and elapsed time.
 ```
 
-The worker calls the ComfyUI Python core directly, without a browser or a workflow import. Base 8 with compact AdaLN tables, NVFP4 Qwen, the 26-layer Light VAE and the audio VAE total about 60.36 GiB. Weights download separately. The worker stays available for ten minutes after a job so the next request can reuse the model objects.
+The worker calls the ComfyUI Python core directly, without a browser or a workflow import. Base 8 with compact AdaLN tables, NVFP4 Qwen, the 26-layer Light VAE and the audio VAE total about 60.36 GiB. Weights download separately. After the first render, the worker stays resident by default, even when the client disconnects. Call `base8_lite_unload` to release GPU memory after the queue drains.
 
 ## Install on the GPU machine
 
@@ -38,10 +38,12 @@ python3.12 agent_mcp_lite/install.py \
 | `--verify` | Also verify SHA-256 for existing files |
 | `--whitebox-only` | Skip the audio VAE when installing for silent whitebox rendering |
 | `--gpu 1` | Select a single GPU. Defaults to the first visible GPU |
-| `--idle-seconds 0` | Exit when the queue drains. Default is 600 seconds |
+| `--idle-seconds -1` | Keep models resident indefinitely (default). Use `0` to exit after the queue drains or a positive number for an idle timeout in seconds |
 | `--home /data/lite` | Change the installation, configuration and jobs root |
 | `--input /data/media` | Set the allowed input directory |
 | `--mcp-python /data/mcp/bin/python` | Reuse a Python environment with MCP SDK v1 |
+
+**Upgrading an existing installation** · Unload the old worker and run the updated installer with your existing paths and `--idle-seconds -1`. Check for `idle_seconds: -1` in `base8_lite_info`. An existing configuration keeps its saved timeout until updated.
 
 ## Verify with the tunnel chase
 
@@ -53,6 +55,23 @@ The first command checks the MCP connection, weights and assets. The second rend
 ```
 
 The installer copies [the first frame](../comfyui/examples/input/race_first.png), [the whitebox](../comfyui/examples/input/race_whitebox.mp4?raw=true) and [the original prompt](../comfyui/prompts/race_4s.txt) into `base8_lite_race/` inside the input directory. The test uses seed 20261209 and eight Euler steps. Expect a silent 1024 × 576 MP4 with 96 frames at 24 fps. The video VAE encodes the whitebox. Qwen receives the text and the still image.
+
+## Racing benchmark
+
+On one RTX 4090 48 GB, **the second 4-second clip took 7 min 36 s**, saving 123.25 seconds (21.3%) over the first run. The worker reused Base 8 Lite, Qwen and the Light VAE, encoded the inputs again and ran all eight sampling steps. Both MP4 files were byte-for-byte identical.
+
+| Same racing inputs | Total | Sampling stage | Peak process VRAM | Peak PyTorch allocation |
+|---|---:|---:|---:|---:|
+| **Warm · second run** | **456.24 s** | 379.67 s | 46.87 GiB | 46.04 GiB |
+| Cold · first run | 579.49 s | 401.54 s | 42.71 GiB | 41.99 GiB |
+
+Total time runs from worker pickup through output validation. It includes input encoding, model transfers, sampling, decoding and saving. Installation, downloads and queue time are excluded. NVML sampled process memory every 0.2 seconds. The PyTorch column uses each job’s `peak_torch_gib`.
+
+- **Inputs and output** · [First frame](../comfyui/examples/input/race_first.png), [whitebox](../comfyui/examples/input/race_whitebox.mp4?raw=true) and [original H3 prompt](../comfyui/prompts/race_4s.txt), `rewrite=false`. Silent 1024 × 576 video at 24 fps, 96 frames. Only the video VAE encodes the whitebox. Qwen receives text and the still image.
+- **Inference** · Base 8 Lite with compact AdaLN tables, NVFP4 Qwen and the 26-layer FP16 Light VAE. Seed `20261209`, eight Euler steps, `simple` scheduler, video and audio sigma shifts of 12 and 3 respectively. PyTorch attention with 2 GiB VRAM reserved.
+- **Environment** · Ubuntu 24.04, 10 vCPU quota, 100 GiB host RAM limit, NVIDIA driver 595.71.05, Python 3.12.14, PyTorch 2.7.1+cu126, ComfyUI core 0.35.0 (`f42b24efbe`), MCP SDK 1.27.2.
+
+**Reproduce the pair** · Start with the worker unloaded and run the `smoke.py --render` command above twice in succession. Check that both jobs share a `pid` and the second `status.json` shows `warm=true` with `diffusion`, `text` and `vae` in `reused`. Each row represents one run with the OS file cache left intact. The benchmark used a 600-second idle timeout with 1.7 seconds between jobs. The worker stayed loaded. New installations default to unlimited residency.
 
 ## Generate with MCP
 

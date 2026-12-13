@@ -147,6 +147,44 @@ class LiteTests(unittest.TestCase):
             receipt = runner.read(path / "video.sampling.json")
             self.assertEqual((receipt["seed"], receipt["steps"], receipt["width"]), (i, 8, 768))
 
+    def test_unlimited_idle_reconnect_and_unload(self):
+        # A new submission after a day of simulated idle time reuses the same engine.
+        self.cfg.pop("idle_seconds")
+        runner.write(self.config, self.cfg)
+        self.assertEqual(runner.DEFAULT_IDLE_SECONDS, -1)
+        first = self.submit(seed=17)
+        submitted = []
+
+        def advance(_):
+            clock.monotonic.return_value += 86400
+            if not submitted:
+                submitted.append(self.submit(seed=18))
+            else:
+                (self.home / "unload").touch()
+
+        with (
+            patch.object(worker, "time") as clock,
+            patch.object(worker, "LiteEngine") as factory,
+            patch.object(worker, "verify", return_value={}),
+        ):
+            clock.time.return_value = 1800000000
+            clock.monotonic.return_value = 0
+            clock.sleep.side_effect = advance
+            factory.return_value.render.return_value = {"steps": 8}
+            worker.work(self.cfg, os.open(os.devnull, os.O_RDONLY))
+            factory.assert_called_once()
+            self.assertEqual(factory.return_value.render.call_count, 2)
+        self.assertFalse(runner.read(first / "status.json")["warm"])
+        self.assertTrue(runner.read(submitted[0] / "status.json")["warm"])
+        self.assertFalse((self.home / "unload").exists())
+
+    def test_explicit_timeout(self):
+        self.cfg["idle_seconds"] = 600
+        with patch.object(worker, "time") as clock:
+            clock.monotonic.side_effect = [0, 0, 599, 600, 600]
+            worker.work(self.cfg, os.open(os.devnull, os.O_RDONLY))
+            clock.sleep.assert_called_once_with(0.5)
+
     def test_output_integrity(self):
         streams = [
             {

@@ -14,7 +14,7 @@ import zipfile
 from pathlib import Path
 
 from race import prepare_race
-from runner import HERE, active, check, gate, read, write
+from runner import DEFAULT_IDLE_SECONDS, HERE, active, check, gate, read, write
 
 NAME = "lynnreal-base8-lite"
 REV = "f42b24efbeee194513fff465d84ad6913a2698d5"
@@ -139,14 +139,17 @@ def main():
     ap.add_argument("--verify", action="store_true", help="Also SHA-256 check existing weights")
     ap.add_argument("--whitebox-only", action="store_true", help="Skip the audio VAE download")
     ap.add_argument(
-        "--idle-seconds", type=int, default=600, help="Set 0 to release as soon as queue drains"
+        "--idle-seconds",
+        type=int,
+        default=DEFAULT_IDLE_SECONDS,
+        help="Idle timeout in seconds. -1 keeps the worker resident until manual unload (default), 0 exits when the queue drains.",
     )
     ap.add_argument("--codex", action="store_true")
     args = ap.parse_args()
     if os.name != "posix":
         ap.error("Use Linux/WSL2 on your GPU machine")
-    if args.idle_seconds < 0:
-        ap.error("Use a nonnegative idle timeout")
+    if args.idle_seconds < -1:
+        ap.error("Use -1 for unlimited residency, 0 for immediate release or a positive timeout")
     gpu = (
         args.gpu
         if args.gpu is not None
@@ -237,6 +240,10 @@ print(torch.cuda.get_device_name(0), "free/total GiB", [round(v/2**30,2) for v i
         write(home / "mcp.json", {"mcpServers": {NAME: {"command": cmd[0], "args": cmd[1:]}}})
     if args.codex:
         run("codex", "mcp", "add", NAME, "--", *cmd)
+    if args.idle_seconds == -1:
+        print(
+            "Idle timeout disabled. Call base8_lite_unload to release the GPU after the queue drains."
+        )
     print("MCP config:", home / "mcp.json", "\nInput:", media, "\nOutput:", home / "jobs")
 
 

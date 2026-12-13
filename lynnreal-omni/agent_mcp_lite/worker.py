@@ -11,7 +11,7 @@ import traceback
 from pathlib import Path
 
 from engine import LiteEngine
-from runner import gate, read, write
+from runner import DEFAULT_IDLE_SECONDS, gate, read, write
 
 
 def verify(folder, req):
@@ -57,6 +57,13 @@ def verify(folder, req):
 
 def work(cfg, fd):
     home = Path(cfg["home"])
+    idle_seconds = cfg.get("idle_seconds", DEFAULT_IDLE_SECONDS)
+    ready = home / "queue.ready"
+    unload = home / "unload"
+
+    def expired():
+        return idle_seconds >= 0 and time.monotonic() - last >= idle_seconds
+
     engine = None
     last = time.monotonic()
     while True:
@@ -70,8 +77,10 @@ def work(cfg, fd):
                 if state["state"] == "queued":
                     pending.append((state["submitted"], p, state))
             if not pending:
-                if (home / "unload").exists() or time.monotonic() - last >= cfg["idle_seconds"]:
-                    (home / "unload").unlink(missing_ok=True)
+                # Clear the wakeup flag under the same lock used to publish a job.
+                ready.unlink(missing_ok=True)
+                if unload.exists() or expired():
+                    unload.unlink(missing_ok=True)
                     os.close(fd)
                     return
             else:
@@ -95,7 +104,9 @@ def work(cfg, fd):
                     warm=engine is not None,
                 )
         if not pending:
-            time.sleep(0.5)
+            # A resident worker need not re-read the whole job history while idle.
+            while not ready.exists() and not unload.exists() and not expired():
+                time.sleep(0.5)
             continue
         try:
             req = read(folder / "request.json")
@@ -126,7 +137,9 @@ def work(cfg, fd):
                         **stats,
                         **result,
                     )
-        except BaseException as exc:  # The core's InterruptProcessingException derives from BaseException
+        except (
+            BaseException
+        ) as exc:  # The core's InterruptProcessingException derives from BaseException
             if isinstance(exc, (KeyboardInterrupt, SystemExit, GeneratorExit)):
                 raise
             trace = traceback.format_exc()

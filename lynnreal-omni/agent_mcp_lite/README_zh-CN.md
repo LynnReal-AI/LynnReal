@@ -12,7 +12,7 @@
 从 https://raw.githubusercontent.com/LynnReal-AI/LynnReal/main/lynnreal-omni/agent_mcp_lite/release/LynnReal-Base8-Lite-MCP.zip 安装 Base 8 Lite MCP，复用已有权重，缺失时下载。接入 Codex，跑完自带的 4 秒赛车白模示例，给我成片和耗时。
 ```
 
-脚本直接调用 ComfyUI Python 内核，无需打开网页或导入工作流。精简 AdaLN 的 Base 8、NVFP4 Qwen、26 层 Light VAE 和音频 VAE 共约 60.36 GiB，模型另行下载。默认保留模型进程 10 分钟，连续生成可复用加载好的模型对象。
+脚本直接调用 ComfyUI Python 内核，无需打开网页或导入工作流。精简 AdaLN 的 Base 8、NVFP4 Qwen、26 层 Light VAE 和音频 VAE 共约 60.36 GiB，模型另行下载。首次生成后，模型进程默认无限驻留，客户端断开后也可复用。需要释放显存时，调用 `base8_lite_unload`，进程会在队列清空后退出。
 
 ## 安装到本机 Codex
 
@@ -50,10 +50,12 @@ python3.12 agent_mcp_lite/install.py \
 | `--verify` | 额外计算已有权重的 SHA-256 |
 | `--whitebox-only` | 只做白模时可跳过音频 VAE |
 | `--gpu 1` | 选择单张 GPU，默认使用第一张可见卡 |
-| `--idle-seconds 600` | 空闲 10 分钟退出。设为 0，队列清空后立即释放显存 |
+| `--idle-seconds -1` | 默认无限驻留。设为 `0` 时队列清空后立即退出，正数指定空闲退出秒数 |
 | `--home /data/lite` | 改变环境、配置、输入与任务的根目录 |
 | `--input /data/materials` | 指定允许读取的素材目录 |
 | `--mcp-python /data/mcp/bin/python` | 复用已装 MCP SDK v1 的环境 |
+
+**已有安装升级**　先卸载旧的工作进程，再用新版安装脚本、原安装路径和 `--idle-seconds -1` 更新配置。通过 `base8_lite_info` 确认 `idle_seconds` 为 `-1`。未更新的配置会沿用原来的超时值。
 
 ## 检查和出片
 
@@ -63,6 +65,23 @@ python3.12 agent_mcp_lite/install.py \
 ~/.lynnreal/base8-lite/mcp/bin/python agent_mcp_lite/smoke.py
 ~/.lynnreal/base8-lite/mcp/bin/python agent_mcp_lite/smoke.py --render
 ```
+
+## 赛车示例实测
+
+单张 RTX 4090 48 GB 连续生成两次。**第二次用时 7 分 36 秒**，比首次少 123.25 秒（21.3%）。后台进程复用了 Base 8 Lite、Qwen 和 Light VAE，重新编码输入并完整采样 8 步。两次输出的 MP4 逐字节一致。
+
+| 同一条 4 秒赛车 | 总耗时 | 其中采样阶段 | 进程显存峰值 | PyTorch 分配峰值 |
+|---|---:|---:|---:|---:|
+| **热启动 · 第二次** | **456.24 s** | 379.67 s | 46.87 GiB | 46.04 GiB |
+| 冷启动 · 第一次 | 579.49 s | 401.54 s | 42.71 GiB | 41.99 GiB |
+
+总耗时从工作进程接单算到成片校验完成，包括输入编码、模型调度、采样、解码和保存。不计排队、安装和下载。进程显存由 NVML 每 0.2 秒采集一次，PyTorch 峰值取自每次任务的 `peak_torch_gib`。
+
+- **输入与输出**　[首帧](../comfyui/examples/input/race_first.png) + [白模](../comfyui/examples/input/race_whitebox.mp4?raw=true) + [H3 原文](../comfyui/prompts/race_4s.txt)，`rewrite=false`。1024×576，24 fps，96 帧，静音。白模只经视频 VAE 编码，Qwen 接收文字和首帧。
+- **推理参数**　精简 AdaLN 的 Base 8 Lite、NVFP4 Qwen、26 层 FP16 Light VAE。种子 `20261209`，Euler 8 步，`simple` 调度，视频与音频的 sigma 偏移分别为 12 和 3。使用 PyTorch 注意力，预留 2 GiB 显存。
+- **测试环境**　Ubuntu 24.04，10 vCPU、100 GiB 主机内存配额，驱动 595.71.05，Python 3.12.14，PyTorch 2.7.1+cu126，ComfyUI 内核 0.35.0（`f42b24efbe`），MCP SDK 1.27.2。
+
+**复测方法**　从未加载模型的状态开始，连续执行上面的 `smoke.py --render` 两次。第二次任务的 `status.json` 应显示 `warm=true`，两次 `pid` 相同，`reused` 包含 `diffusion`、`text` 和 `vae`。本次冷、热各测一次，保留系统文件缓存。测试时空闲上限为 600 秒，两次间隔 1.7 秒，期间未卸载模型。新安装默认无限驻留。
 
 ## Agent 调用
 
