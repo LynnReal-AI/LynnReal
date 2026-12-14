@@ -2,17 +2,19 @@
 
 ## Ask which version to install
 
-For a general ComfyUI installation request, ask for a variant in the user's language **before downloading or installing anything**. Use an interactive choice if available, otherwise show the two numbered options in chat. Wait for the answer. If the user already named a version, use it and continue to the optional download question. A request to compare versions is still an open choice.
+For a general ComfyUI installation request, ask for a variant in the user's language **before downloading or installing anything**. Use an interactive choice if available, otherwise show the three numbered options in chat. Recommend Base 8 first. Wait for the answer. If the user asks for the default, use Base 8. If the user already named a version, use it and continue to the optional download question. A request to compare versions is still an open choice.
 
 **你想安装哪一版？**
 
-1. **Base 8 步生成（超强白模参考，超强画质）** · 首帧图 + 白模视频，4 秒立体声赛车示例
+1. **Base 8 步生成（默认推荐）** · 高画质与白模渲染 · 首帧图 + 白模视频，4 秒立体声赛车示例
 2. **Flash 3 步生成（超快速度，精细画质）** · 双图参考 + 立体声，5 秒甲兽测试
+3. **Flash 30 步生成** · 多图参考，采用更长的采样流程
 
 **Which version would you like to install?**
 
-1. **Base 8 steps** · Precise whitebox control and high fidelity. First frame + whitebox, 4-second racing example with stereo sound.
+1. **Base 8 steps (recommended)** · Precise whitebox control and high fidelity. First frame + whitebox, 4-second racing example with stereo sound.
 2. **Flash 3 steps** · Fast generation and fine detail. Two images + stereo audio, 5-second creature test.
+3. **Flash 30 steps** · Image references with a longer sampling schedule.
 
 Install only the requested variant. Flash 30 remains available on explicit request through the Flash starter. If the user wants both, reuse the common files.
 

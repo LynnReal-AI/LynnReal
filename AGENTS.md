@@ -1,21 +1,28 @@
-# Flash Lite MCP
+# Install LynnReal Omni 2
 
-For Flash Lite MCP requests, follow the [Flash guide](lynnreal-omni/agent_mcp_lite/FLASH_AGENTS.md) from the `lynnreal-omni` directory. Choose Flash 3 by default and Flash 30 when requested. The two-image test uses the deep-sea example.
+Treat “帮我安装 LynnReal Omni 2”, “Install LynnReal-Omni 2”, and spelling variants such as “LynnReal Omini 2” as general installation requests. In Codex, use local Lite MCP and register it with Codex unless the user requests another interface. Honor explicit ComfyUI, standard script, remote host or download-only requests.
 
-# Base 8 Lite MCP
+## 1. Choose a version
 
-For an explicit Base 8 Lite MCP request, use [the MCP guide](lynnreal-omni/agent_mcp_lite/AGENTS.md). Start from the `lynnreal-omni` directory. The included first-frame and whitebox test renders a 4-second tunnel chase. The ComfyUI workflow choices below apply to ComfyUI installation requests.
+When no variant is specified, **ask which version to install and wait for the answer before installing or downloading files**. Use the user's language. Present Base 8 first and preselect it if the interface supports a default. A preselection alone is not a response. If the user asks for the default or delegates the choice, use Base 8. Honor a named version directly. Flash without a step count means Flash 3.
 
-# ComfyUI installation requests
+**想安装哪个版本？ / Which version would you like to install?**
 
-For an Omni 2 ComfyUI installation, follow [the installation guide](lynnreal-omni/comfyui/AGENTS.md). When the user has not selected a version, present these two choices in the user's language and wait for their answer before installing or downloading model files.
+1. **Base 8（默认推荐 / Recommended）** · 8 步，适合高画质生成和白模渲染。High fidelity and whitebox rendering.
+2. **Flash 3** · 3 步，适合快速出片和多图参考。Fast generation with image references.
+3. **Flash 30** · 30 步，适合需要更多采样步数的多图参考。Image references with a longer sampling schedule.
 
-1. **Base 8 步生成（超强白模参考，超强画质）** · First frame and whitebox
-2. **Flash 3 步生成（超快速度，精细画质）** · Fast image references and stereo audio
+## 2. Follow the selected guide
 
-Use a specific version directly when the user already requested it.
+Work from `lynnreal-omni`. Keep the user's selection across guides. Ask about optional weights below before starting a model download.
 
-## Optional downloads for every Omni 2 installation
+- **Base 8 MCP** · Follow [the Base 8 guide](lynnreal-omni/agent_mcp_lite/AGENTS.md). Use the Base 8 starter or pass `--variant base8` in the source checkout. The included example is a four-second tunnel chase.
+- **Flash MCP** · Follow [the Flash guide](lynnreal-omni/agent_mcp_lite/FLASH_AGENTS.md) with `--variant flash3` or `--variant flash30`. The example uses two still images.
+- **ComfyUI** · Follow [the workflow guide](lynnreal-omni/comfyui/AGENTS.md) for the selected variant.
+
+For local Codex MCP installs, check the host requirements first, use `--codex` and verify registration and connectivity. Run a render only if requested.
+
+## 3. Optional downloads for Lite MCP and ComfyUI
 
 After choosing Base 8, Flash 3 or Flash 30, **ask about optional weights before downloading**. This covers both ComfyUI and MCP, including when the variant is already known. Ask once in the user's language and wait for the choice. Honor an explicit choice already made. Choosing a variant alone does not select any extras.
 

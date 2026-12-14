@@ -35,11 +35,17 @@ https://github.com/user-attachments/assets/c0742908-d1b8-4c47-9a5c-a5bfc47fdd4c
 ## Get started
 
 > [!IMPORTANT]
-> **New · [Flash Lite MCP](lynnreal-omni/agent_mcp_lite/FLASH.md) for stereo video generation from your agent**
+> Send this to Codex. The [installation guide](AGENTS.md) asks you to pick a version first, with Base 8 recommended, then offers optional downloads such as the 1080p Refiner.
 >
-> **[Download Flash 3 / 30](lynnreal-omni/agent_mcp_lite/release/LynnReal-Flash-Lite-MCP.zip?raw=true)** · [Copy the install prompt](lynnreal-omni/agent_mcp_lite/FLASH.md#copy-this-to-your-agent) · Start with 3 steps from text, a first frame or multiple images. [Deep-sea reference test](lynnreal-omni/agent_mcp_lite/FLASH.md#deep-sea-reference-test)
+> ```text
+> Install LynnReal Omni 2 for me.
+> ```
 >
 > **[Base 8 Lite MCP](lynnreal-omni/agent_mcp_lite/README.md)** · Combine a first frame with a whitebox. [Download the starter](lynnreal-omni/agent_mcp_lite/release/LynnReal-Base8-Lite-MCP.zip?raw=true) · [Copy the install prompt](lynnreal-omni/agent_mcp_lite/README.md#copy-this-to-your-agent) · [Watch the 4-second race](lynnreal-omni/agent_mcp_lite/release/race_mcp_4s.mp4?raw=true)
+>
+> **[Flash Lite MCP](lynnreal-omni/agent_mcp_lite/FLASH.md) for stereo video generation from your agent**
+>
+> **[Download Flash 3 / 30](lynnreal-omni/agent_mcp_lite/release/LynnReal-Flash-Lite-MCP.zip?raw=true)** · [Copy the install prompt](lynnreal-omni/agent_mcp_lite/FLASH.md#copy-this-to-your-agent) · Start with 3 steps from text, a first frame or multiple images. [Deep-sea reference test](lynnreal-omni/agent_mcp_lite/FLASH.md#deep-sea-reference-test)
 >
 > For full model performance, use the [standard inference scripts](lynnreal-omni/README.md#quick-start) with the complete model bundles.
 

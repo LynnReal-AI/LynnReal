@@ -35,11 +35,17 @@ https://github.com/user-attachments/assets/c0742908-d1b8-4c47-9a5c-a5bfc47fdd4c
 ## 开始使用
 
 > [!IMPORTANT]
-> **新发布 · [Flash Lite MCP](lynnreal-omni/agent_mcp_lite/FLASH_zh-CN.md)　让 Agent 直接生成有声视频**
+> 在 Codex 中发送下面这句话。[安装指引](AGENTS.md)会先让你选择版本，默认推荐 Base 8，再询问是否下载 1080p 精修等可选权重。
 >
-> **[下载 Flash 3 / 30](lynnreal-omni/agent_mcp_lite/release/LynnReal-Flash-Lite-MCP.zip?raw=true)** · [复制安装提示词](lynnreal-omni/agent_mcp_lite/FLASH_zh-CN.md#复制给你的-agent) · 默认 3 步，支持文生视频、首帧和多图参考。[深海甲兽双图示例](lynnreal-omni/agent_mcp_lite/FLASH_zh-CN.md#深海甲兽双图参考)
+> ```text
+> 帮我安装 LynnReal Omni 2。
+> ```
 >
 > **[Base 8 Lite MCP](lynnreal-omni/agent_mcp_lite/README_zh-CN.md)** · 首帧配合白模控制画面与运动。[下载安装包](lynnreal-omni/agent_mcp_lite/release/LynnReal-Base8-Lite-MCP.zip?raw=true) · [复制安装提示词](lynnreal-omni/agent_mcp_lite/README_zh-CN.md#复制给你的-agent) · [观看 4 秒赛车](lynnreal-omni/agent_mcp_lite/release/race_mcp_4s.mp4?raw=true)
+>
+> **[Flash Lite MCP](lynnreal-omni/agent_mcp_lite/FLASH_zh-CN.md)　让 Agent 直接生成有声视频**
+>
+> **[下载 Flash 3 / 30](lynnreal-omni/agent_mcp_lite/release/LynnReal-Flash-Lite-MCP.zip?raw=true)** · [复制安装提示词](lynnreal-omni/agent_mcp_lite/FLASH_zh-CN.md#复制给你的-agent) · 默认 3 步，支持文生视频、首帧和多图参考。[深海甲兽双图示例](lynnreal-omni/agent_mcp_lite/FLASH_zh-CN.md#深海甲兽双图参考)
 >
 > 如需发挥模型的全部性能，请参考[普通推理脚本](lynnreal-omni/README_zh-CN.md#快速开始)，使用完整模型包。
 
