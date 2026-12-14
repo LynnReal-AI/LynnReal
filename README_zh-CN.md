@@ -43,7 +43,7 @@ https://github.com/user-attachments/assets/c0742908-d1b8-4c47-9a5c-a5bfc47fdd4c
 >
 > 如需发挥模型的全部性能，请参考[普通推理脚本](lynnreal-omni/README_zh-CN.md#快速开始)，使用完整模型包。
 
-**[ComfyUI 原生工作流](lynnreal-omni/comfyui/README_zh-CN.md)** · [Base 8 步 · 超强白模参考，超强画质](lynnreal-omni/comfyui/examples/demo/race_base8_15s.mp4?raw=true) · [Flash 3 步 · 超快速度，精细画质](lynnreal-omni/comfyui/examples/demo/deepsea_flash3_15s.mp4?raw=true) · [下载安装包](lynnreal-omni/comfyui/release/README.md) · 单步 1080p Refiner 即将上线。
+**[ComfyUI 原生工作流](lynnreal-omni/comfyui/README_zh-CN.md)** · [Base 8 步 · 超强白模参考，超强画质](lynnreal-omni/comfyui/examples/demo/race_base8_15s.mp4?raw=true) · [Flash 3 步 · 超快速度，精细画质](lynnreal-omni/comfyui/examples/demo/deepsea_flash3_15s.mp4?raw=true) · [下载安装包](lynnreal-omni/comfyui/release/README.md) · [1080p 单步精修与 Base 8 三步二采](lynnreal-omni/comfyui/WEIGHTS.md#base-8-1080p)已支持 ComfyUI 和 MCP。
 
 [复制 ComfyUI 安装提示词](lynnreal-omni/comfyui/README_zh-CN.md#复制给你的-agent)
 

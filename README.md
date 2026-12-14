@@ -43,7 +43,7 @@ https://github.com/user-attachments/assets/c0742908-d1b8-4c47-9a5c-a5bfc47fdd4c
 >
 > For full model performance, use the [standard inference scripts](lynnreal-omni/README.md#quick-start) with the complete model bundles.
 
-**[Native ComfyUI workflows](lynnreal-omni/comfyui/README.md)** · [Base 8 · High-fidelity whitebox rendering](lynnreal-omni/comfyui/examples/demo/race_base8_15s.mp4?raw=true) · [Flash 3 · Fast, detailed video with stereo sound](lynnreal-omni/comfyui/examples/demo/deepsea_flash3_15s.mp4?raw=true) · [Get the starters](lynnreal-omni/comfyui/release/README.md) · One-step 1080p Refiner coming soon.
+**[Native ComfyUI workflows](lynnreal-omni/comfyui/README.md)** · [Base 8 · High-fidelity whitebox rendering](lynnreal-omni/comfyui/examples/demo/race_base8_15s.mp4?raw=true) · [Flash 3 · Fast, detailed video with stereo sound](lynnreal-omni/comfyui/examples/demo/deepsea_flash3_15s.mp4?raw=true) · [Get the starters](lynnreal-omni/comfyui/release/README.md) · [One-step 1080p refinement and the Base 8 second pass](lynnreal-omni/comfyui/WEIGHTS.md#base-8-1080p) are available in ComfyUI and MCP.
 
 [Copy the ComfyUI install prompt](lynnreal-omni/comfyui/README.md#copy-this-to-your-agent)
 

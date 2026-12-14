@@ -41,6 +41,10 @@ def lite_info() -> dict[str, Any]:
     if name != "base8":
         modes = modes[:3]
     return {
+        "missing_1080p": runner.missing_enhancement(cfg),
+        **({
+            "missing_second_pass": runner.missing_enhancement(cfg, second=True),
+        } if name == "base8" else {}),
         "variant": name,
         "gpu": gpu,
         "input": cfg["input"],
@@ -69,12 +73,16 @@ def lite_submit(
     dry_run: bool = False,
     rewrite: bool = False,
     generate_audio: bool = True,
+    enable_1080p: bool = False,
+    enable_second_pass: bool = False,
 ) -> dict[str, Any]:
     """Queue an 8-step video and return job_id. Call base8_lite_status to get the result.
     Use text alone, first_frame, image_refs, or a purpose-built whitebox with optional
     first_frame. Paths are in the configured input folder. Whitebox is VAE-only.
     All modes generate stereo by default. Set generate_audio=false for silent video.
     Use text for camera moves. Use 1-15 s, multiples of 32 up to 1344x768 pixels.
+    enable_1080p adds one 1920x1080 reconstruction step to a 16:9 draft.
+    enable_second_pass adds 3 more steps with enable_1080p for whitebox or text only.
     dry_run validates assets and model inventory without rendering. Preserve prompts by default.
     """
     req = runner.plan(
@@ -90,6 +98,8 @@ def lite_submit(
         dry_run,
         rewrite,
         generate_audio,
+        enable_1080p,
+        enable_second_pass,
     )
     return runner.submit(config, prompt, req)
 
@@ -129,10 +139,12 @@ def flash_submit(
     dry_run: bool = False,
     rewrite: bool = False,
     generate_audio: bool = True,
+    enable_1080p: bool = False,
 ) -> dict[str, Any]:
     """Queue a Flash video and return job_id. Use text, first_frame, or 1-9 ordered image_refs
     under the input folder. Use 1-15 seconds, multiples of 32 and up to 1792x768 pixels.
-    Default stereo and original prompt. Set dry_run=true to validate without rendering.
+    Set enable_1080p=true for one extra reconstruction step. 16:9 outputs 1920x1080,
+    21:9 outputs 2520x1080. Default stereo and original prompt. Set dry_run=true to validate without rendering.
     """
     return lite_submit(
         prompt,
@@ -146,6 +158,7 @@ def flash_submit(
         dry_run,
         rewrite,
         generate_audio,
+        enable_1080p,
     )
 
 

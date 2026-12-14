@@ -163,6 +163,11 @@ class LiteEngine:
             model = self.get(
                 "diffusion", lambda: LiteLoader().load(f"omni2_{self.variant}_lite.safetensors")
             )
+            draft_model = model
+            if r.get("enable_1080p"):
+                from lynn_lite_nodes import prefetch
+                from lynn_lite_nodes.refiner import weight
+                prefetch.start(weight("omni2_refiner.safetensors"), (folder / "cancel").exists)
             if self.variant.startswith("flash"):
                 model = self.pack.FlashCompression().apply(model, 2, 28, 2)[0]
             clip = self.get(
@@ -212,8 +217,33 @@ class LiteEngine:
             end = time.monotonic()
             if steps != list(range(1, count_steps + 1)):
                 raise RuntimeError(f"Unexpected sampler steps: {steps}")
+            enhanced = r.get("enable_1080p", False)
+            total_steps = len(steps)
+            timings = {}
+            if enhanced:
+                from lynn_lite_nodes.refiner import Crop1080, reconstruct, regenerate
+
+                checkpoint(stage="refiner")
+                samples = reconstruct(
+                    samples, clip, prompt, draft_model,
+                    step=lambda i: checkpoint(completed_steps=count_steps + i),
+                )
+                total_steps += 1
+                timings["refiner_s"] = round(time.monotonic() - end, 2)
+                if r["enable_second_pass"]:
+                    checkpoint(stage="second_pass")
+                    second_start = time.monotonic()
+                    samples = regenerate(
+                        samples, clip, prompt, r["seed"], draft_model, whitebox=bool(r["whitebox"]),
+                        step=lambda i: checkpoint(completed_steps=count_steps + 1 + i),
+                    )
+                    total_steps += 3
+                    timings["second_pass_s"] = round(time.monotonic() - second_start, 2)
+            decode_start = time.monotonic()
             checkpoint(stage="decoding")
             images = nodes.VAEDecode().decode(vae, samples)[0]
+            if enhanced:
+                images = Crop1080().crop(images, True)[0]
             audio = None
             if r.get("generate_audio", True):
                 decoder = self.get("audio", lambda: nodes.VAELoader().load_vae(AUDIO))
@@ -222,7 +252,8 @@ class LiteEngine:
             checkpoint(stage="saving")
             mux(folder, images[:frames], audio)
             return {
-                "steps": len(steps),
+                "steps": total_steps,
+                **timings,
                 "shifts": [12, 3],
                 "sampler": "euler",
                 "scheduler": "simple",
@@ -230,6 +261,6 @@ class LiteEngine:
                 "loaded": sorted(set(self.cached) - before),
                 "prep_s": round(begin - started, 2),
                 "sampling_s": round(end - begin, 2),
-                "decode_save_s": round(time.monotonic() - end, 2),
+                "decode_save_s": round(time.monotonic() - decode_start, 2),
                 "peak_torch_gib": round(torch.cuda.max_memory_allocated() / 2**30, 2),
             }

@@ -9,7 +9,7 @@ For full model performance, use the [standard inference scripts](../README.md#qu
 ## Copy this to your agent
 
 ```text
-Install Flash 3 Lite MCP for Codex from https://raw.githubusercontent.com/LynnReal-AI/LynnReal/main/lynnreal-omni/agent_mcp_lite/release/LynnReal-Flash-Lite-MCP.zip. Reuse existing weights, run the included 5-second two-image deep-sea demo and return the MP4 and elapsed time.
+Install Flash 3 Lite MCP for Codex from https://raw.githubusercontent.com/LynnReal-AI/LynnReal/main/lynnreal-omni/agent_mcp_lite/release/LynnReal-Flash-Lite-MCP.zip. Follow AGENTS.md and ask me which extras to include with their download sizes. Reuse existing weights, run the included 5-second two-image deep-sea demo and return the MP4 and elapsed time.
 ```
 
 ## Choose a version
@@ -49,6 +49,14 @@ The installer copies the two images and the [original prompt](../comfyui/prompts
 ```
 
 The first command validates connectivity, weights and inputs. The second renders the clip. For Flash 30, change both the Python path and the variant. Use the matching MCP interpreter and `--home` for custom installations.
+
+## Optional one-step 1080p
+
+Add `--enhancement refiner` to the install command with `--download` for the shared 40.85 GB upgrade. The agent asks which extras to install and quotes the remaining download first.
+
+Pass `enable_1080p=true` to `flash3_lite_submit` or `flash30_lite_submit`. The default is off. A 21:9 draft produces 2520 × 1080 and a 16:9 draft produces 1920 × 1080, preserving the original audio. Total steps are 4 and 31 respectively.
+
+Place `omni2_refiner.safetensors`, `minimax_h3_latent_upscaler_3d_conv_v1_bf16.safetensors` and `provenance.json` in `diffusion_models/omni2_1080p/` under the models directory. Both variants share these files. Check `missing_1080p` with the corresponding `lite_info` tool. Add `--enable-1080p` to the smoke test and `--render` to generate. Read-ahead starts automatically when host memory permits. Set `LYNNREAL_PREFETCH=0` before restarting the worker to disable it.
 
 ## Agent tools
 

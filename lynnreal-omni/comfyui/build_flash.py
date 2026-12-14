@@ -15,6 +15,14 @@ def archive(name, files):
             z.writestr(info, src.read_bytes(), compress_type=ZIP_DEFLATED)
 
 
+def node_files():
+    folder = ROOT / "custom_nodes" / PACK
+    for f in sorted([*folder.glob("*.py"), *folder.glob("web/*.js"), folder / "AGENTS.md"]):
+        yield f, f.relative_to(ROOT).as_posix()
+    for name in ("upscale_core.py", "lbh_backbone.py", "LICENSE-LBH"):
+        yield ROOT.parent / "model" / name, f"custom_nodes/{PACK}/{name}"
+
+
 if __name__ == "__main__":
     package = []
     for variant in VARIANTS:
@@ -24,6 +32,5 @@ if __name__ == "__main__":
         package.append((f, "user/default/workflows/" + f.name))
     for f in sorted((ROOT / "examples/input").glob("deepsea_*.png")):
         package.append((f, "input/" + f.name))
-    for f in sorted((ROOT / "custom_nodes" / PACK).glob("*.py")):
-        package.append((f, f.relative_to(ROOT).as_posix()))
+    package.extend(node_files())
     archive("Omni2_Flash_ComfyUI.zip", package)

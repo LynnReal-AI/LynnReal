@@ -14,4 +14,4 @@ Extract one starter into ComfyUI, install its weights and restart. 解压所选�
 
 [15 s race · 15 秒赛车原片](../examples/demo/race_base8_15s.mp4?raw=true) · [15 s setup · 完整白模与工作流](../README_zh-CN.md#base-8--隧道追车) · [Flash 3 · 深海甲兽](../examples/demo/deepsea_flash3_15s.mp4?raw=true)
 
-**Coming soon · 单步 1080p Refiner 即将上线。**
+[Optional 1080p Refiner · 可选单步精修](../WEIGHTS.md#base-8-1080p) · +40.85 GB · Base 8 second pass / 二采再加 78.73 MB。

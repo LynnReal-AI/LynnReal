@@ -14,7 +14,7 @@ For full model performance, use the [standard inference scripts](../README.md#qu
 ## Copy this to your agent
 
 ```text
-Follow https://github.com/LynnReal-AI/LynnReal/blob/main/lynnreal-omni/comfyui/AGENTS.md to install the ComfyUI workflows. Ask me to choose Base 8 or Flash 3 first, then check my GPU, download the matching weights and run a short test.
+Follow https://github.com/LynnReal-AI/LynnReal/blob/main/lynnreal-omni/comfyui/AGENTS.md to install the ComfyUI workflows. Ask me to choose Base 8 or Flash 3, quote the extra download for optional enhancements and ask which to include. Check my GPU, install and run a short test.
 ```
 
 ## Base 8 · Tunnel chase
@@ -31,6 +31,20 @@ The gunmetal paint, fixed wing and red light bar come from the [first frame](exa
 
 - **4-second starter**　Open the [race graph](workflows/omni2_base8_race_4s.json) with the first frame, whitebox and [prompt](prompts/race_4s.txt) already connected. Keep 8 steps, Euler, simple, shifts 12/3 and seed 20261209. Click **Run** for 96 frames.
 - **Full 15 seconds**　Keep the same first frame, save [`race_whitebox_15s.mp4`](https://huggingface.co/stdstu123/LynnReal-Omni-2-Base-8-ComfyUI/resolve/main/examples/input/race_whitebox_15s.mp4)（HF ❤0、下载 0，最近更新 7 分钟前） in `ComfyUI/input/` and open the [15-second graph](workflows/omni2_base8_race_15s.json). The film uses a separately timed 15-second guide.
+
+### Optional 1080p reconstruction and second pass
+
+Use **Output quality** in the upper left of the racing graph. Gold marks the one-step Refiner and purple marks the three-step second pass. Turning on the second pass enables reconstruction. Turning off reconstruction disables both.
+
+| Refiner | Second pass | Steps | Racing output |
+|---|---|---|---|
+| Off | Off | 8 | 1024 × 576, default |
+| On | Off | 8 + 1 | 1920 × 1080 reconstruction |
+| On | On | 8 + 1 + 3 | 1920 × 1080 with added detail |
+
+Both stages operate directly on the 16:9 draft latent and keep the first pass audio. Both switches default to off. [Prepare the optional weights](WEIGHTS.md#base-8-1080p) before enabling them.
+
+[Compare the draft, Refiner and second pass on the same 4-second shot](https://huggingface.co/stdstu123/LynnReal-Omni-2-1080p-Refiner/resolve/main/examples/race_compare.mp4)（当时 HF ❤0、下载 0，最近更新 0 分钟前，2026-12-14 15:18 UTC+8 快照）
 
 ### Base 8 · Single RTX 4090
 
@@ -59,8 +73,16 @@ Use two images to establish the creature, damaged platform and helicopter. Descr
 
 The Flash starter also includes the [Flash 30 graph](release/Omni2_flash30_lite_workflow.zip?raw=true). Switch the diffusion checkpoint with the graph and reuse the other files.
 
-> [!IMPORTANT]
-> **Coming soon · One-step 1080p Refiner.** Refine the first pass to 1080p in a single step.
+### Flash 3 / 30 · Optional one-step 1080p Refiner
+
+Turn on **1080p Refiner** above the reference images. The gold group lights up. Flash 3 takes 4 steps in total and Flash 30 takes 31. The Refiner consumes the draft latent directly and keeps the original stereo audio. The default is off.
+
+| Draft aspect ratio | Example draft | Refined output |
+|---|---|---|
+| 21:9 | 1792 × 768 | 2520 × 1080 |
+| 16:9 | 1024 × 576 | 1920 × 1080 |
+
+Use the [one-step Refiner and latent upsampler](WEIGHTS.md#base-8-1080p). Flash skips the Base 8 Lite checkpoint and second-pass files. Base 8 and Flash automatically prefetch Refiner weights when there is enough host RAM. Set `LYNNREAL_PREFETCH=0` before launch to disable read-ahead on busy shared storage.
 
 ## Installation
 

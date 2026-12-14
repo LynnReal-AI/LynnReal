@@ -61,6 +61,26 @@ class FlashTests(unittest.TestCase):
             self.assertTrue(result["generate_audio"])
             self.assertEqual(runner.effective(opts["prompt"], req), opts["prompt"])
 
+    def test_refiner(self):
+        for name, steps in [("flash3", 4), ("flash30", 31)]:
+            self.cfg["variant"] = name
+            runner.write(self.config, self.cfg)
+            self.assertEqual(runner.output_size(self.plan()), (1792, 768))
+            req = self.plan(enable_1080p=True)
+            self.assertEqual(runner.output_size(req), (2520, 1080))
+            with patch.object(runner, "check", return_value=[]), patch.object(
+                runner, "missing_enhancement", return_value=[]
+            ) as check:
+                result = runner.submit(self.config, "test", req)
+                self.assertEqual(result["steps"], steps)
+                check.assert_called_once_with(self.cfg, False)
+            regular = self.plan(width=1024, height=576, enable_1080p=True)
+            self.assertEqual(runner.output_size(regular), (1920, 1080))
+            with self.assertRaisesRegex(ValueError, "Base 8"):
+                self.plan(enable_1080p=True, enable_second_pass=True)
+            with self.assertRaisesRegex(ValueError, "21:9"):
+                self.plan(enable_1080p=True, width=1024, height=768)
+
     def test_modes(self):
         self.cfg["variant"] = "flash3"
         self.assertEqual(self.plan(seconds=15)["frames"], 360)

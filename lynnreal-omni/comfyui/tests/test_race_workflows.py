@@ -16,8 +16,14 @@ class RaceWorkflow(TestCase):
             ui = json.loads((ROOT/"workflows"/name).read_text())
             api = json.loads((ROOT/"workflows/api"/name).read_text())
             nodes = {n["id"]:n for n in ui["nodes"]}
-            self.assertEqual(len(nodes),22)
-            self.assertEqual(len(ui["links"]),30)
+            self.assertEqual(len(nodes), 28)
+            self.assertEqual(set(api), {str(i) for i in nodes if i != 319})
+            self.assertEqual(nodes[319]["type"], "MarkdownNote")
+            for toggle in (314, 315):
+                self.assertEqual(nodes[toggle]["widgets_values"], [False])
+            for phrase in ("两个开关默认关闭", "Both switches start off", "12 total"):
+                self.assertIn(phrase, nodes[319]["widgets_values"][0])
+            self.assertEqual(len(ui["links"]),43)
             inputs = {int(k):v["inputs"] for k,v in api.items()}
             self.assertEqual(inputs[311]["seconds"],["132",0])
             self.assertEqual(inputs[132]["value"],seconds)
@@ -28,9 +34,18 @@ class RaceWorkflow(TestCase):
             self.assertEqual(inputs[207]["model"],["313",2])
             self.assertEqual(inputs[120]["vae_name"], "minimax_h3_audio_vae_fp32.safetensors")
             self.assertEqual(inputs[121], dict(samples=["125",0], vae=["120",0]))
-            self.assertEqual(inputs[208], dict(images=["122",0], audio=["121",0], seconds=["132",0]))
+            self.assertEqual(inputs[208], dict(images=["318",0], audio=["121",0], seconds=["132",0]))
             self.assertEqual(inputs[130]["images"], ["208",0])
             self.assertEqual(inputs[130]["audio"], ["208",1])
+            self.assertEqual(inputs[314], {"enable_1080p": False})
+            self.assertEqual(inputs[315], {"enable_second_pass": False})
+            self.assertEqual(inputs[316]["samples"], ["125",0])
+            self.assertEqual(inputs[317]["samples"], ["316",0])
+            self.assertEqual(inputs[316]["enabled"], ["314",0])
+            self.assertEqual(inputs[317]["enabled"], ["315",0])
+            self.assertEqual(inputs[317]["noise"], ["129",0])
+            self.assertEqual(inputs[122]["samples"], ["317",0])
+            self.assertEqual(inputs[318], dict(images=["122",0], enabled=["314",0]))
             self.assertEqual(inputs[124]["steps"],8)
             self.assertEqual(inputs[130]["fps"],24)
             prompt = (ROOT/f"prompts/race_{seconds}s.txt").read_bytes()
@@ -56,6 +71,11 @@ class RaceWorkflow(TestCase):
         self.assertEqual(api["313"]["class_type"], "LynnRealOmni2FirstFrameStructure")
         nodes = (ROOT / "custom_nodes/ComfyUI-LynnReal-Omni2-Native").glob("*.py")
         files = {p.relative_to(ROOT).as_posix(): p for p in nodes}
+        folder = "custom_nodes/ComfyUI-LynnReal-Omni2-Native/"
+        files[folder+"AGENTS.md"] = ROOT / folder / "AGENTS.md"
+        files[folder+"web/refiner.js"] = ROOT / folder / "web/refiner.js"
+        for asset in ("upscale_core.py", "lbh_backbone.py", "LICENSE-LBH"):
+            files[folder+asset] = ROOT.parent / "model" / asset
         files["user/default/workflows/" + name] = ROOT / "workflows" / name
         for node, key in (("137", "image"), ("310", "file")):
             path = "input/" + api[node]["inputs"][key]

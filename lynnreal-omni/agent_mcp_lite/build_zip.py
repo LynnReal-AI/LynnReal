@@ -16,6 +16,11 @@ COMMON = [
     "LICENSE",
     "NOTICE",
     "model/LICENSE-LBH",
+    "model/lbh_backbone.py",
+    "model/upscale_core.py",
+    f"{NODES}/refiner.py",
+    f"{NODES}/prefetch.py",
+    f"{NODES}/enhancements.py",
     "model/prompt_rewrite.py",
     *[f"{NODES}/{name}.py" for name in ("__init__", "flash", "lite", "streaming", "whitebox")],
     *[

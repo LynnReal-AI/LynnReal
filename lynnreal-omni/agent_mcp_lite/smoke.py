@@ -12,7 +12,7 @@ from race import demo_request
 from variants import DEFAULT, STEPS, home_for
 
 
-async def test(home, render, seconds=None, size=None, silent=False):
+async def test(home, render, seconds=None, size=None, silent=False, upscale=False, second=False):
     name = json.loads((home / "config.json").read_text()).get("variant", "base8")
     prefix = name + "_lite_"
     spec = json.loads((home / "mcp.json").read_text())["mcpServers"][f"lynnreal-{name}-lite"]
@@ -47,6 +47,15 @@ async def test(home, render, seconds=None, size=None, silent=False):
             request["seconds"] = seconds
         if size is not None:
             request["width"], request["height"] = size
+        if upscale or second:
+            request["enable_1080p"] = True
+            if second:
+                if name != "base8":
+                    raise ValueError("Second pass requires Base 8")
+                request["enable_second_pass"] = True
+        expected_steps = STEPS[name] + int(upscale or second) + 3 * int(second)
+        from runner import output_size
+        expected_size = output_size(request)
         if silent:
             request["generate_audio"] = False
         assert info["variant"] == name and info["steps"] == STEPS[name] and info["audio_default"]
@@ -56,7 +65,7 @@ async def test(home, render, seconds=None, size=None, silent=False):
             job["generate_audio"] == silent
             or job["task"] != task
             or job["frames"] != request["seconds"] * 24
-            or job["steps"] != STEPS[name]
+            or job["steps"] != expected_steps
         ):
             raise RuntimeError(f"Unexpected demo job: {job}")
         print("job_id", job["job_id"], flush=True)
@@ -73,10 +82,10 @@ async def test(home, render, seconds=None, size=None, silent=False):
         if job["state"] != ("completed" if render else "validated"):
             raise SystemExit(1)
         if render and (
-            job["completed_steps"] != STEPS[name]
+            job["completed_steps"] != expected_steps
             or job["audio"] == silent
             or job["fps"] != 24
-            or (job["width"], job["height"]) != (request["width"], request["height"])
+            or (job["width"], job["height"]) != expected_size
         ):
             raise RuntimeError(f"Unexpected demo output: {job}")
 
@@ -87,6 +96,8 @@ if __name__ == "__main__":
     cli.add_argument("--home", type=Path)
     cli.add_argument("--seconds", type=int)
     cli.add_argument("--size", type=int, nargs=2, metavar=("WIDTH", "HEIGHT"))
+    cli.add_argument("--enable-1080p", action="store_true")
+    cli.add_argument("--enable-second-pass", action="store_true", help="Includes 1080p")
     cli.add_argument("--silent", action="store_true")
     cli.add_argument(
         "--render",
@@ -101,5 +112,7 @@ if __name__ == "__main__":
             options.seconds,
             options.size,
             options.silent,
+            options.enable_1080p,
+            options.enable_second_pass,
         )
     )

@@ -1,4 +1,16 @@
 {
+  "314": {
+    "class_type": "LynnRealOmni2Toggle",
+    "inputs": {
+      "enable_1080p": false
+    }
+  },
+  "315": {
+    "class_type": "LynnRealOmni2SecondToggle",
+    "inputs": {
+      "enable_second_pass": false
+    }
+  },
   "301": {
     "class_type": "LynnRealOmni2LiteLoader",
     "inputs": {
@@ -183,11 +195,65 @@
       ]
     }
   },
+  "316": {
+    "class_type": "LynnRealOmni2Refiner",
+    "inputs": {
+      "samples": [
+        "125",
+        0
+      ],
+      "model": [
+        "301",
+        0
+      ],
+      "clip": [
+        "128",
+        0
+      ],
+      "prompt": [
+        "138",
+        0
+      ],
+      "enabled": [
+        "314",
+        0
+      ]
+    }
+  },
+  "317": {
+    "class_type": "LynnRealOmni2SecondPass",
+    "inputs": {
+      "samples": [
+        "316",
+        0
+      ],
+      "model": [
+        "301",
+        0
+      ],
+      "clip": [
+        "128",
+        0
+      ],
+      "prompt": [
+        "138",
+        0
+      ],
+      "enabled": [
+        "315",
+        0
+      ],
+      "noise": [
+        "129",
+        0
+      ]
+    }
+  },
   "122": {
     "class_type": "VAEDecode",
     "inputs": {
       "samples": [
-        "125",
+        "317",
         0
       ],
       "vae": [
@@ -209,11 +275,24 @@
       ]
     }
   },
+  "318": {
+    "class_type": "LynnRealOmni2Crop1080",
+    "inputs": {
+      "images": [
+        "122",
+        0
+      ],
+      "enabled": [
+        "314",
+        0
+      ]
+    }
+  },
   "208": {
     "class_type": "LynnRealOmni2TrimAV",
     "inputs": {
       "images": [
-        "122",
+        "318",
         0
       ],
       "audio": [

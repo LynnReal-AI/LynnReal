@@ -14,7 +14,7 @@
 ## 复制给你的 Agent
 
 ```text
-请按 https://github.com/LynnReal-AI/LynnReal/blob/main/lynnreal-omni/comfyui/AGENTS.md 安装 ComfyUI 工作流。先让我选 Base 8 或 Flash 3，再检测显卡、下载对应权重并跑通短片。
+请按 https://github.com/LynnReal-AI/LynnReal/blob/main/lynnreal-omni/comfyui/AGENTS.md 安装 ComfyUI 工作流。先选 Base 8 或 Flash 3，报出可选增强权重的额外下载量并询问我，再按选择安装和测试。
 ```
 
 ## Base 8 · 隧道追车
@@ -31,6 +31,20 @@
 
 - **默认 4 秒**　打开 [赛车工作流](workflows/omni2_base8_race_4s.json)，首帧图、白模和[提示词](prompts/race_4s.txt)已连接。保留 8 步、Euler、simple、偏移 12/3 和种子 20261209，点击**运行**即可输出 96 帧。
 - **完整 15 秒**　保留同一张首帧图，另将 [`race_whitebox_15s.mp4`](https://huggingface.co/stdstu123/LynnReal-Omni-2-Base-8-ComfyUI/resolve/main/examples/input/race_whitebox_15s.mp4)（HF ❤0、下载 0，最近更新 7 分钟前） 保存到 `ComfyUI/input/`，打开 [15 秒工作流](workflows/omni2_base8_race_15s.json)。展示片使用单独对齐的 15 秒白模。
+
+### 1080p 超分与细节二采
+
+在赛车工作流左上角的 **输出画质** 里切换。金框是单步超分，紫框是三步二采。开启二采会一起开启超分，关闭超分会一起关闭二采。
+
+| 超分 | 二采 | 推理步数 | 赛车输出 |
+|---|---|---|---|
+| 关 | 关 | 8 | 1024 × 576，默认 |
+| 开 | 关 | 8 + 1 | 1920 × 1080，单步重建 |
+| 开 | 开 | 8 + 1 + 3 | 1920 × 1080，进一步细化材质 |
+
+增强使用 16∶9 首采结果，直接传递视频潜变量，保留首采音频。两个开关默认关闭。开启前按[权重说明](WEIGHTS.md#base-8-1080p)准备可选文件。
+
+[查看同一段 4 秒赛车首采、精修和二采对比](https://huggingface.co/stdstu123/LynnReal-Omni-2-1080p-Refiner/resolve/main/examples/race_compare.mp4)（当时 HF ❤0、下载 0，最近更新 0 分钟前，2026-12-14 15:18 UTC+8 快照）
 
 ### Base 8 · RTX 4090 单卡实测
 
@@ -59,8 +73,16 @@
 
 Flash 安装包同时提供 [Flash 30 工作流](release/Omni2_flash30_lite_workflow.zip?raw=true)。切换时选择对应的扩散权重，其他文件共用。
 
-> [!IMPORTANT]
-> **重磅预告｜单步 1080p Refiner 即将上线。** 一步细化首采视频，输出 1080p。
+### Flash 3 / 30 · 可选单步 1080p 超分
+
+打开双图参考工作流上方的 **1080p 超分** 开关，金框亮起。Flash 3 共 4 步，Flash 30 共 31 步。超分直接读取首采视频潜变量，沿用首采立体声音轨。默认关闭，保留原尺寸。
+
+| 首采画幅 | 首采示例 | 开启后 |
+|---|---|---|
+| 21∶9 | 1792 × 768 | 2520 × 1080 |
+| 16∶9 | 1024 × 576 | 1920 × 1080 |
+
+使用[单步重建权重和潜空间放大器](WEIGHTS.md#base-8-1080p)。Flash 无需 Base 8 Lite 和二采文件。Base 8 与 Flash 在主存充足时自动后台预读重建权重。共享存储繁忙时可在启动前设置 `LYNNREAL_PREFETCH=0` 关闭预读。
 
 ## 安装和路径
 

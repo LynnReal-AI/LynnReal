@@ -9,7 +9,7 @@
 ## 复制给你的 Agent
 
 ```text
-从 https://raw.githubusercontent.com/LynnReal-AI/LynnReal/main/lynnreal-omni/agent_mcp_lite/release/LynnReal-Flash-Lite-MCP.zip 安装 Flash 3 Lite MCP，复用已有权重，接入 Codex，跑自带的 5 秒深海甲兽双图示例，返回成片和耗时。
+从 https://raw.githubusercontent.com/LynnReal-AI/LynnReal/main/lynnreal-omni/agent_mcp_lite/release/LynnReal-Flash-Lite-MCP.zip 安装 Flash 3 Lite MCP，先按 AGENTS.md 报额外下载量并询问是否安装增强权重，复用已有权重，接入 Codex，跑自带的 5 秒深海甲兽双图示例，返回成片和耗时。
 ```
 
 ## 选择版本
@@ -49,6 +49,14 @@ python3.12 agent_mcp_lite/install.py --variant flash3 --download --codex
 ```
 
 第一条验证连接、模型与素材，第二条实际出片。测试 Flash 30 时同时替换 Python 路径和版本参数。自定义部署用 `--home` 指定安装目录，复用 SDK 时改用相应的 Python。
+
+## 可选单步 1080p
+
+给安装命令的 `--download` 加上 `--enhancement refiner`，下载约 40.85 GB 的共享精修文件。安装时 Agent 会先报告实际增量并询问选择。
+
+在 `flash3_lite_submit` 或 `flash30_lite_submit` 中传入 `enable_1080p=true`。默认关闭。21∶9 输出 2520 × 1080，16∶9 输出 1920 × 1080，保留首采音频。总步数分别为 4 和 31。
+
+在模型目录的 `diffusion_models/omni2_1080p/` 放入 `omni2_refiner.safetensors`、`minimax_h3_latent_upscaler_3d_conv_v1_bf16.safetensors` 和 `provenance.json`。两个 Flash 版本共用这些文件。用对应的 `lite_info` 查看 `missing_1080p`。自测命令追加 `--enable-1080p`，再加 `--render` 出片。主存充足时自动预读，可设置 `LYNNREAL_PREFETCH=0` 后重启推理进程关闭。
 
 ## Agent 调用
 

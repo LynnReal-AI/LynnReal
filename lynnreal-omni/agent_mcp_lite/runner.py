@@ -30,6 +30,22 @@ def write(path, data):
     tmp.replace(path)
 
 
+def missing_enhancement(cfg, second=False):
+    root = Path(cfg["weights"]) / "diffusion_models/omni2_1080p"
+    files = {
+        "omni2_refiner.safetensors": 40157801256,
+        "minimax_h3_latent_upscaler_3d_conv_v1_bf16.safetensors": 690592992,
+        "provenance.json": None,
+    }
+    if second:
+        files["omni2_second.safetensors"] = 78732328
+    return [
+        str(root / file)
+        for file, size in files.items()
+        if not (root / file).is_file() or (size and (root / file).stat().st_size != size)
+    ]
+
+
 def check(cfg, silent=False):
     missing = []
     for name, item in weights(variant(cfg)).items():
@@ -76,6 +92,13 @@ def asset(folder, name, kind):
     return str(p)
 
 
+def output_size(req):
+    w, h = req["width"], req["height"]
+    if not req.get("enable_1080p"):
+        return w, h
+    return (2520 if w * 9 == h * 21 else 1920), 1080
+
+
 def plan(
     cfg,
     prompt,
@@ -89,12 +112,24 @@ def plan(
     dry_run,
     rewrite,
     generate_audio=True,
+    enable_1080p=False,
+    enable_second_pass=False,
 ):
     if not prompt.strip() or len(prompt) > 32000:
         raise ValueError("Provide a non-empty prompt up to 32000 characters")
     if not 1 <= seconds <= 15 or not 0 <= seed < 2**63:
         raise ValueError("Use 1–15 seconds and a nonnegative 63-bit seed")
     name = variant(cfg)
+    if enable_second_pass and not enable_1080p:
+        raise ValueError("Second pass requires enable_1080p=true")
+    if enable_second_pass and name != "base8":
+        raise ValueError("The three-step second pass requires Base 8")
+    if enable_1080p and width * 9 != height * 16 and not (
+        name.startswith("flash") and width * 9 == height * 21
+    ):
+        raise ValueError("Use 16:9 for Base 8, or 16:9 / 21:9 for Flash")
+    if enable_second_pass and (image_refs or (first_frame and not whitebox)):
+        raise ValueError("Use second pass with whitebox or text-only drafts")
     limit = 1344 * 768 if name == "base8" else 1792 * 768
     if name != "base8" and whitebox:
         raise ValueError("Choose Base 8 Lite for whitebox input")
@@ -121,6 +156,8 @@ def plan(
         "dry_run": dry_run,
         "rewrite": rewrite,
         "generate_audio": generate_audio,
+        "enable_1080p": enable_1080p,
+        "enable_second_pass": enable_second_pass,
     }
 
 
@@ -206,6 +243,8 @@ def start(cfg, config):
 def submit(config, prompt, req):
     cfg = read(config)
     missing = check(cfg, silent=not req["generate_audio"])
+    if req.get("enable_1080p"):
+        missing += missing_enhancement(cfg, req["enable_second_pass"])
     if missing:
         raise FileNotFoundError("Missing or incomplete: " + ", ".join(missing))
     text = effective(prompt, req)
@@ -220,7 +259,9 @@ def submit(config, prompt, req):
         "state": "validated" if req["dry_run"] else "queued",
         "frames": req["frames"],
         "variant": variant(cfg),
-        "steps": STEPS[variant(cfg)],
+        "steps": STEPS[variant(cfg)] + int(req["enable_1080p"]) + 3 * int(req["enable_second_pass"]),
+        "enable_1080p": req["enable_1080p"],
+        "enable_second_pass": req["enable_second_pass"],
         "generate_audio": req["generate_audio"],
         "dry_run": req["dry_run"],
         "submitted": time.time(),

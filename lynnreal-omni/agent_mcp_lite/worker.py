@@ -11,11 +11,12 @@ import traceback
 from pathlib import Path
 
 from engine import LiteEngine
-from runner import DEFAULT_IDLE_SECONDS, gate, read, write
+from runner import DEFAULT_IDLE_SECONDS, gate, output_size, read, write
 from variants import variant
 
 
 def verify(folder, req):
+    width, height = output_size(req)
     path = folder / "video.mp4"
     result = subprocess.check_output(
         [
@@ -35,8 +36,8 @@ def verify(folder, req):
     if (
         int(video["nb_frames"]) != req["frames"]
         or video["avg_frame_rate"] != "24/1"
-        or video["width"] != req["width"]
-        or video["height"] != req["height"]
+        or video["width"] != width
+        or video["height"] != height
         or len(audio) != int(req.get("generate_audio", True))
         or (
             audio
@@ -50,8 +51,8 @@ def verify(folder, req):
     return {
         "video": str(path),
         "audio": bool(audio),
-        "width": req["width"],
-        "height": req["height"],
+        "width": width,
+        "height": height,
         "fps": 24,
     }
 

@@ -64,19 +64,7 @@ def compact(rows):
     return result, ids
 
 
-@torch.inference_mode()
-def convert(root, output, variant, device):
-    name = "omni2_" + variant + ".safetensors"
-    target = output / "diffusion_models" / ("omni2_" + variant + "_lite.safetensors")
-    if target.exists():
-        raise FileExistsError(target)
-    full = load_file(root / "diffusion_models" / name)
-    branch = {} if variant == "base" else load_file(root / "lynnreal_projections" / name)
-    blocks = 42 if variant.startswith("flash") else 50
-    steps = STEPS[variant]
-    if len(full) != (791 if blocks == 42 else 535) or len(branch) != (648 if blocks == 42 else 736 if variant == "base8" else 0):
-        raise ValueError("Expected complete converted Omni 2 weights")
-    clocks = schedule(steps, device)
+def modulation_tables(full, branch, variant, blocks, clocks, device):
     embeddings = [embed(full, times, device) for times in clocks]
     tables = {}
     owners = [f"blocks.{i}" for i in range(blocks)] + ["final_layer"]
@@ -100,6 +88,23 @@ def convert(root, output, variant, device):
         if index % 10 == 0:
             print(variant, index, "of", blocks, tuple(table.shape), flush=True)
         del weight, bias, rows, table
+    return tables
+
+
+@torch.inference_mode()
+def convert(root, output, variant, device):
+    name = "omni2_" + variant + ".safetensors"
+    target = output / "diffusion_models" / ("omni2_" + variant + "_lite.safetensors")
+    if target.exists():
+        raise FileExistsError(target)
+    full = load_file(root / "diffusion_models" / name)
+    branch = {} if variant == "base" else load_file(root / "lynnreal_projections" / name)
+    blocks = 42 if variant.startswith("flash") else 50
+    steps = STEPS[variant]
+    if len(full) != (791 if blocks == 42 else 535) or len(branch) != (648 if blocks == 42 else 736 if variant == "base8" else 0):
+        raise ValueError("Expected complete converted Omni 2 weights")
+    clocks = schedule(steps, device)
+    tables = modulation_tables(full, branch, variant, blocks, clocks, device)
     core = {k:v for k,v in full.items() if not k.startswith("time_embedder.")}
     if any("adaln_proj" in k for k in (*core, *branch)):
         raise ValueError("Unconverted modulation branch")

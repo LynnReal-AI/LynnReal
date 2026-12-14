@@ -32,7 +32,7 @@
 >
 > 如需发挥模型的全部性能，请参考[普通推理脚本](./README_zh-CN.md#快速开始)，使用完整模型包。
 >
-> **[ComfyUI 原生工作流](comfyui/README_zh-CN.md)** · [Base 8 步 · 超强白模参考，超强画质](comfyui/examples/demo/race_base8_15s.mp4?raw=true) · [Flash 3 步 · 超快速度，精细画质](comfyui/examples/demo/deepsea_flash3_15s.mp4?raw=true) · [下载安装包](comfyui/release/README.md) · 单步 1080p Refiner 即将上线。
+> **[ComfyUI 原生工作流](comfyui/README_zh-CN.md)** · [Base 8 步 · 超强白模参考，超强画质](comfyui/examples/demo/race_base8_15s.mp4?raw=true) · [Flash 3 步 · 超快速度，精细画质](comfyui/examples/demo/deepsea_flash3_15s.mp4?raw=true) · [下载安装包](comfyui/release/README.md) · [1080p 单步精修与 Base 8 三步二采](comfyui/WEIGHTS.md#base-8-1080p)已支持 ComfyUI 和 MCP。
 > [复制 ComfyUI 安装提示词](comfyui/README_zh-CN.md#复制给你的-agent)
 >
 > **使用原生单 GPU 启动脚本时**，请保留模型包的完整组件。八步适配器和 1080p 再生成包依赖同级的 Base 目录。详见[模型](#模型)和[运行说明](#运行说明)。

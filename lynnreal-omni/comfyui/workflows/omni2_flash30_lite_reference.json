@@ -1,7 +1,78 @@
 {
-  "last_node_id": 302,
-  "last_link_id": 30,
+  "last_node_id": 319,
+  "last_link_id": 37,
   "nodes": [
+    {
+      "id": 314,
+      "type": "LynnRealOmni2Toggle",
+      "title": "1080p 超分   /   Refiner  ·  +1",
+      "pos": [
+        635,
+        120
+      ],
+      "size": [
+        425,
+        95
+      ],
+      "order": 0,
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "enable_1080p",
+          "type": "BOOLEAN",
+          "link": null,
+          "widget": {
+            "name": "enable_1080p"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "enabled",
+          "type": "BOOLEAN",
+          "links": [
+            25,
+            31
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LynnRealOmni2Toggle"
+      },
+      "widgets_values": [
+        false
+      ],
+      "widgets_values_named": {
+        "enable_1080p": false
+      },
+      "color": "#aa7525",
+      "bgcolor": "#222933"
+    },
+    {
+      "id": 319,
+      "type": "MarkdownNote",
+      "title": "使用说明   /   Quick start",
+      "pos": [
+        635,
+        268
+      ],
+      "size": [
+        425,
+        225
+      ],
+      "order": 1,
+      "flags": {},
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {},
+      "widgets_values": [
+        "**Flash 30 Lite · 默认 30 步**  \n替换两张图，在提示词中分别说明图 1 和图 2 的用途。  \n设置时长，点击「运行」。超分默认关闭。  \n装好增强权重后，将开关设为 **true**，加 1 步输出 1080p，保留原音频。\n\n**Flash 30 Lite · 30 steps by default**  \nReplace both images. Describe each image’s role in the prompt, set Duration and click Run.  \nRefiner is off by default. Install the enhancement weights and set it to **true** for 1080p in one extra step. Audio is preserved."
+      ],
+      "color": "#296064",
+      "bgcolor": "#172d33"
+    },
     {
       "id": 301,
       "type": "LynnRealOmni2LiteLoader",
@@ -14,7 +85,7 @@
         500,
         95
       ],
-      "order": 0,
+      "order": 2,
       "flags": {},
       "mode": 0,
       "inputs": [
@@ -32,7 +103,8 @@
           "name": "MODEL",
           "type": "MODEL",
           "links": [
-            2
+            2,
+            22
           ]
         }
       ],
@@ -60,7 +132,7 @@
         500,
         130
       ],
-      "order": 1,
+      "order": 3,
       "flags": {},
       "mode": 0,
       "inputs": [
@@ -94,7 +166,8 @@
           "name": "CLIP",
           "type": "CLIP",
           "links": [
-            4
+            4,
+            23
           ]
         }
       ],
@@ -126,7 +199,7 @@
         500,
         100
       ],
-      "order": 2,
+      "order": 4,
       "flags": {},
       "mode": 0,
       "inputs": [
@@ -145,7 +218,7 @@
           "type": "VAE",
           "links": [
             5,
-            22
+            27
           ]
         }
       ],
@@ -173,7 +246,7 @@
         500,
         100
       ],
-      "order": 3,
+      "order": 5,
       "flags": {},
       "mode": 0,
       "inputs": [
@@ -192,7 +265,7 @@
           "type": "VAE",
           "links": [
             6,
-            24
+            29
           ]
         }
       ],
@@ -220,7 +293,7 @@
         500,
         180
       ],
-      "order": 4,
+      "order": 6,
       "flags": {},
       "mode": 0,
       "inputs": [
@@ -301,7 +374,7 @@
         500,
         70
       ],
-      "order": 5,
+      "order": 7,
       "flags": {},
       "mode": 0,
       "inputs": [
@@ -320,7 +393,7 @@
           "type": "FLOAT",
           "links": [
             1,
-            27
+            34
           ]
         }
       ],
@@ -348,7 +421,7 @@
         500,
         135
       ],
-      "order": 6,
+      "order": 8,
       "flags": {},
       "mode": 0,
       "inputs": [
@@ -414,7 +487,7 @@
         400,
         155
       ],
-      "order": 7,
+      "order": 9,
       "flags": {},
       "mode": 0,
       "inputs": [
@@ -485,7 +558,7 @@
         330,
         120
       ],
-      "order": 8,
+      "order": 10,
       "flags": {},
       "mode": 0,
       "inputs": [
@@ -541,13 +614,13 @@
       "title": "Picture 1 · 深海甲兽与平台",
       "pos": [
         635,
-        395
+        560
       ],
       "size": [
         425,
         335
       ],
-      "order": 9,
+      "order": 11,
       "flags": {},
       "mode": 0,
       "inputs": [
@@ -602,13 +675,13 @@
       "title": "Picture 2 · 直升机",
       "pos": [
         635,
-        835
+        1000
       ],
       "size": [
         425,
         335
       ],
-      "order": 10,
+      "order": 12,
       "flags": {},
       "mode": 0,
       "inputs": [
@@ -663,13 +736,13 @@
       "title": "Prompt · 深海甲兽",
       "pos": [
         635,
-        1260
+        1425
       ],
       "size": [
         915,
         210
       ],
-      "order": 11,
+      "order": 13,
       "flags": {},
       "mode": 0,
       "inputs": [
@@ -687,7 +760,8 @@
           "name": "STRING",
           "type": "STRING",
           "links": [
-            9
+            9,
+            24
           ]
         }
       ],
@@ -715,7 +789,7 @@
         400,
         435
       ],
-      "order": 12,
+      "order": 14,
       "flags": {},
       "mode": 0,
       "inputs": [
@@ -853,7 +927,7 @@
         330,
         95
       ],
-      "order": 13,
+      "order": 15,
       "flags": {},
       "mode": 0,
       "inputs": [
@@ -901,7 +975,7 @@
         330,
         75
       ],
-      "order": 14,
+      "order": 16,
       "flags": {},
       "mode": 0,
       "inputs": [
@@ -945,7 +1019,7 @@
         330,
         75
       ],
-      "order": 15,
+      "order": 17,
       "flags": {},
       "mode": 0,
       "inputs": [
@@ -991,7 +1065,7 @@
         330,
         150
       ],
-      "order": 16,
+      "order": 18,
       "flags": {},
       "mode": 0,
       "inputs": [
@@ -1062,7 +1136,7 @@
         330,
         175
       ],
-      "order": 17,
+      "order": 19,
       "flags": {},
       "mode": 0,
       "inputs": [
@@ -1098,7 +1172,7 @@
           "type": "LATENT",
           "links": [
             21,
-            23
+            28
           ]
         },
         {
@@ -1116,18 +1190,18 @@
       "bgcolor": "#222933"
     },
     {
-      "id": 122,
-      "type": "VAEDecode",
-      "title": "VAE Decode · video",
+      "id": 316,
+      "type": "LynnRealOmni2Refiner",
+      "title": "1080p Refiner  ·  单步重建",
       "pos": [
-        2510,
-        375
+        2520,
+        460
       ],
       "size": [
-        310,
-        75
+        405,
+        195
       ],
-      "order": 18,
+      "order": 20,
       "flags": {},
       "mode": 0,
       "inputs": [
@@ -1137,9 +1211,68 @@
           "link": 21
         },
         {
+          "name": "model",
+          "type": "MODEL",
+          "link": 22
+        },
+        {
+          "name": "clip",
+          "type": "CLIP",
+          "link": 23
+        },
+        {
+          "name": "prompt",
+          "type": "STRING",
+          "link": 24
+        },
+        {
+          "name": "enabled",
+          "type": "BOOLEAN",
+          "link": 25
+        }
+      ],
+      "outputs": [
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            26
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LynnRealOmni2Refiner"
+      },
+      "widgets_values": [],
+      "widgets_values_named": {},
+      "color": "#414854",
+      "bgcolor": "#222933"
+    },
+    {
+      "id": 122,
+      "type": "VAEDecode",
+      "title": "VAE Decode · video",
+      "pos": [
+        3055,
+        355
+      ],
+      "size": [
+        310,
+        80
+      ],
+      "order": 21,
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "samples",
+          "type": "LATENT",
+          "link": 26
+        },
+        {
           "name": "vae",
           "type": "VAE",
-          "link": 22
+          "link": 27
         }
       ],
       "outputs": [
@@ -1147,7 +1280,7 @@
           "name": "IMAGE",
           "type": "IMAGE",
           "links": [
-            25
+            30
           ]
         }
       ],
@@ -1164,26 +1297,26 @@
       "type": "VAEDecodeAudio",
       "title": "VAE Decode · audio",
       "pos": [
-        2510,
-        620
+        3055,
+        750
       ],
       "size": [
         310,
-        75
+        80
       ],
-      "order": 19,
+      "order": 22,
       "flags": {},
       "mode": 0,
       "inputs": [
         {
           "name": "samples",
           "type": "LATENT",
-          "link": 23
+          "link": 28
         },
         {
           "name": "vae",
           "type": "VAE",
-          "link": 24
+          "link": 29
         }
       ],
       "outputs": [
@@ -1191,7 +1324,7 @@
           "name": "AUDIO",
           "type": "AUDIO",
           "links": [
-            26
+            33
           ]
         }
       ],
@@ -1204,35 +1337,30 @@
       "bgcolor": "#222933"
     },
     {
-      "id": 208,
-      "type": "LynnRealOmni2TrimAV",
-      "title": "Trim video + audio · 24 fps",
+      "id": 318,
+      "type": "LynnRealOmni2Crop1080",
+      "title": "1080p · Crop canvas",
       "pos": [
-        2510,
-        875
+        3055,
+        550
       ],
       "size": [
         310,
-        100
+        85
       ],
-      "order": 20,
+      "order": 23,
       "flags": {},
       "mode": 0,
       "inputs": [
         {
           "name": "images",
           "type": "IMAGE",
-          "link": 25
+          "link": 30
         },
         {
-          "name": "audio",
-          "type": "AUDIO",
-          "link": 26
-        },
-        {
-          "name": "seconds",
-          "type": "FLOAT",
-          "link": 27
+          "name": "enabled",
+          "type": "BOOLEAN",
+          "link": 31
         }
       ],
       "outputs": [
@@ -1240,14 +1368,63 @@
           "name": "IMAGE",
           "type": "IMAGE",
           "links": [
-            28
+            32
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LynnRealOmni2Crop1080"
+      },
+      "widgets_values": [],
+      "widgets_values_named": {},
+      "color": "#66462e",
+      "bgcolor": "#222933"
+    },
+    {
+      "id": 208,
+      "type": "LynnRealOmni2TrimAV",
+      "title": "Trim video + audio · 24 fps",
+      "pos": [
+        3055,
+        960
+      ],
+      "size": [
+        310,
+        100
+      ],
+      "order": 24,
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 32
+        },
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "link": 33
+        },
+        {
+          "name": "seconds",
+          "type": "FLOAT",
+          "link": 34
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            35
           ]
         },
         {
           "name": "AUDIO",
           "type": "AUDIO",
           "links": [
-            29
+            36
           ]
         }
       ],
@@ -1264,26 +1441,26 @@
       "type": "CreateVideo",
       "title": "Create Video",
       "pos": [
-        2930,
+        3475,
         375
       ],
       "size": [
         470,
         180
       ],
-      "order": 21,
+      "order": 25,
       "flags": {},
       "mode": 0,
       "inputs": [
         {
           "name": "images",
           "type": "IMAGE",
-          "link": 28
+          "link": 35
         },
         {
           "name": "audio",
           "type": "AUDIO",
-          "link": 29
+          "link": 36
         },
         {
           "name": "fps",
@@ -1323,7 +1500,7 @@
           "name": "VIDEO",
           "type": "VIDEO",
           "links": [
-            30
+            37
           ]
         }
       ],
@@ -1350,21 +1527,21 @@
       "type": "SaveVideo",
       "title": "Save Video · Flash 30 Lite",
       "pos": [
-        2930,
+        3475,
         720
       ],
       "size": [
         470,
         400
       ],
-      "order": 22,
+      "order": 26,
       "flags": {},
       "mode": 0,
       "inputs": [
         {
           "name": "video",
           "type": "VIDEO",
-          "link": 30
+          "link": 37
         },
         {
           "name": "filename_prefix",
@@ -1590,12 +1767,52 @@
       21,
       125,
       0,
-      122,
+      316,
       0,
       "LATENT"
     ],
     [
       22,
+      301,
+      0,
+      316,
+      1,
+      "MODEL"
+    ],
+    [
+      23,
+      128,
+      0,
+      316,
+      2,
+      "CLIP"
+    ],
+    [
+      24,
+      138,
+      0,
+      316,
+      3,
+      "STRING"
+    ],
+    [
+      25,
+      314,
+      0,
+      316,
+      4,
+      "BOOLEAN"
+    ],
+    [
+      26,
+      316,
+      0,
+      122,
+      0,
+      "LATENT"
+    ],
+    [
+      27,
       302,
       0,
       122,
@@ -1603,7 +1820,7 @@
       "VAE"
     ],
     [
-      23,
+      28,
       125,
       0,
       121,
@@ -1611,7 +1828,7 @@
       "LATENT"
     ],
     [
-      24,
+      29,
       120,
       0,
       121,
@@ -1619,15 +1836,31 @@
       "VAE"
     ],
     [
-      25,
+      30,
       122,
+      0,
+      318,
+      0,
+      "IMAGE"
+    ],
+    [
+      31,
+      314,
+      0,
+      318,
+      1,
+      "BOOLEAN"
+    ],
+    [
+      32,
+      318,
       0,
       208,
       0,
       "IMAGE"
     ],
     [
-      26,
+      33,
       121,
       0,
       208,
@@ -1635,7 +1868,7 @@
       "AUDIO"
     ],
     [
-      27,
+      34,
       132,
       0,
       208,
@@ -1643,7 +1876,7 @@
       "FLOAT"
     ],
     [
-      28,
+      35,
       208,
       0,
       130,
@@ -1651,7 +1884,7 @@
       "IMAGE"
     ],
     [
-      29,
+      36,
       208,
       1,
       130,
@@ -1659,7 +1892,7 @@
       "AUDIO"
     ],
     [
-      30,
+      37,
       130,
       0,
       92,
@@ -1688,7 +1921,7 @@
         600,
         10,
         985,
-        1490
+        1655
       ],
       "color": "#275454",
       "font_size": 26,
@@ -1708,13 +1941,26 @@
       "flags": {}
     },
     {
-      "id": 4,
-      "title": "04   Decode",
+      "id": 6,
+      "title": "04   1080p Refiner   /   +1 step",
       "bounding": [
-        2480,
-        260,
+        2470,
+        310,
+        500,
+        435
+      ],
+      "color": "#785a2e",
+      "font_size": 26,
+      "flags": {}
+    },
+    {
+      "id": 4,
+      "title": "05   Decode",
+      "bounding": [
+        3025,
+        220,
         370,
-        790
+        920
       ],
       "color": "#66462e",
       "font_size": 26,
@@ -1722,9 +1968,9 @@
     },
     {
       "id": 5,
-      "title": "05   Output",
+      "title": "06   Output",
       "bounding": [
-        2895,
+        3440,
         260,
         540,
         900
@@ -1737,10 +1983,10 @@
   "config": {},
   "extra": {
     "ds": {
-      "scale": 0.4,
+      "scale": 0.6,
       "offset": [
-        50,
-        55
+        180,
+        200
       ]
     }
   },

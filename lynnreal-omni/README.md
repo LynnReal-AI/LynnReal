@@ -36,7 +36,7 @@
 > bundle together. The 8-step adapter and 1080p regeneration bundle use the sibling
 > Base directory. See [Models](#models) and [Runtime notes](#runtime-notes).
 >
-> **[Native ComfyUI workflows](comfyui/README.md)** · [Base 8 · High-fidelity whitebox rendering](comfyui/examples/demo/race_base8_15s.mp4?raw=true) · [Flash 3 · Fast, detailed video with stereo sound](comfyui/examples/demo/deepsea_flash3_15s.mp4?raw=true) · [Get the starters](comfyui/release/README.md) · One-step 1080p Refiner coming soon.
+> **[Native ComfyUI workflows](comfyui/README.md)** · [Base 8 · High-fidelity whitebox rendering](comfyui/examples/demo/race_base8_15s.mp4?raw=true) · [Flash 3 · Fast, detailed video with stereo sound](comfyui/examples/demo/deepsea_flash3_15s.mp4?raw=true) · [Get the starters](comfyui/release/README.md) · [One-step 1080p refinement and the Base 8 second pass](comfyui/WEIGHTS.md#base-8-1080p) are available in ComfyUI and MCP.
 > [Copy the ComfyUI install prompt](comfyui/README.md#copy-this-to-your-agent)
 
 **Stream up to 15 seconds at 1080p** with text-to-video (T2V), single-image TI2V, mixed references, body and hand pose, or mesh rendering. T2V, TI2V, and mixed streams include stereo audio. [15-second 1080p sampling](#15-second-1080p-streaming)

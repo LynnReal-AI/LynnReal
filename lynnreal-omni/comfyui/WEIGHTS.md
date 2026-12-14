@@ -53,3 +53,44 @@ The converter precomputes the exact AdaLN rows for the supported schedules and i
 转换器按采样时间步计算含低秩分支的 AdaLN，逐行去重。视频与音频时间偏移分别保留 12 和 3。
 
 *HF statistics snapshot · 数据快照 2026-12-13 14:56（Asia/Shanghai）*
+
+<a id="base-8-1080p"></a>
+
+## Base 8 and Flash · 1080p
+
+**Optional · 默认关闭**　Flash 3、Flash 30 和 Base 8 共用单步精修，含放大器共 **40.85 GB**。Base 8 三步二采再加 **78.73 MB**，合计 **40.93 GB**。文件存入 `models/diffusion_models/omni2_1080p/`。已装精修时可以直接补齐二采。
+
+Run the helper from the ComfyUI root with the same Python used by the app. The first command reports missing bytes offline. Choose one download command. Use `flash3` or `flash30` for Flash and select only `refiner`. Base 8 supports both. The second pass includes the Refiner. All switches stay off until enabled.
+
+在安装根目录用运行节点的 Python 执行。第一行只检查本地文件，后两行按需选一条。Flash 请将 `base8` 换为 `flash3` 或 `flash30`，只选 `refiner`。使用 `huggingface_hub` 下载并校验 SHA-256。
+
+```bash
+python custom_nodes/ComfyUI-LynnReal-Omni2-Native/enhancements.py --models models --variant base8
+python custom_nodes/ComfyUI-LynnReal-Omni2-Native/enhancements.py --models models --variant base8 --download refiner
+python custom_nodes/ComfyUI-LynnReal-Omni2-Native/enhancements.py --models models --variant base8 --download second
+```
+
+[1080p 精修与二采权重 · Weights and racing comparison](https://huggingface.co/stdstu123/LynnReal-Omni-2-1080p-Refiner)（当时 HF ❤0、下载 0，最近更新 0 分钟前，2026-12-14 15:18 UTC+8 快照）
+
+| Stage / 阶段 | File | Size |
+|---|---|---:|
+| 1-step Refiner / 单步重建 | `omni2_refiner.safetensors` | 40.16 GB |
+| Latent lift / 潜空间放大 | `minimax_h3_latent_upscaler_3d_conv_v1_bf16.safetensors` + `provenance.json` | 691 MB |
+| 3-step second pass / 三步二采 | `omni2_second.safetensors` | 78.7 MB |
+
+### Convert from source · 自行转换（可选）
+
+Run these commands in the source tree's `comfyui` directory. Set `RELEASE` to the directory containing the original Base, 8-step distillation and upscale packages. Skip the first conversion when the full Base and Base 8 files already exist. 在源码的 `comfyui` 目录执行。将 `RELEASE` 设为原始模型包的上级目录，已有完整版转换文件时跳过第一条 Python 命令。
+
+```bash
+NODES=custom_nodes/ComfyUI-LynnReal-Omni2-Native
+RELEASE=/path/to/releases
+FULL_MODELS=/path/to/full-conversion
+MODELS=/path/to/ComfyUI/models
+python "$NODES/convert.py" "$RELEASE" "$FULL_MODELS" base base8
+python "$NODES/convert_refiner.py" "$FULL_MODELS" "$RELEASE/Lynnreal-Omni-2-upscale-Regenerate" --output "$MODELS"
+```
+
+`FULL_MODELS` is temporary conversion storage. `MODELS` is the models directory shared with the runtime. To build just one component add `--stage refiner` or `--stage second`.
+
+`FULL_MODELS` 存放中间转换文件，`MODELS` 指向运行时使用的模型目录。单独转换可加 `--stage refiner` 或 `--stage second`。重建保留 50 层的全部 300 个 BF16 矩阵，只预计算固定时间步的 AdaLN。二采复用 Base 8，附带专用时间表和原始细节适配器。

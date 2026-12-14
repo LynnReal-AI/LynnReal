@@ -11,7 +11,7 @@ For full model performance, use the [standard inference scripts](../README.md#qu
 ## Copy this to your agent
 
 ```text
-Install Base 8 Lite MCP from https://raw.githubusercontent.com/LynnReal-AI/LynnReal/main/lynnreal-omni/agent_mcp_lite/release/LynnReal-Base8-Lite-MCP.zip for Codex. Reuse existing weights, download any missing files and run the included 4-second racing whitebox test. Return the MP4 and elapsed time.
+Install Base 8 Lite MCP from https://raw.githubusercontent.com/LynnReal-AI/LynnReal/main/lynnreal-omni/agent_mcp_lite/release/LynnReal-Base8-Lite-MCP.zip for Codex. Follow AGENTS.md and ask me which extras to include with their download sizes. Reuse existing weights, download any missing files and run the included 4-second racing whitebox test. Return the MP4 and elapsed time.
 ```
 
 The worker calls the ComfyUI Python core directly, without a browser or a workflow import. Base 8 with compact AdaLN tables, NVFP4 Qwen, the 26-layer Light VAE and the audio VAE total about 60.36 GiB. Weights download separately. After the first render, the worker stays resident by default, even when the client disconnects. Call `base8_lite_unload` to release GPU memory after the queue drains.
@@ -56,6 +56,19 @@ The first command checks the MCP connection, weights and assets. The second rend
 ```
 
 The installer copies [the first frame](../comfyui/examples/input/race_first.png), [the whitebox](../comfyui/examples/input/race_whitebox.mp4?raw=true) and [the original prompt](../comfyui/prompts/race_4s.txt) into `base8_lite_race/` inside the input directory. The test uses seed 20261209 and eight Euler steps. Expect a 1024 × 576 MP4 with 96 frames at 24 fps and four seconds of stereo sound. The video VAE encodes the whitebox. Qwen receives the text and the still image.
+
+## Optional 1080p reconstruction
+
+Add `--enhancement refiner` to the install command with `--download` for the shared 40.85 GB upgrade. For both stages use `--enhancement second` instead (40.93 GB total, 78.73 MB more if Refiner is present). The agent asks which extras to install and quotes the remaining download first.
+
+Keep the 1024 × 576 draft size. Both options default to off. Place the optional files under `diffusion_models/omni2_1080p/` in the weights directory. Check `missing_1080p` and `missing_second_pass` with `base8_lite_info`.
+
+- Set `enable_1080p=true` to reconstruct a 16:9 draft at 1920 × 1080 in one step.
+- For whitebox and text-only requests, set both `enable_1080p=true` and `enable_second_pass=true` for three more steps of detail refinement. The original audio is preserved.
+
+Run `smoke.py --enable-1080p` or `smoke.py --enable-second-pass` to validate the race example. Add `--render` to generate it. The receipt separates `sampling_s`, `refiner_s`, `second_pass_s` and `decode_save_s`.
+
+The worker prefetches reconstruction weights when RAM permits. The second pass reuses offloaded draft tensors. Set `LYNNREAL_PREFETCH=0` before restarting the worker to disable read-ahead.
 
 ## Racing benchmark
 

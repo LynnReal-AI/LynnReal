@@ -51,6 +51,24 @@ class LiteTests(unittest.TestCase):
             self.assertEqual(launch.call_count, int(not kwargs.get("dry_run", False)))
         return runner.job_folder(self.cfg, state["job_id"])
 
+    def test_quality_modes(self):
+        race.prepare_race(self.home)
+        opts = race.race_request(self.home)
+        for high, second, count in ((False, False, 8), (True, False, 9), (True, True, 12)):
+            with patch.object(runner, "missing_enhancement", return_value=[]) as check:
+                folder = self.submit(**opts, dry_run=True, enable_1080p=high, enable_second_pass=second)
+                self.assertEqual(runner.read(folder / "status.json")["steps"], count)
+                self.assertEqual(check.call_count, int(high))
+                if high:
+                    check.assert_called_once_with(self.cfg, second)
+        with self.assertRaisesRegex(ValueError, "requires enable_1080p"):
+            self.plan(enable_second_pass=True)
+        with self.assertRaisesRegex(ValueError, "16:9"):
+            self.plan(enable_1080p=True)
+        with self.assertRaisesRegex(ValueError, "whitebox"):
+            self.plan(width=1024, height=576, image_refs=["foo.png"],
+                      enable_1080p=True, enable_second_pass=True)
+
     def test_whitebox(self):
         race.prepare_race(self.home)
         opts = race.race_request(self.home)

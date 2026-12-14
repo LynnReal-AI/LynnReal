@@ -148,3 +148,19 @@ NODE_DISPLAY_NAME_MAPPINGS = {
     "LynnRealOmni2FlashCompression": "Omni 2 · Flash token compression",
     "LynnRealOmni2TrimAV": "Omni 2 · Trim video & audio (24 fps)",
 }
+
+# Source checkout shares the original inference helpers. ZIPs bundle them locally.
+if not (Path(__file__).parent / "upscale_core.py").is_file():
+    __path__.append(str(Path(__file__).resolve().parents[3] / "model"))
+
+from .refiner import Toggle, SecondToggle, Refiner, SecondPass, Crop1080
+
+WEB_DIRECTORY = "./web"
+for cls, title in (
+    (Toggle, "1080p Refiner switch"), (SecondToggle, "Second pass switch"),
+    (Refiner, "1080p Refiner · 1 step"), (SecondPass, "Whitebox second pass · 3 steps"),
+    (Crop1080, "1080p canvas crop"),
+):
+    key = "LynnRealOmni2" + cls.__name__
+    NODE_CLASS_MAPPINGS[key] = cls
+    NODE_DISPLAY_NAME_MAPPINGS[key] = "Omni 2 · " + title

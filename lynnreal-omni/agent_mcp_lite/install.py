@@ -144,6 +144,8 @@ def main():
     ap.add_argument(
         "--download", action="store_true", help="Fetch missing weights for this variant"
     )
+    ap.add_argument("--enhancement", choices=("none", "refiner", "second"), default="none",
+                    help="Optional weights with --download. Second includes Refiner and requires Base 8.")
     ap.add_argument("--verify", action="store_true", help="Also SHA-256 check existing weights")
     # Older install commands used this flag. Whitebox now needs the audio VAE too.
     ap.add_argument("--whitebox-only", action="store_true", help=argparse.SUPPRESS)
@@ -155,6 +157,10 @@ def main():
     )
     ap.add_argument("--codex", action="store_true")
     args = ap.parse_args()
+    if args.enhancement != "none" and not args.download:
+        ap.error("Use --download to fetch optional enhancement weights")
+    if args.enhancement == "second" and args.variant != "base8":
+        ap.error("Second pass requires Base 8")
     if os.name != "posix":
         ap.error("Use Linux/WSL2 on your GPU machine")
     if args.idle_seconds < -1:
@@ -242,6 +248,9 @@ print(torch.cuda.get_device_name(0), "free/total GiB", [round(v/2**30,2) for v i
         env=env,
         cwd=HERE,
     )
+    if args.enhancement != "none":
+        helper = HERE.parent / "comfyui/custom_nodes/ComfyUI-LynnReal-Omni2-Native/enhancements.py"
+        run(py, helper, "--models", models, "--variant", name, "--download", args.enhancement, env=env)
     missing = check(cfg)
     if missing:
         raise SystemExit("Missing: " + ", ".join(missing))

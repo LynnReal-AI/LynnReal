@@ -11,7 +11,7 @@
 ## 复制给你的 Agent
 
 ```text
-从 https://raw.githubusercontent.com/LynnReal-AI/LynnReal/main/lynnreal-omni/agent_mcp_lite/release/LynnReal-Base8-Lite-MCP.zip 安装 Base 8 Lite MCP，复用已有权重，缺失时下载。接入 Codex，跑完自带的 4 秒赛车白模示例，给我成片和耗时。
+从 https://raw.githubusercontent.com/LynnReal-AI/LynnReal/main/lynnreal-omni/agent_mcp_lite/release/LynnReal-Base8-Lite-MCP.zip 安装 Base 8 Lite MCP，先按 AGENTS.md 报额外下载量并询问是否安装增强权重，复用已有权重，缺失时下载。接入 Codex，跑完自带的 4 秒赛车白模示例，给我成片和耗时。
 ```
 
 脚本直接调用 ComfyUI Python 内核，无需打开网页或导入工作流。精简 AdaLN 的 Base 8、NVFP4 Qwen、26 层 Light VAE 和音频 VAE 共约 60.36 GiB，模型另行下载。首次生成后，模型进程默认无限驻留，客户端断开后也可复用。需要释放显存时，调用 `base8_lite_unload`，进程会在队列清空后退出。
@@ -66,6 +66,19 @@ python3.12 agent_mcp_lite/install.py \
 ~/.lynnreal/base8-lite/mcp/bin/python agent_mcp_lite/smoke.py
 ~/.lynnreal/base8-lite/mcp/bin/python agent_mcp_lite/smoke.py --render
 ```
+
+## 1080p 超分与二采
+
+给安装命令的 `--download` 加上 `--enhancement refiner`，下载约 40.85 GB 的共享精修文件。需要二采时改用 `--enhancement second`，包含精修，总计 40.93 GB。已装精修时仅增加 78.73 MB。安装时 Agent 会先报告实际增量并询问选择。
+
+首采保持 1024 × 576。两个开关默认关闭。将可选文件放到权重根目录下的 `diffusion_models/omni2_1080p/`。先用 `base8_lite_info` 检查 `missing_1080p` 和 `missing_second_pass`。
+
+- `enable_1080p=true` 在 16∶9 首采后增加一步重建，输出 1920 × 1080。
+- 白模或纯文字任务同时设置 `enable_1080p=true`、`enable_second_pass=true`，再做三步细节二采。音频沿用首采。
+
+用 `smoke.py --enable-1080p` 或 `smoke.py --enable-second-pass` 预检赛车示例。追加 `--render` 出片。任务回执分别记录 `sampling_s`、`refiner_s`、`second_pass_s` 和 `decode_save_s`。
+
+主存充足时自动预读重建权重，三步二采优先复用首采卸载到 CPU 的主干参数。设置 `LYNNREAL_PREFETCH=0` 并重启推理进程可关闭预读。
 
 ## 赛车示例实测
 

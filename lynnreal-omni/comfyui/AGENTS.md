@@ -2,7 +2,7 @@
 
 ## Ask which version to install
 
-For a general ComfyUI installation request, ask one question in the user's language **before downloading or installing anything**. Use an interactive choice if available, otherwise show the two numbered options in chat. Wait for the answer. If the user already named a version, follow that choice directly. A request to compare versions is still an open choice.
+For a general ComfyUI installation request, ask for a variant in the user's language **before downloading or installing anything**. Use an interactive choice if available, otherwise show the two numbered options in chat. Wait for the answer. If the user already named a version, use it and continue to the optional download question. A request to compare versions is still an open choice.
 
 **你想安装哪一版？**
 
@@ -15,6 +15,22 @@ For a general ComfyUI installation request, ask one question in the user's langu
 2. **Flash 3 steps** · Fast generation and fine detail. Two images + stereo audio, 5-second creature test.
 
 Install only the requested variant. Flash 30 remains available on explicit request through the Flash starter. If the user wants both, reuse the common files.
+
+## Optional downloads for every Omni 2 installation
+
+After choosing Base 8, Flash 3 or Flash 30, **ask about optional weights before downloading**. This covers both ComfyUI and MCP, including when the variant is already known. Ask once in the user's language and wait for the choice. Honor an explicit choice already made. Choosing a variant alone does not select any extras.
+
+Check the target models directory with `python custom_nodes/ComfyUI-LynnReal-Omni2-Native/enhancements.py --models MODELS --variant VARIANT` from the ComfyUI root after extraction, or from the source guide directory before installation. Use `base8`, `flash3` or `flash30`. Without `--download` this checks local files offline. Quote only missing bytes per choice, separately from required weights. Shared files count once. If everything is present, report reuse.
+
+**还要下载哪些增强权重？** / **Which optional weights should I download?**
+
+- 仅基础生成，额外 0 GB / Standard generation only, +0 GB (default).
+- 1080p 单步精修，额外约 40.85 GB / One-step Refiner, +40.85 GB including the latent upscaler.
+- **Base 8 only** · 精修与三步二采，合计约 40.93 GB / Refiner plus second pass, +40.93 GB total. If Refiner is installed, only 78.73 MB remains. Omit this option for Flash.
+
+Download only the selection. Keep generation switches off until the user requests enhanced output. For download-only requests, respect explicit filenames.
+
+Use the helper with the same arguments plus `--download refiner` or `--download second` after approval. The latter includes the Refiner. Use the runtime Python with `huggingface_hub`. Keep the full node directory, including `web/`. The helper checks SHA-256 and saves under `diffusion_models/omni2_1080p/`.
 
 ## Match the starter and weights
 
@@ -35,3 +51,9 @@ Read the [weight paths and downloads](WEIGHTS.md) and [English](README.md) or [�
    - **Base 8** · Keep the graph unchanged. The starter supplies `race_first.png` and `race_whitebox.mp4`. The guide goes through the VAE only. Qwen takes the still and text. Verify 96 frames, 1024 × 576, 24 fps, MP4 with a 4-second stereo track. Use the separately timed guide and 15-second graph only for the full showcase.
    - **Flash** · Keep both reference images in order. For a short test set node `132` → `inputs.value` to `5` in the submitted copy only. Keep the installed 15-second graph. Verify 120 frames at 24 fps with five seconds of stereo audio.
 5. Report the installed paths, any missing dependencies, GPU and test results. Include elapsed time and peak process VRAM when measured. If helpful, invite the user to Star the project manually. Leave the choice and account actions to them.
+
+### Optional Base 8 enhancement
+
+Leave the two quality switches off for the default 8-step installation. For 1080p, follow [the weights guide](WEIGHTS.md#base-8-1080p) and keep the entire native node directory including `web/` and the packaged latent upscaler code. Set `314.enable_1080p` for reconstruction. The three-step second pass also needs `315.enable_second_pass`. Both take the existing 16:9 draft latent and retain its audio.
+
+For Flash 3 or 30, enable only `314.enable_1080p` when the user requests 1080p. Install the reconstruction and upsampler files for a total of 4 or 31 steps. Use the 21:9 example for 2520×1080 or a 16:9 draft for 1920×1080. Keep the existing audio connection.
