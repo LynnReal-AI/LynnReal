@@ -30,7 +30,7 @@ Follow https://github.com/LynnReal-AI/LynnReal/blob/main/lynnreal-omni/comfyui/A
 The gunmetal paint, fixed wing and red light bar come from the [first frame](examples/input/race_first.png). The [whitebox video](examples/input/race_whitebox.mp4?raw=true) guides the road layout, framing and movement as the car leaves the tunnel. Only the video VAE encodes the whitebox. Qwen sees the still image and text. The VAE also encodes the still for appearance and first-frame placement.
 
 - **4-second starter**　Open the [race graph](workflows/omni2_base8_race_4s.json) with the first frame, whitebox and [prompt](prompts/race_4s.txt) already connected. Keep 8 steps, Euler, simple, shifts 12/3 and seed 20261209. Click **Run** for 96 frames.
-- **Full 15 seconds**　Keep the same first frame, save [`race_whitebox_15s.mp4`](https://huggingface.co/stdstu123/LynnReal-Omni-2-Base-8-ComfyUI/resolve/main/examples/input/race_whitebox_15s.mp4)（HF ❤0、下载 0，最近更新 7 分钟前） in `ComfyUI/input/` and open the [15-second graph](workflows/omni2_base8_race_15s.json). The film uses a separately timed 15-second guide.
+- **Full 15 seconds**　Keep the same first frame, save [`race_whitebox_15s.mp4`](https://huggingface.co/stdstu123/LynnReal-Omni-2-Base-8-ComfyUI/resolve/main/examples/input/race_whitebox_15s.mp4) in `ComfyUI/input/` and open the [15-second graph](workflows/omni2_base8_race_15s.json). The film uses a separately timed 15-second guide.
 
 ### Optional 1080p reconstruction and second pass
 
@@ -44,7 +44,7 @@ Use **Output quality** in the upper left of the racing graph. Gold marks the one
 
 Both stages operate directly on the 16:9 draft latent and keep the first pass audio. Both switches default to off. [Prepare the optional weights](WEIGHTS.md#base-8-1080p) before enabling them.
 
-[Compare the draft, Refiner and second pass on the same 4-second shot](https://huggingface.co/stdstu123/LynnReal-Omni-2-1080p-Refiner/resolve/main/examples/race_compare.mp4)（当时 HF ❤0、下载 0，最近更新 0 分钟前，2026-12-14 15:18 UTC+8 快照）
+[Compare the draft, Refiner and second pass on the same 4-second shot](https://huggingface.co/stdstu123/LynnReal-Omni-2-1080p-Refiner/resolve/main/examples/race_compare.mp4)
 
 ### Base 8 · Single RTX 4090
 
@@ -130,4 +130,4 @@ Tested with Linux, Python 3.12, PyTorch 2.7.1 + CUDA 12.6 and host version 0.35.
 
 If the workflows help you make a shot, consider giving the [project](../../) a **Star**.
 
-*GitHub / HF · 2026-12-13 14:56 UTC+8 快照 · snapshot*
+*GitHub · 2026-12-13 14:56 UTC+8 快照 · snapshot*

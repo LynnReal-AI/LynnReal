@@ -30,7 +30,7 @@
 从冷白灯带下的隧道冲上城市高架，枪灰车身、尾翼和贯穿式尾灯来自[首帧图](examples/input/race_first.png)。[白模视频](examples/input/race_whitebox.mp4?raw=true)提供道路结构、构图和车辆运动。白模只经过视频 VAE，Qwen 只接收首帧图和文字。首帧图也经 VAE 编码，用于外观参考和首帧定位。
 
 - **默认 4 秒**　打开 [赛车工作流](workflows/omni2_base8_race_4s.json)，首帧图、白模和[提示词](prompts/race_4s.txt)已连接。保留 8 步、Euler、simple、偏移 12/3 和种子 20261209，点击**运行**即可输出 96 帧。
-- **完整 15 秒**　保留同一张首帧图，另将 [`race_whitebox_15s.mp4`](https://huggingface.co/stdstu123/LynnReal-Omni-2-Base-8-ComfyUI/resolve/main/examples/input/race_whitebox_15s.mp4)（HF ❤0、下载 0，最近更新 7 分钟前） 保存到 `ComfyUI/input/`，打开 [15 秒工作流](workflows/omni2_base8_race_15s.json)。展示片使用单独对齐的 15 秒白模。
+- **完整 15 秒**　保留同一张首帧图，另将 [`race_whitebox_15s.mp4`](https://huggingface.co/stdstu123/LynnReal-Omni-2-Base-8-ComfyUI/resolve/main/examples/input/race_whitebox_15s.mp4) 保存到 `ComfyUI/input/`，打开 [15 秒工作流](workflows/omni2_base8_race_15s.json)。展示片使用单独对齐的 15 秒白模。
 
 ### 1080p 超分与细节二采
 
@@ -44,7 +44,7 @@
 
 增强使用 16∶9 首采结果，直接传递视频潜变量，保留首采音频。两个开关默认关闭。开启前按[权重说明](WEIGHTS.md#base-8-1080p)准备可选文件。
 
-[查看同一段 4 秒赛车首采、精修和二采对比](https://huggingface.co/stdstu123/LynnReal-Omni-2-1080p-Refiner/resolve/main/examples/race_compare.mp4)（当时 HF ❤0、下载 0，最近更新 0 分钟前，2026-12-14 15:18 UTC+8 快照）
+[查看同一段 4 秒赛车首采、精修和二采对比](https://huggingface.co/stdstu123/LynnReal-Omni-2-1080p-Refiner/resolve/main/examples/race_compare.mp4)
 
 ### Base 8 · RTX 4090 单卡实测
 
@@ -130,4 +130,4 @@ python custom_nodes/ComfyUI-LynnReal-Omni2-Native/check_gpu.py
 
 喜欢这个工作流，欢迎在[项目首页](../../)点亮 **Star**。
 
-*GitHub / HF · 2026-12-13 14:56 UTC+8 快照 · snapshot*
+*GitHub · 2026-12-13 14:56 UTC+8 快照 · snapshot*

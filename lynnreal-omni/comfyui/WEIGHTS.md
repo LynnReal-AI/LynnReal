@@ -12,9 +12,9 @@ Choose **one** diffusion file. Every workflow uses Qwen, Light VAE and the audio
 
 | Workflow | Save under `ComfyUI/models/diffusion_models/` | Size |
 |---|---|---:|
-| **Base 8** | [`omni2_base8_lite.safetensors`](https://huggingface.co/stdstu123/LynnReal-Omni-2-Base-8-ComfyUI/resolve/main/diffusion_models/omni2_base8_lite.safetensors?download=true)（HF ❤0、下载 0，最近更新 7 分钟前） | 41.59 GiB |
-| **Flash 3** | [`omni2_flash3_lite.safetensors`](https://huggingface.co/stdstu123/LynnReal-Omni-2-Flash-3-ComfyUI/resolve/main/diffusion_models/omni2_flash3_lite.safetensors?download=true)（HF ❤0、下载 0，最近更新 19 小时前） | 20.00 GiB |
-| Flash 30 | [`omni2_flash30_lite.safetensors`](https://huggingface.co/stdstu123/LynnReal-Omni-2-Flash-30-ComfyUI/resolve/main/diffusion_models/omni2_flash30_lite.safetensors?download=true)（HF ❤0、下载 0，最近更新 19 小时前） | 23.78 GiB |
+| **Base 8** | [`omni2_base8_lite.safetensors`](https://huggingface.co/stdstu123/LynnReal-Omni-2-Base-8-ComfyUI/resolve/main/diffusion_models/omni2_base8_lite.safetensors?download=true) | 41.59 GiB |
+| **Flash 3** | [`omni2_flash3_lite.safetensors`](https://huggingface.co/stdstu123/LynnReal-Omni-2-Flash-3-ComfyUI/resolve/main/diffusion_models/omni2_flash3_lite.safetensors?download=true) | 20.00 GiB |
+| Flash 30 | [`omni2_flash30_lite.safetensors`](https://huggingface.co/stdstu123/LynnReal-Omni-2-Flash-30-ComfyUI/resolve/main/diffusion_models/omni2_flash30_lite.safetensors?download=true) | 23.78 GiB |
 
 SHA-256 · 权重校验值　[Base 8](release/BASE8_SHA256SUMS) · [Flash](release/FLASH_SHA256SUMS)
 
@@ -24,13 +24,13 @@ Save the files under `ComfyUI/models/`. 已有同名文件可直接复用。
 
 | Destination · 保存位置 | Download · 下载 |
 |---|---|
-| `text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors` | [Qwen3-VL NVFP4](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors)（HF ❤2,820、下载 33,470,645，最近更新 27 天前） |
-| `vae/lynnreal_omni_light_vae_fp16.safetensors` | [Light VAE · 26 layers](https://huggingface.co/stdstu123/LynnReal-Onmi-beta-0.1/resolve/main/comfyui/models/vae/lynnreal_omni_light_vae_fp16.safetensors)（HF ❤35、下载 261，最近更新 81 天前） |
-| `vae/minimax_h3_audio_vae_fp32.safetensors` | [Stereo · 音频 VAE](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_audio_vae_fp32.safetensors)（HF ❤2,820、下载 33,470,645，最近更新 27 天前） |
+| `text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors` | [Qwen3-VL NVFP4](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors) |
+| `vae/lynnreal_omni_light_vae_fp16.safetensors` | [Light VAE · 26 layers](https://huggingface.co/stdstu123/LynnReal-Onmi-beta-0.1/resolve/main/comfyui/models/vae/lynnreal_omni_light_vae_fp16.safetensors) |
+| `vae/minimax_h3_audio_vae_fp32.safetensors` | [Stereo · 音频 VAE](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_audio_vae_fp32.safetensors) |
 
 ## Flash · Optional conversion · 可选的原始权重转换
 
-Use the [Flash 3 source](https://huggingface.co/stdstu123/Lynnreal-Omni-2-flash-3-step-distil)（HF ❤1、下载 86，最近更新 4 天前） or [Flash 30 source](https://huggingface.co/stdstu123/Lynnreal-Omni-2-flash)（HF ❤1、下载 80，最近更新 4 天前）. Only the matching `transformer/` folder is required. Keep its parent directory name. Run the following from your ComfyUI directory using its Python environment and a CUDA GPU. The converter temporarily stores one full model in the output directory.
+Use the [Flash 3 source](https://huggingface.co/stdstu123/Lynnreal-Omni-2-flash-3-step-distil) or [Flash 30 source](https://huggingface.co/stdstu123/Lynnreal-Omni-2-flash). Only the matching `transformer/` folder is required. Keep its parent directory name. Run the following from your ComfyUI directory using its Python environment and a CUDA GPU. The converter temporarily stores one full model in the output directory.
 
 按版本下载对应的 `transformer/` 子目录，保留上级目录名。在 ComfyUI 根目录用其 Python 和 CUDA 显卡运行。转换时在输出目录临时保存一份完整模型。
 
@@ -52,8 +52,6 @@ The converter precomputes the exact AdaLN rows for the supported schedules and i
 
 转换器按采样时间步计算含低秩分支的 AdaLN，逐行去重。视频与音频时间偏移分别保留 12 和 3。
 
-*HF statistics snapshot · 数据快照 2026-12-13 14:56（Asia/Shanghai）*
-
 <a id="base-8-1080p"></a>
 
 ## Base 8 and Flash · 1080p
@@ -70,7 +68,7 @@ python custom_nodes/ComfyUI-LynnReal-Omni2-Native/enhancements.py --models model
 python custom_nodes/ComfyUI-LynnReal-Omni2-Native/enhancements.py --models models --variant base8 --download second
 ```
 
-[1080p 精修与二采权重 · Weights and racing comparison](https://huggingface.co/stdstu123/LynnReal-Omni-2-1080p-Refiner)（当时 HF ❤0、下载 0，最近更新 0 分钟前，2026-12-14 15:18 UTC+8 快照）
+[1080p 精修与二采权重 · Weights and racing comparison](https://huggingface.co/stdstu123/LynnReal-Omni-2-1080p-Refiner)
 
 | Stage / 阶段 | File | Size |
 |---|---|---:|
