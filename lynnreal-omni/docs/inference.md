@@ -48,7 +48,9 @@ bash script/sample/standard/bf16/white_with_image.sh \
 
 ### 连续生成
 
-每个窗口运行一遍所选模型的去噪调度。下一窗在每一步沿用上一窗重叠区的 latent 状态，所有窗口共享同一条种子噪声时间轴。采样完成后，原生 VAE 对整条时间轴解码并写出 MP4。T2V、单图 TI2V 和 mixed 同时接续立体声音频，Pose 与白模连续入口输出静音视频。
+默认的 `auto` 模式会为 Base 八步的单提示词 T2V 和仅带一个 `aligned-video` 的 Pose 选择 `latent` 模式，要求帧数为 120 的整数倍。也可显式指定 `--stream-mode latent`。首窗预测 37 个视频 latent，常规续窗新增 35 个，末窗按编码器网格补齐后裁到目标长度。DiT 使用开头两个和最近两个原始生成 latent，不额外编码首尾图片，姿态参考不提前。每声道延续 65 个音频 latent。参见[一分钟示例](../examples/streaming/)。
+
+其他任务或自定义分窗可使用 `--stream-mode overlap`。该模式每个窗口运行一遍所选模型的去噪调度。下一窗在每一步沿用上一窗重叠区的 latent 状态，所有窗口共享同一条种子噪声时间轴。采样完成后，原生 VAE 对整条时间轴解码并写出 MP4。T2V、单图 TI2V 和 mixed 同时接续立体声音频，Pose 与白模连续入口输出静音视频。
 
 ```bash
 bash script/sample/stream.sh --task t2v \

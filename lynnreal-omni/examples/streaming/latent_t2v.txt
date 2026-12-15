@@ -1,0 +1,8 @@
+integrated_multimodal_description:
+[Shot 1] A close first-person shot of a tabby cat resting in a patch of warm sunlight. The right hand gently strokes the cat's back while the left hand holds a small toy nearby. The cat leans into the touch. Keep the camera steady and the background softly out of focus. Quiet room tone, gentle purring, and the soft rustle of fur. Keep the scene visually continuous throughout the take. Preserve the geometry, textures and colors of stationary surfaces as they leave and re-enter view. Keep exposure, lighting and white balance stable unless the action or a specified light change motivates a shift. Allow natural motion, parallax, reflections and contact shadows without sudden changes in the surrounding scene.
+
+overall_soundscape:
+Follow the scene's specified dialogue and sounds.
+
+non_diegetic_music:
+Follow the scene's music direction, if specified.

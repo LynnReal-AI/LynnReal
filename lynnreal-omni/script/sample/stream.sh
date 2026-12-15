@@ -3,4 +3,4 @@ set -euo pipefail
 script="$(cd -P -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 exec bash "$script/run.sh" \
   --weights Lynnreal-Omni-2-8-step-distil-lora \
-  --stream-mode overlap "$@"
+  --stream-mode auto "$@"

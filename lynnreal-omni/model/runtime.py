@@ -151,10 +151,15 @@ class NativeTrajectory:
                 raise RuntimeError(
                     f"clean_condition rows {condition.shape[0]} != layout condition rows {self.num_condition_video_rows}"
                 )
-            condition_noise = torch.randn(condition.shape, generator=generator, device="cpu", dtype=torch.float32).to(
+            # Extra clean sink rows never need noise. Preserve the original one-sink
+            # RNG stream for the Pose reference, target video and stereo audio.
+            extra = entry.get("extra_clean_sink_rows", 0)
+            condition_noise = torch.randn(condition[extra:].shape, generator=generator, device="cpu", dtype=torch.float32).to(
                 self.device
             )
-            condition_rows = scale_noise(condition, MINIMAX_H3_KEYFRAME_NOISE_AUG, condition_noise)
+            condition_rows = scale_noise(condition[extra:], MINIMAX_H3_KEYFRAME_NOISE_AUG, condition_noise)
+            if extra:
+                condition_rows = torch.cat((condition[:extra], condition_rows))
         else:
             condition_rows = None
         target_video = torch.randn(

@@ -217,6 +217,8 @@ def resident_blocks(args, recipe, device):
         return args.resident_blocks
     roomy = torch.cuda.get_device_properties(device).total_memory >= 120 * 2**30
     if recipe["backend"] == "standard":
+        if getattr(args, "stream_mode", None) == "latent" and roomy:
+            return 44 if args.case == "t2v" else 32
         if getattr(args, "stream_mode", None) == "v2v" and roomy:
             return 44 if args.case == "t2v" else 34
         return (38 if roomy else 12) if args.case == "mixed" else (50 if roomy else 24)
@@ -271,7 +273,7 @@ def sample(args):
             effective.write_text(args.prompt_text + "\n")
             prompt_record["effective_prompt"] = effective.name
     stream_mode = getattr(args, "stream_mode", None)
-    if getattr(args, "pose_window_frames", None) is not None or stream_mode == "v2v":
+    if getattr(args, "pose_window_frames", None) is not None or stream_mode in {"v2v", "latent"}:
         record = dict(model=package.name,package=str(package),base=str(base),task=args.case,
                       adapter=str(adapter) if adapter else None,adapter_rank=rank if adapter else None,
                       forwards=recipe["steps"],second_pass_steps=0,video_shift=recipe["video_shift"],
@@ -285,11 +287,13 @@ def sample(args):
             return load_model(base,recipe,None if configure else adapter,loaded_rank,device,
                               resident_blocks(args,recipe,device),configure=configure)
 
-        if stream_mode == "v2v":
-            from v2v_stream import sample_v2v
-
+        if stream_mode in {"v2v", "latent"}:
             if recipe["backend"] != "standard" or recipe["steps"] != 8:
                 raise ValueError("V2V streaming uses the standard Omni 2 eight-step distillation bundle")
+            if stream_mode == "latent":
+                from latent_stream import sample_latent
+                return sample_latent(args, base, device, record, load)
+            from v2v_stream import sample_v2v
             return sample_v2v(args,base,device,record,load)
 
         from continuous_pose import sample_continuous
@@ -426,8 +430,9 @@ def main():
                         type=int, metavar="FRAMES", help="Reuse this overlap at every denoising step, default 34")
     parser.add_argument("--stream-prompts", type=Path, metavar="JSON",
                         help="Use one caption per window from a JSON list")
-    parser.add_argument("--stream-mode", choices=("overlap", "v2v"),
-                        help="Use sliding overlap or five-second V2V continuation")
+    parser.add_argument("--stream-mode", choices=("auto", "latent", "overlap", "v2v"),
+                        help="Auto selects raw latent continuation for Base 8 T2V and guide-only pose "
+                             "and sliding overlap for other inputs")
     parser.add_argument("--stream-audio-overlap", type=int, metavar="LATENTS",
                         help="Audio history per stereo channel in V2V mode (default 20, 0.5 s)")
     parser.add_argument("--stream-history-noise", type=float, metavar="FRACTION",
@@ -464,15 +469,33 @@ def main():
         parser.error("--output requires an MP4 path")
     if args.seed is not None and not 0 <= args.seed < 2**63:
         parser.error("--seed must be in [0, 2^63)")
+    if args.stream_mode == "auto":
+        plain = (args.case == "t2v" and not args.ref) or (
+            args.case in {"hand-pose", "body-pose"} and len(args.ref) == 1
+            and args.ref[0].startswith("aligned-video:")
+        )
+        use_latents = (
+            plain and args.weights.name == ADAPTER_NAME and args.prompt_file and not args.prepare_only
+            and not args.stream_prompts and not args.pose_lead_frames and not args.pose_start_delay_frames
+            and args.pose_window_frames is None and args.pose_overlap_frames is None
+            and (args.frames is None or args.frames % 120 == 0)
+        )
+        args.stream_mode = "latent" if use_latents else "overlap"
     if args.stream_mode == "overlap" and args.pose_window_frames is None:
         args.pose_window_frames = 136
-    if args.stream_mode == "v2v":
+    if args.stream_mode in {"v2v", "latent"}:
         from v2v_stream import AUDIO_LATENTS, CHUNK_FRAMES, V2V_TASKS
 
         if (args.case not in V2V_TASKS or not args.prompt_file or args.prepared_input or args.upscale
                 or args.pose_window_frames is not None or args.pose_overlap_frames is not None
                 or args.stream_prompts or args.pose_start_delay_frames or args.prepare_only):
             parser.error("V2V streaming takes one prompt and supports T2V and aligned body/hand pose")
+        if args.stream_mode == "latent":
+            if args.pose_lead_frames or args.stream_history_noise not in (None, 0) or args.stream_audio_overlap not in (None, 65):
+                parser.error("Latent streaming uses aligned pose, clean history and 65 audio latents per channel")
+            args.stream_audio_overlap = 65
+            if args.frames is None:
+                args.frames = CHUNK_FRAMES
         args.frames = 2 * CHUNK_FRAMES if args.frames is None else args.frames
         if args.frames < CHUNK_FRAMES or args.frames % CHUNK_FRAMES:
             parser.error(f"V2V --frames must be a positive multiple of {CHUNK_FRAMES}")

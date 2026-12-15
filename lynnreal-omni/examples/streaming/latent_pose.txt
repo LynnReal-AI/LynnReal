@@ -1,0 +1,18 @@
+core_instruction:
+[reference generation] Follow the precise hand positions, motion and yarn contact shown in <Video 1> on the same timeline. Render two realistic human hands with dark cuffs braiding red yarn on a smooth matte golden yellow tabletop under soft diffused daylight. A clear low-ISO overhead product video with realistic skin and sharply resolved red threads.
+
+summary:
+[reference generation] One continuous 60-second first-person shot of both hands braiding and separating yarn at a tabletop.
+
+retention_analysis:
+<Subject 1> (throughout [Shot 1]): fully_preserved - Both hands, their proportions, the sleeves, yarn and table retain a consistent photographic appearance.
+<Video 1> (throughout [Shot 1]): fully_preserved - Follow the timing and direction of both wrists, finger articulations, hand contacts and visible yarn movement.
+
+detailed_description:
+[Shot 1] (00:00.000–01:00.000) A locked first-person camera looks down at the work area from a steady height. Both wrists and the working fingertips remain visible as the hands braid and separate the strands. At each instant, match the pose guide's direction, range, contact, and speed. The plain seamless tabletop fills the frame around the hands. Soft shadows move under the fingers. The yarn responds to the pull and release of the fingers and settles against the table. No dialogue. The background stays perfectly still throughout the entire take. The tabletop retains exactly the same matte golden-yellow hue, saturation, brightness and texture as in the opening frame. Soft daylight remains constant, with fixed exposure and white balance. Only the hands, yarn and their local contact shadows move. Each area revealed by a moving hand returns to its original color.
+
+overall_soundscape:
+Quiet continuous room tone. Soft realistic sounds of yarn sliding through fingers and occasionally brushing the tabletop, synchronized to the visible contact. The ambience and recording gain stay consistent as the hands move.
+
+non_diegetic_music:
+N/A
