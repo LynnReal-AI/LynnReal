@@ -1,0 +1,1121 @@
+diff --git a/src/diffusers/models/activations.py b/src/diffusers/models/activations.py
+--- a/src/diffusers/models/activations.py
++++ b/src/diffusers/models/activations.py
+@@ -142,6 +142,9 @@
+ 
+     def forward(self, hidden_states):
+         hidden_states = self.proj(hidden_states)
++        pointwise = getattr(self, "_h3_pointwise_kernel", None)
++        if pointwise is not None:
++            return pointwise("swiglu", hidden_states)
+         hidden_states, gate = hidden_states.chunk(2, dim=-1)
+         return hidden_states * self.activation(gate)
+ 
+diff --git a/src/diffusers/models/autoencoders/autoencoder_kl_minimax_h3.py b/src/diffusers/models/autoencoders/autoencoder_kl_minimax_h3.py
+--- a/src/diffusers/models/autoencoders/autoencoder_kl_minimax_h3.py
++++ b/src/diffusers/models/autoencoders/autoencoder_kl_minimax_h3.py
+@@ -783,13 +783,25 @@
+             pad_frames = x[:, :, -1:].repeat(1, 1, (-num_frames) % clip_length, 1, 1)
+             x = torch.cat([x, pad_frames], dim=2)
+ 
+-        moments = torch.cat(
+-            [
+-                self._encode_clip(x[:, :, i * clip_length : (i + 1) * clip_length])
+-                for i in range(x.shape[2] // clip_length)
+-            ],
+-            dim=2,
+-        )
++        clips = [
++            x[:, :, i * clip_length : (i + 1) * clip_length]
++            for i in range(x.shape[2] // clip_length)
++        ]
++        clip_batch_size = max(1, int(getattr(self, "_h3_encode_clip_batch_size", 1)))
++        if x.shape[0] != 1 or clip_batch_size == 1 or len(clips) == 1:
++            encoded_clips = [self._encode_clip(clip) for clip in clips]
++        else:
++            # MiniMax-H3's 17-frame clips are encoded independently.  Batch
++            # several on the leading dimension and then restore chronological
++            # order; padding and the final token_drop remain mathematically
++            # identical. This turns long native-duration videos from a
++            # serial list of tiny VAE launches into a few well-filled launches.
++            encoded_clips = []
++            for start in range(0, len(clips), clip_batch_size):
++                group = clips[start : start + clip_batch_size]
++                encoded = self._encode_clip(torch.cat(group, dim=0))
++                encoded_clips.extend(encoded[offset : offset + 1] for offset in range(len(group)))
++        moments = torch.cat(encoded_clips, dim=2)
+         if self.config.token_drop > 0:
+             moments = moments[:, :, : -self.config.token_drop]
+         return moments
+diff --git a/src/diffusers/models/transformers/transformer_minimax_h3.py b/src/diffusers/models/transformers/transformer_minimax_h3.py
+--- a/src/diffusers/models/transformers/transformer_minimax_h3.py
++++ b/src/diffusers/models/transformers/transformer_minimax_h3.py
+@@ -17,6 +17,7 @@
+ 
+ import torch
+ import torch.nn as nn
++from torch.utils.checkpoint import checkpoint as checkpoint_function
+ 
+ from ...configuration_utils import ConfigMixin, register_to_config
+ from ...loaders import PeftAdapterMixin
+@@ -62,8 +63,14 @@
+     hidden_states_rotary = hidden_states[..., :rotary_dim]
+     hidden_states_pass = hidden_states[..., rotary_dim:]
+ 
+-    cos = cos.to(hidden_states.dtype)[None, :, None, :]
+-    sin = sin.to(hidden_states.dtype)[None, :, None, :]
++    cos = cos.to(hidden_states.dtype)
++    sin = sin.to(hidden_states.dtype)
++    if cos.ndim == 2:
++        cos, sin = cos[None, :, None, :], sin[None, :, None, :]
++    elif cos.ndim == 3:
++        cos, sin = cos[:, :, None, :], sin[:, :, None, :]
++    else:
++        raise ValueError(f"rotary cos/sin must be 2D or 3D, got {cos.ndim}D")
+     x1, x2 = hidden_states_rotary.chunk(2, dim=-1)
+     hidden_states_rotated = torch.cat((-x2, x1), dim=-1)
+     hidden_states_rotary = hidden_states_rotary * cos + hidden_states_rotated * sin
+@@ -88,10 +95,10 @@
+         self.register_buffer("inv_freq", inv_freq, persistent=False)
+ 
+     def forward(self, position_ids: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+-        # position_ids: (seq_len, 3) -> cos/sin: (seq_len, 2 * 3 * rope_freq_dim)
++        # position_ids: (..., seq_len, 3) -> cos/sin: (..., seq_len, 2 * 3 * rope_freq_dim)
+         position_ids = position_ids.to(torch.float32)
+-        freqs = position_ids.unsqueeze(-1) * self.inv_freq.view(1, 1, -1)  # (seq_len, 3, rope_freq_dim)
+-        freqs_t, freqs_h, freqs_w = freqs.unbind(dim=1)
++        freqs = position_ids.unsqueeze(-1) * self.inv_freq
++        freqs_t, freqs_h, freqs_w = freqs.unbind(dim=-2)
+         freqs = torch.cat((freqs_t, freqs_h, freqs_w), dim=-1)
+         freqs = torch.cat((freqs, freqs), dim=-1)
+         return freqs.cos(), freqs.sin()
+@@ -147,11 +154,19 @@
+     def forward(self, hidden_states: torch.Tensor, temb: torch.Tensor, timestep_indices: torch.Tensor) -> torch.Tensor:
+         # As in `MiniMaxH3AdaLayerNormModulation`: activate at `temb`'s precision, cast to the projection's dtype after.
+         shift, scale = self.linear(nn.functional.silu(temb).to(self.linear.weight.dtype)).chunk(2, dim=-1)
++        if torch.is_grad_enabled() and getattr(self, "_training_adaln_lookup", "index_select") == "embedding":
++            # The output AdaLN has the same repeated-row BF16 reduction as
++            # each block: fixing only the block tables leaves this final
++            # projection accumulating hundreds of thousands of BF16 terms.
++            selected_shift = nn.functional.embedding(timestep_indices, shift)
++            selected_scale = nn.functional.embedding(timestep_indices, scale)
++        else:
++            flat_indices = timestep_indices.reshape(-1)
++            selected_shift = shift.index_select(0, flat_indices).view(*timestep_indices.shape, -1)
++            selected_scale = scale.index_select(0, flat_indices).view(*timestep_indices.shape, -1)
+         # The modulation itself stays at the block stack's precision; `forward` casts to the output heads' dtype.
+         hidden_states = self.norm(hidden_states)
+-        return hidden_states * (1.0 + scale.index_select(0, timestep_indices)) + shift.index_select(
+-            0, timestep_indices
+-        )
++        return hidden_states * (1.0 + selected_scale) + selected_shift
+ 
+ 
+ class MiniMaxH3AttnProcessor:
+@@ -270,8 +285,10 @@
+         self.norm2 = nn.RMSNorm(hidden_size, eps=norm_eps)
+         self.ff = FeedForward(hidden_size, inner_dim=ffn_dim, activation_fn="swiglu", bias=False)
+ 
+-    def forward(self, hidden_states: torch.Tensor) -> torch.Tensor:
+-        hidden_states = hidden_states + self.attn(self.norm1(hidden_states))
++    def forward(
++        self, hidden_states: torch.Tensor, attention_mask: torch.Tensor | None = None
++    ) -> torch.Tensor:
++        hidden_states = hidden_states + self.attn(self.norm1(hidden_states), attention_mask=attention_mask)
+         hidden_states = hidden_states + self.ff(self.norm2(hidden_states))
+         return hidden_states
+ 
+@@ -305,12 +322,14 @@
+         self.final_norm = nn.RMSNorm(hidden_size, eps=final_norm_eps)
+         self.gradient_checkpointing = False
+ 
+-    def forward(self, hidden_states: torch.Tensor) -> torch.Tensor:
++    def forward(
++        self, hidden_states: torch.Tensor, attention_mask: torch.Tensor | None = None
++    ) -> torch.Tensor:
+         for block in self.refiner_blocks:
+             if torch.is_grad_enabled() and self.gradient_checkpointing:
+-                hidden_states = self._gradient_checkpointing_func(block, hidden_states)
++                hidden_states = self._gradient_checkpointing_func(block, hidden_states, attention_mask)
+             else:
+-                hidden_states = block(hidden_states)
++                hidden_states = block(hidden_states, attention_mask)
+         return self.final_norm(hidden_states)
+ 
+ 
+@@ -341,6 +360,68 @@
+         self.norm2 = nn.RMSNorm(hidden_size, eps=norm_eps)
+         self.ff = FeedForward(hidden_size, inner_dim=ffn_dim, activation_fn="swiglu", bias=False)
+         self.adaln_proj = MiniMaxH3AdaLayerNormModulation(time_embed_dim=time_embed_dim, hidden_size=hidden_size)
++        self._training_ff_chunk_size = 0
++        self._training_ff_chunk_threshold = 0
++        self._training_ff_checkpoint = False
++
++    def set_training_feed_forward_chunking(self, chunk_size: int, threshold: int) -> None:
++        """Bound training FFN temporaries without changing packed attention.
++
++        H3's FFN is position-wise, so splitting only the sequence dimension is
++        mathematically equivalent to evaluating every packed token at once.
++        Chunking is deliberately training-only: released inference keeps its
++        original kernels and latency.
++        """
++        if chunk_size < 1 or threshold < chunk_size:
++            raise ValueError("training FF chunk threshold must be at least one positive chunk")
++        self._training_ff_chunk_size = int(chunk_size)
++        self._training_ff_chunk_threshold = int(threshold)
++
++    def _select_adaln(self, table, adaln_indices):
++        if torch.is_grad_enabled() and getattr(self, "_training_adaln_lookup", "index_select") == "embedding":
++            # Native embedding accumulates repeated row gradients in FP32.
++            return nn.functional.embedding(adaln_indices, table)
++        return table.index_select(0, adaln_indices.reshape(-1)).view(*adaln_indices.shape, -1)
++
++    def _attention_residual(
++        self, hidden_states, shift_msa, scale_msa, gate_msa, adaln_indices,
++        rotary_emb, attention_mask, native_residual=False,
++    ):
++        # Explicit tensor arguments also bind the small modulation tables
++        # correctly during checkpoint recomputation (no mutated closure).
++        defer_gates = getattr(self, "_training_defer_adaln_gates", True)
++        shift_msa, scale_msa = (self._select_adaln(table, adaln_indices) for table in (shift_msa, scale_msa))
++        if not defer_gates:
++            gate_msa = self._select_adaln(gate_msa, adaln_indices)
++
++        residual = hidden_states
++        norm_hidden_states = self.norm1(hidden_states)
++        # Explicit per-instance opt-in only. The default/released expressions
++        # below remain unchanged; no model parameters or cache layout change.
++        pointwise = getattr(self, "_h3_pointwise_kernel", None)
++        if pointwise is None:
++            norm_hidden_states = norm_hidden_states * (1.0 + scale_msa) + shift_msa
++        else:
++            norm_hidden_states = pointwise("modulate", norm_hidden_states, scale_msa, shift_msa)
++        # These Python references are not used again. Autograd retains its
++        # own required inputs; CFG's no-grad branch needs no such retention.
++        del shift_msa, scale_msa
++        attn_output = self.attn(norm_hidden_states, rotary_emb, attention_mask)
++        if defer_gates:
++            gate_msa = self._select_adaln(gate_msa, adaln_indices)
++        # Native mul lets checkpoint early-stop BEFORE allocating the
++        # final full-sequence product; custom fused Function saves later.
++        if pointwise is None or native_residual:
++            hidden_states = residual + gate_msa * attn_output
++        else:
++            hidden_states = pointwise("gated_residual", residual, gate_msa, attn_output)
++        return hidden_states
++
++    def _mlp_residual_chunk(self, hidden, indices, shift, scale, gate):
++        normalized = self.norm2(hidden)
++        normalized = normalized * (1.0 + self._select_adaln(scale, indices)) + self._select_adaln(shift, indices)
++        output = self.ff(normalized).to(normalized.dtype)
++        return hidden + self._select_adaln(gate, indices) * output
+ 
+     def forward(
+         self,
+@@ -349,24 +430,94 @@
+         adaln_indices: torch.Tensor,
+         rotary_emb: tuple[torch.Tensor, torch.Tensor],
+         attention_mask: torch.Tensor | None = None,
++        adaln_table: torch.Tensor | None = None,
+     ) -> torch.Tensor:
+-        shift_msa, scale_msa, gate_msa, shift_mlp, scale_mlp, gate_mlp = self.adaln_proj(temb)
++        if adaln_table is None:
++            shift_msa, scale_msa, gate_msa, shift_mlp, scale_mlp, gate_mlp = self.adaln_proj(temb)
++        else:
++            shift_msa, scale_msa, gate_msa, shift_mlp, scale_mlp, gate_mlp = adaln_table.chunk(6, dim=-1)
++
++        attention_args = (hidden_states, shift_msa, scale_msa, gate_msa,
++                          adaln_indices, rotary_emb, attention_mask)
++        if torch.is_grad_enabled() and getattr(self, "_training_attention_checkpoint", False):
++            # At 419k rows, whole-block recomputation kept ~34GiB of Q/K/V,
++            # rotated Q/K and attention output through MLP backward. An
++            # ordinary checkpoint around this whole sublayer releases
++            # these internals until ATTENTION backward actually needs them.
++            # No parameter wrapping, custom backward, offload or truncation.
++            hidden_states = torch.utils.checkpoint.checkpoint(
++                self._attention_residual, *attention_args, True,
++                use_reentrant=False, preserve_rng_state=False,
++            )
++        else:
++            hidden_states = self._attention_residual(*attention_args)
++        del attention_args, shift_msa, scale_msa, gate_msa
+ 
+         residual = hidden_states
+-        norm_hidden_states = self.norm1(hidden_states)
+-        norm_hidden_states = norm_hidden_states * (
+-            1.0 + scale_msa.index_select(0, adaln_indices)
+-        ) + shift_msa.index_select(0, adaln_indices)
+-        attn_output = self.attn(norm_hidden_states, rotary_emb, attention_mask)
+-        hidden_states = residual + gate_msa.index_select(0, adaln_indices) * attn_output
+-
+-        residual = hidden_states
++        defer_gates = getattr(self, "_training_defer_adaln_gates", True)
++        pointwise = getattr(self, "_h3_pointwise_kernel", None)
++        if (self.training and pointwise is None and getattr(self, "_training_chunk_mlp_residual", False)
++                and hidden_states.shape[1] > self._training_ff_chunk_threshold):
++            size = self._training_ff_chunk_size
++            # Packed H3 uses [tokens]; the batched path uses [batch, tokens].
++            if adaln_indices.shape[-1] != hidden_states.shape[1]:
++                raise ValueError("H3 AdaLN indices must align with the token axis")
++            pieces = zip(hidden_states.split(size, dim=1), adaln_indices.split(size, dim=-1))
++            outputs = []
++            for hidden, indices in pieces:
++                if torch.is_grad_enabled() and self._training_ff_checkpoint:
++                    output = torch.utils.checkpoint.checkpoint(
++                        self._mlp_residual_chunk, hidden, indices, shift_mlp, scale_mlp, gate_mlp,
++                        use_reentrant=False, preserve_rng_state=False,
++                    )
++                else:
++                    output = self._mlp_residual_chunk(hidden, indices, shift_mlp, scale_mlp, gate_mlp)
++                outputs.append(output)
++            return torch.cat(outputs, dim=1)
++        shift_mlp, scale_mlp = (self._select_adaln(table, adaln_indices) for table in (shift_mlp, scale_mlp))
++        if not defer_gates:
++            gate_mlp = self._select_adaln(gate_mlp, adaln_indices)
+         norm_hidden_states = self.norm2(hidden_states)
+-        norm_hidden_states = norm_hidden_states * (
+-            1.0 + scale_mlp.index_select(0, adaln_indices)
+-        ) + shift_mlp.index_select(0, adaln_indices)
+-        ff_output = self.ff(norm_hidden_states)
+-        hidden_states = residual + gate_mlp.index_select(0, adaln_indices) * ff_output
++        if pointwise is None:
++            norm_hidden_states = norm_hidden_states * (1.0 + scale_mlp) + shift_mlp
++        else:
++            norm_hidden_states = pointwise("modulate", norm_hidden_states, scale_mlp, shift_mlp)
++        del shift_mlp, scale_mlp
++        ff_has_grad = torch.is_grad_enabled()
++        chunk_checkpoint_forward = self.training and getattr(self, "_training_ff_chunk_checkpoint_forward", False)
++        if (
++            (ff_has_grad or chunk_checkpoint_forward)
++            and self._training_ff_chunk_size
++            and norm_hidden_states.shape[1] > self._training_ff_chunk_threshold
++        ):
++            # Position-wise FFN with ordinary non-reentrant checkpointing.
++            # Legacy indexed writes remain the default. The opt-in split/cat
++            # assembly removes repeated full-sequence SliceBackward and
++            # CopySlices buffers; 277k-token GPU parity/memory tests cover it.
++            from h3_chunked_ffn import chunked_ffn
++            ff_output = chunked_ffn(
++                self.ff, norm_hidden_states, self._training_ff_chunk_size,
++                self._training_ff_checkpoint and ff_has_grad,
++                assembly=getattr(self, "_training_ff_assembly", "legacy") if ff_has_grad else "legacy",
++            )
++        else:
++            ff_output = self.ff(norm_hidden_states)
++        if defer_gates:
++            gate_mlp = self._select_adaln(gate_mlp, adaln_indices)
++        # The custom fused Function packs saved tensors only AFTER its
++        # forward kernel has allocated the final output. During ordinary
++        # checkpoint recomputation this allocates a needless full buffer
++        # before early-stop (4.20GiB at419041x5376). Native mul saves its
++        # inputs BEFORE executing, allowing checkpoint early-stop without
++        # allocating that product/output. Keep attention/modulation fusion
++        # and the whole no-grad sampling path unchanged. No new backward.
++        native_mlp_residual = torch.is_grad_enabled() and getattr(
++            self, "_training_native_mlp_residual", True
++        )
++        if pointwise is None or native_mlp_residual:
++            hidden_states = residual + gate_mlp * ff_output
++        else:
++            hidden_states = pointwise("gated_residual", residual, gate_mlp, ff_output)
+ 
+         return hidden_states
+ 
+@@ -525,6 +676,10 @@
+         self.audio_proj_out = nn.Linear(hidden_size, audio_in_channels, bias=True)
+ 
+         self.gradient_checkpointing = False
++        # 1 checkpoints every transformer block (the upstream default). Larger
++        # values skip checkpointing every Nth block and trade HBM for less
++        # recompute (for example, 4 checkpoints 75% of the blocks).
++        self.gradient_checkpointing_interval = 1
+ 
+     @apply_lora_scale("attention_kwargs")
+     def forward(
+@@ -579,14 +734,20 @@
+                 `video_indices` and `audio_indices`.
+         """
+         # `attention_kwargs` is consumed by the `@apply_lora_scale` decorator on this method.
+-        if position_ids.ndim != 2 or position_ids.shape[-1] != 3:
+-            raise ValueError(f"`position_ids` must be a `(seq_len, 3)` tensor, got {list(position_ids.shape)}.")
+-        sequence_length = position_ids.shape[0]
+-        if token_tags.shape != (sequence_length,) or timestep_indices.shape != (sequence_length,):
++        if position_ids.ndim not in (2, 3) or position_ids.shape[-1] != 3:
+             raise ValueError(
+-                "`token_tags` and `timestep_indices` must both be `(seq_len,)` tensors matching `position_ids`, got "
+-                f"{list(token_tags.shape)} and {list(timestep_indices.shape)} for seq_len={sequence_length}."
++                "`position_ids` must be `(seq_len, 3)` or `(batch, seq_len, 3)`, "
++                f"got {list(position_ids.shape)}."
+             )
++        sequence_length = position_ids.shape[-2]
++        layout_shape = position_ids.shape[:-1]
++        if token_tags.shape != layout_shape or timestep_indices.shape != layout_shape:
++            raise ValueError(
++                "`token_tags` and `timestep_indices` must match the leading dimensions of `position_ids`, got "
++                f"{list(token_tags.shape)}, {list(timestep_indices.shape)}, and {list(position_ids.shape)}."
++            )
++        if position_ids.ndim == 3 and position_ids.shape[0] != encoder_hidden_states.shape[0]:
++            raise ValueError("batched H3 layout does not match the model batch size")
+ 
+         rotary_emb = self.rope(position_ids)
+ 
+@@ -594,10 +755,27 @@
+         # mixed-precision (the two patch projections are float32 while `context_embedder` and the block stack are
+         # bfloat16 — see `_keep_in_fp32_modules`), so every input is aligned with its projection's parameter dtype,
+         # mirroring the reference's explicit casts. The text stream sets the dtype of the packed sequence.
+-        video_embeds = self.proj_in(hidden_states.to(self.proj_in.weight.dtype))
+-        audio_embeds = self.audio_proj_in(audio_hidden_states.to(self.audio_proj_in.weight.dtype))
++        # The trainer uses standard BF16 autocast over the whole DiT while
++        # keeping FP32 master parameters.  CUDA autocast would otherwise cast
++        # these two Linear calls back to BF16 even though H3 deliberately
++        # stores the projections in FP32.  Keep the checkpoint's explicit
++        # precision islands intact; the results are cast to the BF16 residual
++        # stream below exactly as in released inference.
++        with torch.autocast(device_type=hidden_states.device.type, enabled=False):
++            video_embeds = self.proj_in(hidden_states.to(self.proj_in.weight.dtype))
++            audio_embeds = self.audio_proj_in(audio_hidden_states.to(self.audio_proj_in.weight.dtype))
+         text_embeds = self.context_embedder(encoder_hidden_states.to(self.context_embedder.weight.dtype))
+-        text_embeds = self.token_refiner(text_embeds)
++        text_attention_mask = None
++        if token_tags.ndim == 2:
++            text_is_pad = token_tags.index_select(1, text_indices) < 0
++            if bool(text_is_pad.any()):
++                # Live queries only need padding *keys* masked.  Padding-query
++                # values are discarded below and can never flow back into a
++                # live row because every later layer applies the same key
++                # mask.  This is therefore identical on all used text rows,
++                # while avoiding a B x T x T materialized mask.
++                text_attention_mask = (~text_is_pad)[:, None, None, :]
++        text_embeds = self.token_refiner(text_embeds, text_attention_mask)
+ 
+         hidden_states = text_embeds.new_zeros((text_embeds.shape[0], sequence_length, text_embeds.shape[-1]))
+         hidden_states = hidden_states.index_copy(1, text_indices, text_embeds)
+@@ -607,37 +785,585 @@
+         # 2. One timestep embedding per distinct noise level. `temb` is shared by all AdaLN projections, which are
+         # bfloat16 in the checkpoint while `time_embedder` is float32, so it stays at the time embedder's precision:
+         # each AdaLN module applies its own activation to it and casts to its projection's dtype afterwards.
+-        temb = self.time_proj(timestep)
+-        temb = self.time_embedder(temb.to(self.time_embedder.linear_1.weight.dtype))
++        with torch.autocast(device_type=timestep.device.type, enabled=False):
++            temb = self.time_proj(timestep.float())
++            temb = self.time_embedder(temb.to(self.time_embedder.linear_1.weight.dtype))
++        fused_adaln = getattr(self, "h3_fused_adaln_projection", None)
++        fused_adaln_tables = None
++        if fused_adaln is not None:
++            # All retained blocks consume the same activated timestep vector.
++            # Project them in one FP8 GEMM; this is recomputed independently
++            # for every denoising forward and therefore is not a step cache.
++            fused_adaln_tables = fused_adaln(
++                nn.functional.silu(temb).to(fused_adaln.weight.dtype)
++            )
+ 
+         # 3. Row -> AdaLN table row. `clamp(min=0)` mirrors the reference, where padding rows carry the tag `-1`; the
+         # clamp keeps the `-1` from indexing backwards (padding rows never reach the outputs, which are selected by
+         # `video_indices` / `audio_indices`).
+         adaln_indices = timestep_indices * MINIMAX_H3_MODALITY_NUM + token_tags.clamp(min=0)
+ 
+-        # 4. Padding rows (tag `-1`) must not exchange attention with live rows: the reference keeps the padding tail
+-        # as a separate attention document (`cu_seqlens = [0, used, S]`). A boolean mask that pairs live rows with live
+-        # rows and padding rows with padding rows reproduces that split exactly. Padless sequences keep `None` so the
+-        # unmasked fast paths (flash & co.) stay available.
++        # 4. Padding rows (tag `-1`) must never contribute as keys to live
++        # rows. Padding-query outputs are discarded and are never attended by
++        # a live query in any later block, so a key-padding mask is exactly
++        # equivalent on every output row that is used. It is also O(B*S), not
++        # O(B*S*S), and lets SDPA select its efficient key-mask path. Padless
++        # sequences keep `None` so flash and other unmasked paths stay open.
+         attention_mask = None
+-        is_pad = token_tags < 0
+-        if bool(is_pad.any()):
+-            attention_mask = is_pad[None, :] == is_pad[:, None]
+-
+-        for block in self.transformer_blocks:
+-            if torch.is_grad_enabled() and self.gradient_checkpointing:
++        # Single-request inference builds an exactly packed sequence and can
++        # opt into this graph-safe fast path.  Training/padded batches retain
++        # the released check below.
++        if not getattr(self, "assume_padless_inference", False):
++            is_pad = token_tags < 0
++            if bool(is_pad.any()):
++                if is_pad.ndim == 1:
++                    attention_mask = (~is_pad)[None, None, :]
++                else:
++                    attention_mask = (~is_pad)[:, None, None, :]
++
++        # Optional deployment/training experiment: keep the released block
++        # stack and every parameter, but execute only the middle blocks on a
++        # spatially sparse set of video rows and, optionally, a uniformly
++        # sparse sets of text-conditioning and audio rows.
++        # The retained rows keep their original 3-D RoPE coordinates;
++        # before the full-resolution tail, the accumulated middle-stack
++        # residual is nearest-grid upsampled to every video row. With the
++        # attribute absent (the released/default path), this branch is inert.
++        token_compression = getattr(self, "h3_token_compression", None)
++        compressed_state = None
++        compression_start = compression_end = -1
++        compression_starts = set()
++        compression_ends = set()
++        if token_compression is not None:
++            compression_start = int(token_compression["full_prefix_blocks"])
++            compression_end = len(self.transformer_blocks) - int(
++                token_compression["full_suffix_blocks"]
++            )
++            if not (0 <= compression_start < compression_end <= len(self.transformer_blocks)):
++                raise ValueError(
++                    "invalid H3 token-compression full-prefix/full-suffix contract: "
++                    f"start={compression_start} end={compression_end} "
++                    f"blocks={len(self.transformer_blocks)}"
++                )
++            refresh_blocks = tuple(
++                sorted(set(int(index) for index in token_compression.get("full_refresh_blocks", ())))
++            )
++            if any(
++                index <= compression_start or index >= compression_end
++                for index in refresh_blocks
++            ):
++                raise ValueError(
++                    "H3 full-resolution refresh blocks must be strictly inside the "
++                    f"compressed middle ({compression_start}, {compression_end}), got "
++                    f"{refresh_blocks}"
++                )
++            if any(
++                right == left + 1
++                for left, right in zip(refresh_blocks, refresh_blocks[1:])
++            ):
++                raise ValueError(f"adjacent H3 refresh blocks are redundant: {refresh_blocks}")
++            compression_starts = {compression_start}
++            compression_ends = {compression_end, *refresh_blocks}
++            compression_starts.update(
++                index + 1 for index in refresh_blocks if index + 1 < compression_end
++            )
++
++        # Opt-in memory experiment: retain per-block checkpointing INSIDE
++        # each group. Merely increasing gradient_checkpointing_interval
++        # skips checkpoints and saves MORE activations, not fewer.
++        # No launcher enables this before an explicit GPU memory/quality
++        # comparison. The ordinary forward and all no-grad sampling are
++        # unchanged when the attribute is absent (the default).
++        nested_group_size = int(getattr(self, "h3_nested_checkpoint_group_size", 1))
++        if nested_group_size < 1:
++            raise ValueError("h3_nested_checkpoint_group_size must be >= 1")
++        if torch.is_grad_enabled() and self.gradient_checkpointing and nested_group_size > 1:
++            if token_compression is not None or fused_adaln_tables is not None:
++                raise RuntimeError("nested checkpointing requires the uncompressed ordinary H3 block path")
++            if int(self.gradient_checkpointing_interval) != 1:
++                raise RuntimeError("nested checkpointing requires EVERY inner block checkpoint, interval=1")
++            from h3_checkpointing import nested_checkpoint_blocks
++
++            hidden_states = nested_checkpoint_blocks(
++                self.transformer_blocks, self._gradient_checkpointing_func, nested_group_size,
++                hidden_states, temb, adaln_indices, rotary_emb, attention_mask,
++                balanced=bool(getattr(self, "h3_nested_checkpoint_balanced", False)),
++                levels=int(getattr(self, "h3_nested_checkpoint_levels", 2)),
++            )
++            block_iterator = ()
++        else:
++            block_iterator = enumerate(self.transformer_blocks)
++
++        for block_index, block in block_iterator:
++            if block_index in compression_starts:
++                if position_ids.ndim != 2 or token_tags.ndim != 1:
++                    raise ValueError(
++                        "H3 token compression currently requires one shared packed layout "
++                        f"(position_ids={list(position_ids.shape)}, token_tags={list(token_tags.shape)})"
++                    )
++                stride = int(token_compression["spatial_stride"])
++                if stride < 2:
++                    raise ValueError(f"H3 token-compression stride must be >=2, got {stride}")
++                text_stride = int(token_compression.get("text_stride", 1))
++                if text_stride < 1:
++                    raise ValueError(
++                        f"H3 token-compression text stride must be >=1, got {text_stride}"
++                    )
++                audio_stride = int(token_compression.get("audio_stride", 1))
++                if audio_stride < 1:
++                    raise ValueError(
++                        f"H3 token-compression audio stride must be >=1, got {audio_stride}"
++                    )
++                explicit_text_positions = token_compression.get("text_keep_positions")
++                if explicit_text_positions is not None:
++                    explicit_text_positions = tuple(
++                        sorted(set(int(index) for index in explicit_text_positions))
++                    )
++                    if not explicit_text_positions:
++                        raise ValueError("H3 explicit text anchors cannot be empty")
++                reduction = str(token_compression.get("reduction", "select"))
++                if reduction not in {"select", "smooth", "mean", "linear", "bypass"}:
++                    raise ValueError(
++                        f"unsupported H3 token-compression reduction {reduction!r}"
++                    )
++                cache_key = (
++                    position_ids.device.type,
++                    position_ids.device.index,
++                    int(position_ids.data_ptr()),
++                    int(token_tags.data_ptr()),
++                    int(position_ids.shape[0]),
++                    stride,
++                    text_stride,
++                    explicit_text_positions,
++                    audio_stride,
++                    reduction,
++                )
++                layout_cache = getattr(self, "_h3_token_compression_layout_cache", None)
++                cached_layout = None if layout_cache is None else layout_cache.get(cache_key)
++                if cached_layout is not None:
++                    keep_indices, inverse, interpolation_indices, interpolation_weights = cached_layout
++                else:
++                    video_mask = token_tags == 0
++                    text_mask = token_tags == 1
++                    audio_mask = token_tags == 2
++                    # H3/reference layouts may offset or fractionally scale RoPE
++                    # coordinates, so arithmetic ``coord % stride`` is not a
++                    # valid grid selector. Subsample the actual sorted coordinate
++                    # alphabet; the original coordinate values themselves remain
++                    # untouched for rotary embedding.
++                    video_positions = position_ids[video_mask]
++                    all_h = torch.unique(video_positions[:, 1], sorted=True)
++                    all_w = torch.unique(video_positions[:, 2], sorted=True)
++                    retained_h = all_h[::stride]
++                    retained_w = all_w[::stride]
++                    # Always retain both spatial boundaries. Without the final
++                    # row/column, nearest upsampling extrapolates a wide border
++                    # cell and produces a resolution-dependent edge artifact.
++                    if retained_h[-1] != all_h[-1]:
++                        retained_h = torch.cat((retained_h, all_h[-1:]))
++                    if retained_w[-1] != all_w[-1]:
++                        retained_w = torch.cat((retained_w, all_w[-1:]))
++                    spatial_keep = torch.isin(position_ids[:, 1], retained_h)
++                    spatial_keep &= torch.isin(position_ids[:, 2], retained_w)
++                    # Text conditioning is fully integrated in the prefix and
++                    # revisited at full resolution in the suffix.  The middle
++                    # stack may merge adjacent prompt rows so a larger number
++                    # of H3 blocks fits the 100-ms budget without deleting
++                    # more parameters.  First/last text rows are hard anchors;
++                    # audio rows remain exact because they are generated
++                    # outputs rather than disposable conditioning rows, so
++                    # audio compression is opt-in and audited independently.
++                    text_keep = text_mask.clone()
++                    if explicit_text_positions is not None:
++                        text_rows = text_mask.nonzero(as_tuple=False).flatten()
++                        if (
++                            explicit_text_positions[0] < 0
++                            or explicit_text_positions[-1] >= text_rows.numel()
++                        ):
++                            raise ValueError(
++                                "H3 explicit text-anchor position is outside the "
++                                f"{text_rows.numel()} packed text rows"
++                            )
++                        text_offsets = torch.tensor(
++                            explicit_text_positions,
++                            device=text_rows.device,
++                            dtype=torch.long,
++                        )
++                        retained_text_rows = text_rows.index_select(0, text_offsets)
++                        text_keep.zero_()
++                        text_keep[retained_text_rows] = True
++                    elif text_stride > 1:
++                        text_rows = text_mask.nonzero(as_tuple=False).flatten()
++                        text_keep.zero_()
++                        if text_rows.numel():
++                            retained_text_rows = text_rows[::text_stride]
++                            if retained_text_rows[-1] != text_rows[-1]:
++                                retained_text_rows = torch.cat(
++                                    (retained_text_rows, text_rows[-1:])
++                                )
++                            text_keep[retained_text_rows] = True
++                    audio_keep = audio_mask.clone()
++                    if audio_stride > 1:
++                        audio_rows = audio_mask.nonzero(as_tuple=False).flatten()
++                        audio_keep.zero_()
++                        if audio_rows.numel():
++                            retained_audio_rows = audio_rows[::audio_stride]
++                            if retained_audio_rows[-1] != audio_rows[-1]:
++                                retained_audio_rows = torch.cat(
++                                    (retained_audio_rows, audio_rows[-1:])
++                                )
++                            audio_keep[retained_audio_rows] = True
++                    keep_mask = (
++                        ((~video_mask) & (~text_mask) & (~audio_mask))
++                        | (video_mask & spatial_keep)
++                        | text_keep
++                        | audio_keep
++                    )
++                    keep_indices = keep_mask.nonzero(as_tuple=False).flatten()
++                    kept_video_indices = (video_mask & keep_mask).nonzero(as_tuple=False).flatten()
++                    if kept_video_indices.numel() == 0:
++                        raise RuntimeError("H3 token compression selected zero video rows")
++
++                    # Exact inverse entries for retained text/audio/video rows and
++                    # nearest (t,h,w) retained-video entries for dropped video rows.
++                    inverse = torch.empty(
++                        position_ids.shape[0], device=position_ids.device, dtype=torch.long
++                    )
++                    inverse[keep_indices] = torch.arange(
++                        keep_indices.numel(), device=position_ids.device
++                    )
++                    retained_offsets = torch.empty_like(inverse)
++                    retained_offsets[keep_indices] = torch.arange(
++                        keep_indices.numel(), device=position_ids.device
++                    )
++                    interpolation_indices = interpolation_weights = None
++                    if reduction in {"linear", "smooth"}:
++                        # Text/audio rows and already-retained video rows are
++                        # exact one-to-one entries. Dropped video rows receive
++                        # four same-time spatial anchors below.
++                        interpolation_indices = torch.zeros(
++                            position_ids.shape[0], 4,
++                            device=position_ids.device, dtype=torch.long,
++                        )
++                        interpolation_weights = torch.zeros(
++                            position_ids.shape[0], 4,
++                            device=position_ids.device, dtype=torch.float32,
++                        )
++                        compact_offsets = torch.arange(
++                            keep_indices.numel(), device=position_ids.device
++                        )
++                        interpolation_indices[keep_indices, 0] = compact_offsets
++                        interpolation_weights[keep_indices, 0] = 1.0
++                    dropped_video_indices = (video_mask & ~keep_mask).nonzero(
++                        as_tuple=False
++                    ).flatten()
++                    if dropped_video_indices.numel():
++                        source = position_ids.index_select(0, dropped_video_indices).float()
++                        target = position_ids.index_select(0, kept_video_indices).float()
++                        nearest_chunks = []
++                        interpolation_index_chunks = []
++                        interpolation_weight_chunks = []
++                        for chunk in source.split(1024):
++                            spatial_distance = torch.cdist(chunk[:, 1:], target[:, 1:])
++                            # Never interpolate across video/reference temporal
++                            # phases. Every time coordinate has retained spatial
++                            # anchors because spatial subsampling does not drop t.
++                            same_time = chunk[:, None, 0] == target[None, :, 0]
++                            spatial_distance.masked_fill_(~same_time, float("inf"))
++                            nearest_chunks.append(spatial_distance.argmin(dim=1))
++                            if reduction in {"linear", "smooth"}:
++                                count = min(4, target.shape[0])
++                                distances, anchors = spatial_distance.topk(
++                                    count, dim=1, largest=False, sorted=True
++                                )
++                                finite = torch.isfinite(distances)
++                                weights = torch.where(
++                                    finite,
++                                    distances.clamp_min(1e-6).reciprocal(),
++                                    torch.zeros_like(distances),
++                                )
++                                weights /= weights.sum(dim=1, keepdim=True).clamp_min(1e-12)
++                                if count < 4:
++                                    anchors = torch.nn.functional.pad(anchors, (0, 4 - count))
++                                    weights = torch.nn.functional.pad(weights, (0, 4 - count))
++                                interpolation_index_chunks.append(
++                                    retained_offsets[
++                                        kept_video_indices.index_select(0, anchors.flatten())
++                                    ].view(-1, 4)
++                                )
++                                interpolation_weight_chunks.append(weights)
++                        nearest = torch.cat(nearest_chunks)
++                        inverse[dropped_video_indices] = retained_offsets[
++                            kept_video_indices.index_select(0, nearest)
++                        ]
++                        if reduction in {"linear", "smooth"}:
++                            interpolation_indices[dropped_video_indices] = torch.cat(
++                                interpolation_index_chunks
++                            )
++                            interpolation_weights[dropped_video_indices] = torch.cat(
++                                interpolation_weight_chunks
++                            )
++                    dropped_text_indices = (text_mask & ~keep_mask).nonzero(
++                        as_tuple=False
++                    ).flatten()
++                    if dropped_text_indices.numel():
++                        kept_text_indices = (text_mask & keep_mask).nonzero(
++                            as_tuple=False
++                        ).flatten()
++                        # Prompt rows are ordered language tokens.  Assign a
++                        # dropped row to its nearest retained row for mean
++                        # aggregation, and linearly reconstruct the middle
++                        # residual from its two surrounding prompt anchors.
++                        distance = (
++                            dropped_text_indices[:, None]
++                            - kept_text_indices[None, :]
++                        ).abs()
++                        nearest = distance.argmin(dim=1)
++                        inverse[dropped_text_indices] = retained_offsets[
++                            kept_text_indices.index_select(0, nearest)
++                        ]
++                        if reduction in {"linear", "smooth"}:
++                            count = min(2, kept_text_indices.numel())
++                            distances, anchors = distance.topk(
++                                count, dim=1, largest=False, sorted=True
++                            )
++                            weights = distances.float().clamp_min(1.0).reciprocal()
++                            exact = distances == 0
++                            if bool(exact.any()):
++                                weights = torch.where(exact, torch.ones_like(weights), weights)
++                                weights = torch.where(
++                                    exact.any(dim=1, keepdim=True),
++                                    exact.to(weights.dtype), weights,
++                                )
++                            weights /= weights.sum(dim=1, keepdim=True).clamp_min(1e-12)
++                            compact = retained_offsets[
++                                kept_text_indices.index_select(0, anchors.flatten())
++                            ].view(-1, count)
++                            interpolation_indices[dropped_text_indices, :count] = compact
++                            interpolation_weights[dropped_text_indices, :count] = weights
++                    dropped_audio_indices = (audio_mask & ~keep_mask).nonzero(
++                        as_tuple=False
++                    ).flatten()
++                    if dropped_audio_indices.numel():
++                        kept_audio_indices = (audio_mask & keep_mask).nonzero(
++                            as_tuple=False
++                        ).flatten()
++                        # Packed audio rows are monotonic in time.  Use the
++                        # same conservative two-anchor interpolation as text;
++                        # full prefix/suffix blocks still see every row.
++                        distance = (
++                            dropped_audio_indices[:, None]
++                            - kept_audio_indices[None, :]
++                        ).abs()
++                        nearest = distance.argmin(dim=1)
++                        inverse[dropped_audio_indices] = retained_offsets[
++                            kept_audio_indices.index_select(0, nearest)
++                        ]
++                        if reduction in {"linear", "smooth"}:
++                            count = min(2, kept_audio_indices.numel())
++                            distances, anchors = distance.topk(
++                                count, dim=1, largest=False, sorted=True
++                            )
++                            weights = distances.float().clamp_min(1.0).reciprocal()
++                            weights /= weights.sum(dim=1, keepdim=True).clamp_min(1e-12)
++                            compact = retained_offsets[
++                                kept_audio_indices.index_select(0, anchors.flatten())
++                            ].view(-1, count)
++                            interpolation_indices[dropped_audio_indices, :count] = compact
++                            interpolation_weights[dropped_audio_indices, :count] = weights
++                    if layout_cache is None:
++                        layout_cache = {}
++                        self._h3_token_compression_layout_cache = layout_cache
++                    elif len(layout_cache) >= 8:
++                        layout_cache.pop(next(iter(layout_cache)))
++                    layout_cache[cache_key] = (
++                        keep_indices,
++                        inverse,
++                        interpolation_indices,
++                        interpolation_weights,
++                    )
++
++                full_hidden_states = hidden_states
++                if reduction in {"select", "smooth", "bypass"}:
++                    compressed_input = hidden_states.index_select(1, keep_indices)
++                elif reduction in {"mean", "linear"}:
++                    # Merge rather than discard the dropped visual rows. Text
++                    # and audio rows have unique inverse entries, so they pass
++                    # through bit-for-bit; only each spatial video cell is
++                    # averaged. The full-resolution tail later broadcasts only
++                    # the accumulated middle-stack residual, preserving every
++                    # pre-compression token in the residual stream.
++                    compact_rows = keep_indices.numel()
++                    compressed_input = hidden_states.new_zeros(
++                        hidden_states.shape[0], compact_rows, hidden_states.shape[2]
++                    )
++                    scatter_index = inverse.view(1, -1, 1).expand_as(hidden_states)
++                    compressed_input.scatter_add_(1, scatter_index, hidden_states)
++                    counts = torch.bincount(inverse, minlength=compact_rows).to(
++                        device=hidden_states.device, dtype=hidden_states.dtype
++                    )
++                    compressed_input.div_(counts.clamp_min_(1).view(1, -1, 1))
++                else:
++                    raise ValueError(
++                        f"unsupported H3 token-compression reduction {reduction!r}"
++                    )
++                hidden_states = compressed_input
++                compressed_adaln_indices = adaln_indices.index_select(0, keep_indices)
++                compressed_rotary_emb = tuple(
++                    value.index_select(-2, keep_indices) for value in rotary_emb
++                )
++                compressed_attention_mask = (
++                    None
++                    if attention_mask is None
++                    else attention_mask.index_select(-1, keep_indices)
++                )
++                compressed_state = (
++                    full_hidden_states,
++                    compressed_input,
++                    inverse,
++                    keep_indices,
++                    interpolation_indices,
++                    interpolation_weights,
++                    adaln_indices,
++                    rotary_emb,
++                    attention_mask,
++                )
++                adaln_indices = compressed_adaln_indices
++                rotary_emb = compressed_rotary_emb
++                attention_mask = compressed_attention_mask
++
++            if block_index in compression_ends:
++                (
++                    full_hidden_states,
++                    compressed_input,
++                    inverse,
++                    keep_indices,
++                    interpolation_indices,
++                    interpolation_weights,
++                    full_adaln_indices,
++                    full_rotary_emb,
++                    full_attention_mask,
++                ) = compressed_state
++                compressed_delta = hidden_states - compressed_input
++                residual_gain = float(token_compression.get("residual_gain", 1.0))
++                if reduction == "bypass":
++                    hidden_states = torch.index_add(
++                        full_hidden_states,
++                        1,
++                        keep_indices,
++                        compressed_delta * residual_gain,
++                    )
++                elif interpolation_indices is None:
++                    compressed_delta = compressed_delta * residual_gain
++                    upsampled_delta = compressed_delta.index_select(1, inverse)
++                    hidden_states = full_hidden_states + upsampled_delta
++                else:
++                    from h3_dit_ops import interpolate_compressed_residual
++
++                    hidden_states = interpolate_compressed_residual(
++                        compressed_delta,
++                        interpolation_indices,
++                        interpolation_weights,
++                        full_hidden_states,
++                        residual_gain,
++                    )
++                    if reduction == "smooth":
++                        smooth_blend = float(token_compression.get("smooth_blend", 1.0))
++                        if smooth_blend < 1.0:
++                            nearest_hidden_states = full_hidden_states + compressed_delta.index_select(
++                                1, inverse
++                            ) * residual_gain
++                            hidden_states = torch.lerp(
++                                nearest_hidden_states, hidden_states, smooth_blend
++                            )
++                adaln_indices = full_adaln_indices
++                rotary_emb = full_rotary_emb
++                attention_mask = full_attention_mask
++                compressed_state = None
++
++            if (
++                torch.is_grad_enabled()
++                and self.gradient_checkpointing
++                and (
++                    int(self.gradient_checkpointing_interval) == 1
++                    or (block_index + 1) % int(self.gradient_checkpointing_interval) != 0
++                )
++            ):
++                if fused_adaln_tables is not None:
++                    raise RuntimeError("global fused FP8 AdaLN is inference-only")
+                 hidden_states = self._gradient_checkpointing_func(
+                     block, hidden_states, temb, adaln_indices, rotary_emb, attention_mask
+                 )
+             else:
+-                hidden_states = block(hidden_states, temb, adaln_indices, rotary_emb, attention_mask)
++                block_adaln_table = None
++                if fused_adaln_tables is not None:
++                    group_size = int(fused_adaln.group_size)
++                    group_table = fused_adaln_tables[block_index // group_size]
++                    block_adaln_table = group_table[:, block_index % group_size].reshape(
++                        -1, 6 * block.adaln_proj.hidden_size
++                    )
++                hidden_states = block(
++                    hidden_states,
++                    temb,
++                    adaln_indices,
++                    rotary_emb,
++                    attention_mask,
++                    adaln_table=block_adaln_table,
++                )
++
++        if compressed_state is not None:
++            (
++                full_hidden_states,
++                compressed_input,
++                inverse,
++                _keep_indices,
++                interpolation_indices,
++                interpolation_weights,
++                adaln_indices,
++                rotary_emb,
++                attention_mask,
++            ) = compressed_state
++            compressed_delta = hidden_states - compressed_input
++            residual_gain = float(token_compression.get("residual_gain", 1.0))
++            reduction = str(token_compression.get("reduction", "select"))
++            if reduction == "bypass":
++                hidden_states = torch.index_add(
++                    full_hidden_states,
++                    1,
++                    _keep_indices,
++                    compressed_delta * residual_gain,
++                )
++            elif interpolation_indices is None:
++                compressed_delta = compressed_delta * residual_gain
++                upsampled_delta = compressed_delta.index_select(1, inverse)
++                hidden_states = full_hidden_states + upsampled_delta
++            else:
++                from h3_dit_ops import interpolate_compressed_residual
++
++                hidden_states = interpolate_compressed_residual(
++                    compressed_delta,
++                    interpolation_indices,
++                    interpolation_weights,
++                    full_hidden_states,
++                    residual_gain,
++                )
++                if reduction == "smooth":
++                    smooth_blend = float(token_compression.get("smooth_blend", 1.0))
++                    if smooth_blend < 1.0:
++                        nearest_hidden_states = full_hidden_states + compressed_delta.index_select(
++                            1, inverse
++                        ) * residual_gain
++                        hidden_states = torch.lerp(
++                            nearest_hidden_states, hidden_states, smooth_blend
++                        )
+ 
+         # 5. Both heads run over every row, then the rows of each modality are selected. The heads are listed in
+         # `_keep_in_fp32_modules`, so they stay float32 while the block stack runs in the requested `torch_dtype`;
+         # align the activation with their parameter dtype.
+         hidden_states = self.norm_out(hidden_states, temb, timestep_indices).to(self.proj_out.weight.dtype)
+-        video_output = self.proj_out(hidden_states).index_select(1, video_indices)
+-        audio_output = self.audio_proj_out(hidden_states).index_select(1, audio_indices)
++        with torch.autocast(device_type=hidden_states.device.type, enabled=False):
++            video_output = self.proj_out(hidden_states).index_select(1, video_indices)
++            audio_output = self.audio_proj_out(hidden_states).index_select(1, audio_indices)
+ 
+         if not return_dict:
+             return (video_output, audio_output)
+diff --git a/src/diffusers/modular_pipelines/minimax_h3/encoders.py b/src/diffusers/modular_pipelines/minimax_h3/encoders.py
+--- a/src/diffusers/modular_pipelines/minimax_h3/encoders.py
++++ b/src/diffusers/modular_pipelines/minimax_h3/encoders.py
+@@ -45,6 +45,58 @@
+ logger = logging.get_logger(__name__)  # pylint: disable=invalid-name
+ 
+ 
++def _conditioning_hidden_state(text_model, **forward_kwargs) -> torch.Tensor:
++    """Run Qwen while retaining only H3's requested decoder hidden state.
++
++    ``output_hidden_states=True`` keeps every decoder layer output alive until
++    the model returns. MiniMax-H3 consumes only ``hidden_states[50]`` (the
++    output of decoder layer 49), so a temporary hook is mathematically
++    equivalent and substantially lowers the conditioner peak on 80 GiB GPUs.
++    """
++    captured = []
++
++    def capture(_module, _inputs, output):
++        captured.append(output[0] if isinstance(output, tuple) else output)
++
++    decoder = text_model.language_model
++    all_layers = decoder.layers
++    # The prefix below already skips these layers, but all_layers still owns
++    # their GPU weights during forward.  Keep the unused suffix on CPU rather
++    # than letting it consume ~14 GiB next to the vision/text activations.
++    # Nothing is deleted or quantized, and all executed layers stay untouched.
++    unused_layers = all_layers[MINIMAX_H3_TEXT_ENCODER_LAYER:]
++    if any(parameter.device.type != "cpu" for layer in unused_layers for parameter in layer.parameters()):
++        if torch.is_grad_enabled() or any(parameter.requires_grad for parameter in text_model.parameters()):
++            raise RuntimeError("H3 Qwen suffix offload requires frozen no-grad conditioning")
++        for layer in unused_layers:
++            layer.to(device="cpu")
++    target = all_layers[MINIMAX_H3_TEXT_ENCODER_LAYER - 1]
++    handle = target.register_forward_hook(capture)
++    # H3 consumes the output of decoder layer 49.  Executing the remaining
++    # Qwen layers cannot change a tensor that has already been produced, yet
++    # it used to account for a material part of every persistent-cache build.
++    # Temporarily expose only the required prefix to Qwen's ordinary forward;
++    # this keeps its attention/masking/image-token path untouched and restores
++    # the complete checkpoint before returning.
++    decoder.layers = type(all_layers)(
++        list(all_layers[:MINIMAX_H3_TEXT_ENCODER_LAYER])
++    )
++    try:
++        # The wrapper otherwise projects every prompt/vision token through
++        # Qwen's full vocabulary even though H3 discards logits entirely.
++        # One throwaway final-token logit keeps the public forward API intact.
++        forward_kwargs.setdefault("logits_to_keep", 1)
++        text_model(output_hidden_states=False, **forward_kwargs)
++    finally:
++        decoder.layers = all_layers
++        handle.remove()
++    if len(captured) != 1:
++        raise RuntimeError(
++            f"expected one H3 conditioner hidden state, captured {len(captured)}"
++        )
++    return captured[0]
++
++
+ def _check_prompt(prompt) -> None:
+     r"""MiniMax-H3 packs one request into one sequence, so a batch of prompts is not a thing."""
+     if not isinstance(prompt, str):
+@@ -182,16 +234,16 @@
+         hook = getattr(components.text_encoder, "_hf_hook", None)
+         if hook is not None and hasattr(hook, "pre_forward"):
+             hook.pre_forward(components.text_encoder)
+-        outputs = components.text_encoder.model(
++        prompt_embeds = _conditioning_hidden_state(
++            components.text_encoder.model,
+             input_ids=input_ids,
+             attention_mask=torch.ones_like(input_ids),
+             mm_token_type_ids=mm_token_type_ids,
+             pixel_values=None if pixel_values is None else pixel_values.to(device, components.text_encoder.dtype),
+             image_grid_thw=None if image_grid_thw is None else image_grid_thw.to(device),
+             use_cache=False,
+-            output_hidden_states=True,
+-        )
+-        prompt_embeds = outputs.hidden_states[MINIMAX_H3_TEXT_ENCODER_LAYER].to(device=device, dtype=dtype)
++        )
++        prompt_embeds = prompt_embeds.to(device=device, dtype=dtype)
+         return prompt_embeds, torch.tensor(token_tags, dtype=torch.long)
+ 
+     @torch.no_grad()
+@@ -439,7 +491,8 @@
+         hook = getattr(components.text_encoder, "_hf_hook", None)
+         if hook is not None and hasattr(hook, "pre_forward"):
+             hook.pre_forward(components.text_encoder)
+-        outputs = components.text_encoder.model(
++        prompt_embeds = _conditioning_hidden_state(
++            components.text_encoder.model,
+             input_ids=input_ids,
+             attention_mask=torch.ones_like(input_ids),
+             mm_token_type_ids=mm_token_type_ids,
+@@ -450,9 +503,8 @@
+             ),
+             video_grid_thw=None if video_grid_thw is None else video_grid_thw.to(device),
+             use_cache=False,
+-            output_hidden_states=True,
+-        )
+-        prompt_embeds = outputs.hidden_states[MINIMAX_H3_TEXT_ENCODER_LAYER].to(device=device, dtype=dtype)
++        )
++        prompt_embeds = prompt_embeds.to(device=device, dtype=dtype)
+         return prompt_embeds, torch.tensor(token_tags, dtype=torch.long)
+ 
+     @torch.no_grad()
+diff --git a/src/diffusers/modular_pipelines/minimax_h3/packing_ref2va.py b/src/diffusers/modular_pipelines/minimax_h3/packing_ref2va.py
+--- a/src/diffusers/modular_pipelines/minimax_h3/packing_ref2va.py
++++ b/src/diffusers/modular_pipelines/minimax_h3/packing_ref2va.py
+@@ -70,9 +70,16 @@
+ )
+ 
+ 
+-# Reference images are resized to a 2048 pixel short edge — upscaling included — and both axes are rounded to a
+-# multiple of 32 independently. There is no area cap, so a 4:1 reference is 8192x2048.
+-MINIMAX_H3_REFERENCE_IMAGE_SHORT_EDGE = 2048
++# The released inference default is a 2048-pixel short edge.  Training a 480p
++# target on 80 GiB GPUs may select a 4:1 reference and create an 8192x2048
++# condition, whose FFN activation alone exceeds 6 GiB.  Keep the official
++# default, but allow a job-scoped target-appropriate value without changing
++# the reference ordering, RoPE, or model architecture.
++MINIMAX_H3_REFERENCE_IMAGE_SHORT_EDGE = int(
++    os.environ.get("MINIMAX_H3_REFERENCE_IMAGE_SHORT_EDGE", "2048")
++)
++if MINIMAX_H3_REFERENCE_IMAGE_SHORT_EDGE < 32:
++    raise ValueError("MINIMAX_H3_REFERENCE_IMAGE_SHORT_EDGE must be at least 32")
+ 
+ # The conditioner sees a reference video at 2 fps, and Qwen3-VL merges every two of those frames into one vision
+ # block labelled with the mean timestamp of the pair.
