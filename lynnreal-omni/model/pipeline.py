@@ -218,7 +218,7 @@ def resident_blocks(args, recipe, device):
     roomy = torch.cuda.get_device_properties(device).total_memory >= 120 * 2**30
     if recipe["backend"] == "standard":
         if getattr(args, "stream_mode", None) == "latent" and roomy:
-            return 44 if args.case == "t2v" else 32
+            return {"t2v": 44, "ti2v": 36, "ref-image": 34, "ref-video": 34}.get(args.case, 32)
         if getattr(args, "stream_mode", None) == "v2v" and roomy:
             return 44 if args.case == "t2v" else 34
         return (38 if roomy else 12) if args.case == "mixed" else (50 if roomy else 24)
@@ -430,9 +430,11 @@ def main():
                         type=int, metavar="FRAMES", help="Reuse this overlap at every denoising step, default 34")
     parser.add_argument("--stream-prompts", type=Path, metavar="JSON",
                         help="Use one caption per window from a JSON list")
+    parser.add_argument("--stream-texture", action=argparse.BooleanOptionalAction, default=True,
+                        help="Limit texture drift in continuation windows after a single visual reference")
     parser.add_argument("--stream-mode", choices=("auto", "latent", "overlap", "v2v"),
-                        help="Auto selects raw latent continuation for Base 8 T2V and guide-only pose "
-                             "and sliding overlap for other inputs")
+                        help="Base 8 auto selects latent continuation for T2V, guide-only pose, "
+                             "a single opening image or one reference video; otherwise use overlap")
     parser.add_argument("--stream-audio-overlap", type=int, metavar="LATENTS",
                         help="Audio history per stereo channel in V2V mode (default 20, 0.5 s)")
     parser.add_argument("--stream-history-noise", type=float, metavar="FRACTION",
@@ -474,6 +476,13 @@ def main():
             args.case in {"hand-pose", "body-pose"} and len(args.ref) == 1
             and args.ref[0].startswith("aligned-video:")
         )
+        if args.case == "ti2v":
+            plain = not args.last_image and (bool(args.first_image) or (
+                len(args.ref) == 1 and args.ref[0].startswith("image:")
+            ))
+        elif args.case in {"ref-image", "ref-video"}:
+            kind = "image:" if args.case == "ref-image" else "video:"
+            plain = len(args.ref) == 1 and args.ref[0].startswith(kind)
         use_latents = (
             plain and args.weights.name == ADAPTER_NAME and args.prompt_file and not args.prepare_only
             and not args.stream_prompts and not args.pose_lead_frames and not args.pose_start_delay_frames
@@ -486,10 +495,13 @@ def main():
     if args.stream_mode in {"v2v", "latent"}:
         from v2v_stream import AUDIO_LATENTS, CHUNK_FRAMES, V2V_TASKS
 
-        if (args.case not in V2V_TASKS or not args.prompt_file or args.prepared_input or args.upscale
+        tasks = V2V_TASKS
+        if args.stream_mode == "latent":
+            tasks = (*tasks, "ti2v", "ref-image", "ref-video")
+        if (args.case not in tasks or not args.prompt_file or args.prepared_input or args.upscale
                 or args.pose_window_frames is not None or args.pose_overlap_frames is not None
                 or args.stream_prompts or args.pose_start_delay_frames or args.prepare_only):
-            parser.error("V2V streaming takes one prompt and supports T2V and aligned body/hand pose")
+            parser.error(f"{args.stream_mode} streaming takes one prompt and supports: {', '.join(tasks)}")
         if args.stream_mode == "latent":
             if args.pose_lead_frames or args.stream_history_noise not in (None, 0) or args.stream_audio_overlap not in (None, 65):
                 parser.error("Latent streaming uses aligned pose, clean history and 65 audio latents per channel")
@@ -498,7 +510,7 @@ def main():
                 args.frames = CHUNK_FRAMES
         args.frames = 2 * CHUNK_FRAMES if args.frames is None else args.frames
         if args.frames < CHUNK_FRAMES or args.frames % CHUNK_FRAMES:
-            parser.error(f"V2V --frames must be a positive multiple of {CHUNK_FRAMES}")
+            parser.error(f"{args.stream_mode} --frames must be a positive multiple of {CHUNK_FRAMES}")
         args.stream_audio_overlap = 20 if args.stream_audio_overlap is None else args.stream_audio_overlap
         args.stream_history_noise = 0.0 if args.stream_history_noise is None else args.stream_history_noise
         if not 0 <= args.stream_audio_overlap <= AUDIO_LATENTS:
@@ -512,7 +524,7 @@ def main():
 
         if (args.case not in STREAM_TASKS or not args.prompt_file or args.prepared_input
                 or args.upscale is not None):
-            parser.error("Streaming requires a T2V, TI2V, mixed, pose or white-render prompt and direct decoding")
+            parser.error("Streaming requires a T2V, TI2V, ref-image, ref-video, mixed, pose or white-render prompt and direct decoding")
         if args.pose_overlap_frames is None:
             args.pose_overlap_frames=34
         try:

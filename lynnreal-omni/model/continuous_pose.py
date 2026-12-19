@@ -17,7 +17,7 @@ from reference import relative_record, run_euler, text_entry
 
 
 POSE_TASKS = ("body-pose", "hand-pose", "white-with-image", "white-without-image")
-STREAM_TASKS = (*POSE_TASKS, "t2v", "ti2v", "mixed")
+STREAM_TASKS = (*POSE_TASKS, "t2v", "ti2v", "mixed", "ref-image", "ref-video")
 FRAME_BLOCK = 17
 LATENT_BLOCK = 5
 

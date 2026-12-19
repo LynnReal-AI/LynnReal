@@ -16,6 +16,8 @@ from v2v_layout import add_pose_reference, consecutive_video_layout, prepend_vid
 
 from latent_clock import ticks, windows
 import runtime
+import texture_stats
+import continuation
 
 
 def add_sink(entry, anchor):
@@ -46,7 +48,7 @@ def add_sink(entry, anchor):
     )
 
 
-def sample_window(entry, model, device, section, steps, seed, tail, audio_tail, sink):
+def sample_window(entry, model, device, section, steps, seed, tail, audio_tail, sink, target=None, context=None):
     layout = entry["layout"]
     runtime.set_padless(model, layout.token_tags)
     request = runtime.NativeRequest(entry, device, seed)
@@ -66,6 +68,10 @@ def sample_window(entry, model, device, section, steps, seed, tail, audio_tail, 
         prefix = video_indices[layout.num_condition_video_rows :][:count]
         sound_prefix = tr.indices["audio_indices"].view(2, -1)[:, :h].flatten()
         a[:, :h].copy_(audio_tail)
+    warm = None
+    if context is not None:
+        warm = continuation.initialize(x[count:], context, cells)
+        assert len(future) >= len(warm)
     _, vt, at = runtime.tdm_schedule(device, steps)
     for i, (tv, ta) in enumerate(zip(vt[:-1].tolist(), at[:-1].tolist(), strict=True)):
         kwargs = tr.forward_kwargs(tv, ta)
@@ -74,12 +80,24 @@ def sample_window(entry, model, device, section, steps, seed, tail, audio_tail, 
             times[prefix] = 1.0
             times[video_indices[: len(sink)]] = 1.0
             times[sound_prefix] = 1.0
+            if warm is not None:
+                times[future[:len(warm)]] = tv + (1.0-tv)*warm[:,0]
             kwargs["timestep"], kwargs["timestep_indices"] = torch.unique(
                 times, sorted=True, return_inverse=True
             )
         vx, ax = tr.with_generated(x, a.flatten(0, 1))
         v, da = runtime.predict_curriculum(model, vx[None], ax[None], kwargs, future)
         v, da = tr.generated(v[0].float(), da[0].float())
+        if warm is not None:
+            # dt_local = (1 - t_initial) * dt. This also gives the correct
+            # clean endpoint x + (1 - t_local) * velocity to texture guidance.
+            v[count:count+len(warm)].mul_(1.0-warm)
+        if target is not None and i >= steps // 2:
+            strength = .90 * (i + 1 - steps // 2) / (steps - steps // 2)
+            offset = count - 2 * cells
+            v = torch.cat((v[:offset], texture_stats.steer(
+                x[offset:], v[offset:], 1 - vt[i], cells, target, strength
+            )))
         x[count:].add_(v[count:] * (vt[i + 1] - vt[i]))
         a[:, h:].add_(da.view_as(a)[:, h:] * (at[i + 1] - at[i]))
         runtime.emit("denoise", start=section["start"], completed_forwards=i + 1, total_forwards=steps)
@@ -105,17 +123,27 @@ def sample_latent(args, base, device, record, load_model):
         raise ValueError("Use a canvas in multiples of 32 pixels")
     refs = request_references(args)
     sources = validate_media(args.case, refs)
-    if args.case != "t2v" and [r.kind for r in refs] != ["aligned-video"]:
+    kind = {"ti2v": "image", "ref-image": "image", "ref-video": "video"}.get(args.case)
+    native = kind is not None
+    if native and [r.kind for r in refs] != [kind]:
+        raise ValueError(f"Latent {args.case} needs exactly one {kind} reference")
+    if not native and args.case != "t2v" and [r.kind for r in refs] != ["aligned-video"]:
         raise ValueError(
             "Latent pose needs exactly one aligned video. Use --stream-mode v2v for appearance images."
         )
-    sections = list(windows(frames, record["seed"], cells, bool(refs)))
-    if refs:
+    sections = list(windows(frames, record["seed"], cells, bool(refs) and not native))
+    # For a still reference keep one extra H3 motion block in attention.
+    # The output cadence, five-frame lookahead and the 12-grid VAE cache stay fixed.
+    recent_grids = 7 if native and args.case == "ti2v" else 2
+    if recent_grids == 7:
+        for s in sections[1:]:
+            s.update(dit_prefix_latents=7, dit_prefix_frames=22, guide_start=s["start"] - 22)
+    if refs and not native:
         record.update(guide_frame_limit=frames, guide_padding=sections[-1]["stop"] - frames)
     record.update(
         sink_latents=2,
-        recent_latents=2,
-        appearance_reference=False,
+        recent_latents=recent_grids,
+        appearance_reference=native,
         stream_mode="latent",
         frames=frames,
         resolution=[width, height],
@@ -128,6 +156,12 @@ def sample_latent(args, base, device, record, load_model):
         shared_noise=False,
         prompt_sha256=hashlib.sha256(args.prompt_text.encode()).hexdigest(),
     )
+    guard = native and getattr(args, "stream_texture", False)
+    if native:
+        record["stream_texture"] = guard
+        record.update(continuation_init=dict(start=.035,detail=.28), head_context_grids=12)
+        record.update(reference_policy=f"native_first_then_text_only_s2r{recent_grids}",
+                      appearance_policy="source_phase_ramp", appearance_windows=[0])
     print(json.dumps(relative_record(record, args.output.parent), ensure_ascii=False), flush=True)
     if args.dry_run:
         return
@@ -139,14 +173,43 @@ def sample_latent(args, base, device, record, load_model):
     decoder.patch_size, decoder.audio_latent_channels = patch, runtime.AUDIO_CHANNELS
     shared = {"codecs": decoder}
     rgb = torch.empty(frames, height, width, 3, dtype=torch.uint8)
-    sink = tail = audio_tail = None
+    sink = tail = audio_tail = target = None
     sounds = []
+    if native:
+        from texture_stats import source_moments, guide_velocity
+        from reference import run_euler
+        from prompt_rewrite import rewrite
+        opening, _ = prepare_entry(
+            args.case, refs, args.prompt_text, dict(record, frames=120), base, runtime,
+            device, shared=shared,
+        )
+        shared.pop("text_pipeline", None)
+        runtime.release_memory()
+        appearance = source_moments(opening, refs, decoder, width, height).to(device)
+        layout = opening["layout"]
+        sections[0].update(initial_reference_rows=int(layout.num_condition_video_rows),
+                           initial_audio_rows=int(layout.num_condition_audio_rows))
+        if kind == "image":
+            sections[0]["image_rows"] = int(layout.num_condition_video_rows)
+        if len(sections) > 1:
+            # Re-encode only the original text. The continuation layout has no
+            # source-picture tags and must not use the multimodal embedding.
+            cap = args.prompt_file.read_text(encoding="utf-8").strip()
+            if args.prompt_rewrite:
+                cap = rewrite(cap, "t2v", [], frames)
+            record["continuation_sha256"] = hashlib.sha256(cap.encode()).hexdigest()
+            source, _ = text_entry(
+                dict(record, frames=120), cap, dest / "text_cache", base, runtime, torch
+            )
+            text = source["prompt"]
+            tags = source["layout"].token_tags[source["layout"].text_indices]
+            runtime.release_memory()
     with torch.enable_grad():
         model = load_model().eval()
-    reader = AlignedControl(refs[0].path, width, height) if refs else nullcontext()
+    reader = AlignedControl(refs[0].path, width, height) if refs and not native else nullcontext()
     with reader as control, TemporaryDirectory(dir=dest) as tmp:
         for i, s in enumerate(sections):
-            # Only the two most recent grids go to the DiT. Keep ten more for VAE context.
+            # The decoder always receives twelve previous grids, including the recent DiT context.
             origin = s["guide_start"]
             skip = origin - s["source_start"]
             length = s["stop"] - origin
@@ -171,45 +234,67 @@ def sample_latent(args, base, device, record, load_model):
                 if "text_pipeline" in shared:
                     shared["text_pipeline"][1].to("cpu")
                     torch.cuda.empty_cache()
-            elif not i:
+            elif not i and not native:
                 source, _ = text_entry(
                     dict(record, frames=120), args.prompt_text, dest / "text_cache", base, runtime, torch
                 )
                 text = source["prompt"]
                 tags = source["layout"].token_tags[source["layout"].text_indices]
-            layout = build_packed_sequence(tags, *shape, s["audio_len"], patch, ())
-            entry = dict(
-                layout=layout,
-                prompt=text,
-                clean_condition=None,
-                latent_shape=shape,
-                num_audio=s["audio_len"],
-                output_frames=length,
-                has_audio=True,
-                audio_condition=None,
-            )
-            if control:
-                entry = add_pose_reference(entry, pose)
-            if skip:
-                # Keep audio on the unshortened global tick grid.
-                layout = entry["layout"]
-                positions = layout.position_ids.clone()
-                positions[layout.audio_indices, 0] -= skip * 5 / 3
-                entry["layout"] = replace(layout, position_ids=positions)
+            if native and not i:
+                entry, opening = opening, None
+                if entry["latent_shape"] != shape or entry["num_audio"] != s["audio_len"]:
+                    raise ValueError("Opening reference and continuation use different AV grids")
+                steps = record["forwards"]
 
-            if i:
-                add_sink(entry, sink)
-            if entry["layout"].num_condition_video_rows != s["sink_rows"] + s["pose_rows"]:
-                raise ValueError("Unexpected number of conditioning rows")
-            runtime.emit("sampling", start=s["start"], total_rows=entry["layout"].sequence_length)
-            recent = tail[-2 * cells :] if i else None
-            x, a = sample_window(
-                entry, model, device, s, record["forwards"], s["seed"], recent, audio_tail, sink
-            )
+                def steer(video, velocity, step, remaining):
+                    if step < steps // 2:
+                        return velocity
+                    strength = 0.90 * (step + 1 - steps // 2) / (steps - steps // 2)
+                    return guide_velocity(
+                        video, velocity, cells, remaining, appearance, strength,
+                        pinned="first_video_latent" in entry,
+                    )
+
+                runtime.emit("sampling", start=0, total_rows=entry["layout"].sequence_length)
+                x, a = run_euler(args.case, model, entry, record, device, runtime, torch, video_guide=steer)
+                a = a.reshape(2, s["audio_len"], -1)
+            else:
+                layout = build_packed_sequence(tags, *shape, s["audio_len"], patch, ())
+                entry = dict(
+                    layout=layout,
+                    prompt=text,
+                    clean_condition=None,
+                    latent_shape=shape,
+                    num_audio=s["audio_len"],
+                    output_frames=length,
+                    has_audio=True,
+                    audio_condition=None,
+                )
+                if control:
+                    entry = add_pose_reference(entry, pose)
+                if skip:
+                    # Keep audio on the unshortened global tick grid.
+                    layout = entry["layout"]
+                    positions = layout.position_ids.clone()
+                    positions[layout.audio_indices, 0] -= skip * 5 / 3
+                    entry["layout"] = replace(layout, position_ids=positions)
+
+                if i:
+                    add_sink(entry, sink)
+                if entry["layout"].num_condition_video_rows != s["sink_rows"] + s["pose_rows"]:
+                    raise ValueError("Unexpected number of conditioning rows")
+                runtime.emit("sampling", start=s["start"], total_rows=entry["layout"].sequence_length)
+                recent = tail[-recent_grids * cells :] if i else None
+                x, a = sample_window(
+                    entry, model, device, s, record["forwards"], s["seed"], recent, audio_tail, sink, target,
+                    context=tail if native and i else None,
+                )
             if not i:
                 sink = x[: 2 * cells].clone()
+                if guard:
+                    target = texture_stats.statistics(x, cells)
             else:
-                x = torch.cat((tail[: -2 * cells], x))
+                x = torch.cat((tail[: -recent_grids * cells], x))
                 entry = dict(entry, latent_shape=(s["latent_frames"], *shape[1:]))
             origin = s["source_start"]
             tail = x[-12 * cells :].clone()

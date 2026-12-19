@@ -172,14 +172,14 @@ bash script/sample/lowlevel/reference.sh \
 
 ### 连续生成
 
-**每个窗口只采样一次。** 使用 Base 和八步适配器时，单提示词 T2V 和仅输入一个对齐视频的手部或身体姿态任务，帧数为 120 的整数倍时默认使用 `latent` 模式。每次续写保留最初和最近各两个生成视频 latent，每声道沿用 65 个音频 latent。两类任务都输出立体声。[一分钟示例](examples/streaming/) 包含提示词和命令。
+**每个窗口只采样一次。** 使用 Base 八步、单条提示词且帧数为 120 的正整数倍时，T2V、单图首帧（`ti2v`）、单个图片或视频参考（`ref-image`、`ref-video`）和单个对齐姿态视频默认使用 `latent` 模式。图片和普通视频参考只在首窗输入。后续窗口保留开头两个视频 latent，近期保留七个（TI2V）或两个（其他模式），每声道延续 65 个音频 latent。查看[一分钟示例与运行命令](examples/streaming/)和[首图与视频参考对比](examples/streaming/reference_comparison.mp4)。
 
 ```bash
 bash script/sample/stream.sh --task t2v --prompt-file examples/quickstart/prompt.txt \
   --frames 240 --seed 7300 --output output/stream_10s.mp4
 ```
 
-单图 TI2V、混合参考、网格渲染、额外图片、自定义窗口或分窗提示词沿用 `--stream-mode overlap`，默认窗口 136 帧、重叠 34 帧。该模式的姿态和网格任务输出无声视频。可用 `--dry-run` 查看窗口计划。
+混合参考、网格渲染、额外参考、自定义窗口或分窗提示词沿用 `--stream-mode overlap`，默认窗口 136 帧、重叠 34 帧。该模式的姿态和网格任务输出无声视频。可用 `--dry-run` 查看窗口计划。
 
 加入 `--stream-mode v2v` 可使用 Base 和八步适配器每次续写 5 秒，支持 T2V、对齐的身体姿态和手部姿态。每个分块基于压缩的视频历史和上一段尾帧生成 120 个新帧。立体声每个声道默认复用 0.5 秒的历史音频 latent。[手部姿态示例](examples/streaming/) 提供参考素材、提示词和运行命令。
 

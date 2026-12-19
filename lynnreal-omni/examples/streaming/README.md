@@ -1,5 +1,52 @@
 # Streaming with Base and the eight-step adapter
 
+## One minute from a single image or video
+
+[Watch the 60-second comparison](reference_comparison.mp4) · Left: first image (TI2V).
+Right: four-second video reference. The top row shows a fixed camera in a café;
+the bottom row follows two people walking across a bridge. The comparison is
+scaled down and muted. Each command below renders a separate 1344 × 768 video
+at 24 fps with stereo audio.
+
+| Scene | First frame | Video reference | Prompt |
+| --- | --- | --- | --- |
+| Café | [PNG](cafe_input.png) | [MP4](cafe_input.mp4) | [Text](cafe_input.txt) |
+| Lantern | [PNG](lantern_input.png) | [MP4](lantern_input.mp4) | [Text](lantern_input.txt) |
+
+After [model setup](../../README.md), run from `lynnreal-omni` on a single GPU:
+
+```bash
+bash examples/streaming/reference.sh cafe image
+bash examples/streaming/reference.sh cafe video
+bash examples/streaming/reference.sh lantern image
+bash examples/streaming/reference.sh lantern video
+```
+
+Outputs go to `output/<scene>_<mode>.mp4`. Append `--dry-run` to inspect the
+window plan. Each run uses the eight-step adapter, prompt rewriting, and 13
+windows starting at seed 7300. For your own inputs, use the same entry point:
+
+```bash
+bash script/sample/stream.sh --task ti2v --first-image examples/streaming/cafe_input.png \
+  --prompt-file examples/streaming/cafe_input.txt --resident-blocks 12 \
+  --width 1344 --height 768 --frames 1440 --seed 7300 --output output/cafe_image.mp4
+
+bash script/sample/stream.sh --task ref-video --ref video:examples/streaming/cafe_input.mp4 \
+  --prompt-file examples/streaming/cafe_input.txt --resident-blocks 10 \
+  --width 1344 --height 768 --frames 1440 --seed 7300 --output output/cafe_video.mp4
+```
+
+TI2V pins the first image. For appearance guidance without pinning, use
+`--task ref-image --ref image:PATH` instead. A reference video guides the
+opening; it is not copied into the output. Later windows use text and clean
+latent history rather than replaying the source. Two opening latents remain
+fixed, plus seven recent latents for TI2V or two for Ref2VA. A weak estimate
+from the decoder history initializes each new window. Texture guidance during
+the last four steps limits accumulated sharpening. It can soften detail in
+moving scenes; use `--no-stream-texture` to disable it in continuation windows.
+The sampler does not retouch decoded frames. For the previous sliding-window
+behavior, pass `--stream-mode overlap`.
+
 ## One minute of T2V or aligned pose
 
 Run from `lynnreal-omni` after [model setup](../../README.md). Supply your own

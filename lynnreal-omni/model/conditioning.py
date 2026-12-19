@@ -166,6 +166,12 @@ def encode_text(prepared, prompt, tdm, device, *, keyframes=False, shared=None):
             shared["text_pipeline"] = block, pipe
     else:
         block, pipe = state
+        # TI2V passes PIL keyframes only in its first window. Later windows
+        # reuse the same Qwen weights but supply prepared Ref2VA references.
+        expected = MiniMaxH3TextEncoderStep if keyframes else MiniMaxH3Ref2VATextEncoderStep
+        if not isinstance(block, expected):
+            block = expected()
+            shared["text_pipeline"] = block, pipe
     with tdm.conditioning_device(pipe), tdm.conditioning_layer(pipe.text_encoder.model):
         embeds, tags = block.encode_prompt(pipe, prompt, prepared, device=device, dtype=torch.bfloat16)
         return embeds.cpu(), tags.reshape(-1).cpu()
@@ -291,4 +297,10 @@ def prepare_entry(case, refs, prompt, record, checkpoint, tdm, device, *,
     if ti2v:
         rows_per_frame = (shape[1] // 2) * (shape[2] // 2)
         entry.update(first_video_latent=video[:rows_per_frame], first_video_latent_policy="pinned_i2v")
+    if record.get("appearance_policy") == "source_phase_ramp" and refs and refs[0].kind == "video":
+        src = prepared[0]
+        entry["source_video_shape"] = (src.num_latent_frames, src.latent_height, src.latent_width)
+        if src.num_latent_frames < 5:
+            from PIL import Image
+            entry["source_still"] = Image.fromarray(src.frames[0])
     return entry, (0, 0, height, width)

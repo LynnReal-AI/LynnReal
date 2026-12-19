@@ -91,7 +91,7 @@ def first_latent_schedule(trajectory, first_latent, video, clocks, torch):
     return first_latent.to(video), forward, MINIMAX_H3_KEYFRAME_NOISE_AUG
 
 
-def run_euler(task, model, entry, record, device, tdm, torch):
+def run_euler(task, model, entry, record, device, tdm, torch, *, video_guide=None):
     steps = record["forwards"]
     tdm.set_padless(model, entry["layout"].token_tags)
     request = tdm.NativeRequest(entry, device, record["seed"])
@@ -148,6 +148,8 @@ def run_euler(task, model, entry, record, device, tdm, torch):
                     model, packed_video[None], packed_audio[None], forward[i], predicted_rows
                 )
                 dv, da = trajectory.generated(v[0].float(), a[0].float())
+            if video_guide is not None:
+                dv = video_guide(video, dv, i, 1 - video_time[i])
             video = request.clamp(video + (video_time[i+1] - video_time[i]) * dv)
             if first_latent is not None:
                 video[:len(first_latent)].copy_(first_latent)

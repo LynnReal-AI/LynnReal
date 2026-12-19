@@ -202,18 +202,20 @@ Repair uses a 24 fps timeline and writes a silent video. See the
 ### Streaming generation
 
 **Each window runs once.** With Base and the eight-step adapter, `stream.sh`
-automatically selects latent continuation for a single T2V prompt or a single
-aligned pose video at multiples of 120 frames. Each new window keeps the first
-two and most recent two generated video latents clean, along with 65 audio
-latents per channel. Both tasks produce stereo sound. See the
-[60-second T2V and pose examples](examples/streaming/).
+uses latent continuation for T2V, a single opening image (`ti2v`), a single
+appearance reference (`ref-image` or `ref-video`), or one aligned pose video.
+Use one prompt and a positive multiple of 120 frames. Each continuation keeps
+two opening video latents, seven recent latents for TI2V or two otherwise,
+and 65 audio latents per stereo channel. The visual reference conditions the
+opening window only. See the [60-second examples](examples/streaming/) and
+[image vs. video comparison](examples/streaming/reference_comparison.mp4).
 
 ```bash
 bash script/sample/stream.sh --task t2v --prompt-file examples/quickstart/prompt.txt \
   --frames 240 --seed 7300 --output output/stream_10s.mp4
 ```
 
-For TI2V, mixed, mesh rendering, extra images, custom window sizes or per-window
+For mixed, mesh rendering, extra references, custom window sizes or per-window
 captions, the wrapper selects `--stream-mode overlap` (136 frames with 34 shared
 by default). This mode produces silent pose and mesh videos. Pass `--dry-run`
 to inspect the schedule before loading the model.
